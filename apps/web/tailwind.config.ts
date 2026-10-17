@@ -6,15 +6,10 @@ const config: Config = {
   theme: {
     container: {
       center: true,
-      padding: { DEFAULT: '1rem', md: '2rem' },
+      padding: '2rem',
       screens: { '2xl': '1400px' },
     },
     extend: {
-      fontFamily: {
-        sans: ['var(--font-inter)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        serif: ['var(--font-newsreader)', 'Georgia', 'serif'],
-        mono: ['var(--font-jetbrains)', 'ui-monospace', 'monospace'],
-      },
       colors: {
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
@@ -24,13 +19,7 @@ const config: Config = {
         primary: {
           DEFAULT: 'hsl(var(--primary))',
           foreground: 'hsl(var(--primary-foreground))',
-          soft: 'hsl(var(--primary-soft))',
         },
-        elev2: 'hsl(var(--elev2))',
-        elev3: 'hsl(var(--elev3))',
-        'on-surface': 'hsl(var(--on-surface))',
-        'surface-container-low': 'hsl(var(--surface-container-low))',
-        'surface-container': 'hsl(var(--surface-container))',
         secondary: {
           DEFAULT: 'hsl(var(--secondary))',
           foreground: 'hsl(var(--secondary-foreground))',
@@ -55,7 +44,7 @@ const config: Config = {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
-        // ── Palet akademik (design.md) — literal, dipakai modul ujian ──
+        // ── Palet akademik (design.md) — literal, khusus modul ujian ──
         action: '#0037b0',
         pine: '#006a63',
         ink: '#0f172a',
