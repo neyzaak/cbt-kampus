@@ -447,6 +447,11 @@ export const examRouter = router({
         /** TODO(sprint-5): signed token for the WS gateway (live proctor
          *  updates + broadcast). Until then the player polls join state. */
         wsToken: null as string | null,
+        /** Identitas + layout beku — cukup untuk mem-bootstrap player. */
+        examTitle: session.package.title,
+        nim: ctx.user.nim,
+        studentName: ctx.user.name,
+        layout: (attempt.layout as Layout | null) ?? undefined,
         config: {
           showScore: settings.showScore,
           allowReview: settings.allowReview,

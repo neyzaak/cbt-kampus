@@ -30,6 +30,10 @@
     --elev2: 210 40% 96%;
     --elev3: 214 32% 91%;
     --radius: 0.5rem;
+    /* Alias token Stitch (dipakai ui/button.tsx) — dipetakan ke palet tema ini. */
+    --on-surface: 222 47% 11%;
+    --surface-container-low: 210 40% 96%;
+    --surface-container: 214 32% 91%;
   }
 
   .dark {
@@ -57,6 +61,10 @@
     --ring: 229 89% 80%;
     --elev2: 217 33% 17%;
     --elev3: 215 25% 27%;
+    /* Alias token Stitch — dipetakan ke palet obsidian (screenshot). */
+    --on-surface: 210 40% 96%;
+    --surface-container-low: 217 33% 14%;
+    --surface-container: 217 33% 18%;
   }
 }
 
