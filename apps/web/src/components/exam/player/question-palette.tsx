@@ -47,23 +47,23 @@ export function QuestionPalette({
   return (
     <div className="flex flex-col gap-space-md">
       {/* Kartu navigator */}
-      <div className="flex flex-col gap-space-md rounded-2xl bg-surface-container-lowest p-space-lg shadow-sm">
+      <div className="flex flex-col gap-space-md rounded-2xl bg-panel p-space-lg shadow-sm">
         <div className="flex items-center justify-between">
           <div className="flex flex-col">
-            <span className="text-title-md text-on-surface">Nomor Soal</span>
-            <span className="text-label-sm text-on-surface-variant">
+            <span className="text-title-md text-ink">Nomor Soal</span>
+            <span className="text-label-sm text-ink-soft">
               Total {flat.length} Soal Evaluasi
             </span>
           </div>
           <div className="text-right">
-            <span className="text-title-lg font-bold text-primary">{answered}</span>
-            <span className="text-label-md text-on-surface-variant"> / {flat.length}</span>
-            <span className="block text-label-sm font-medium text-secondary">Terjawab</span>
+            <span className="text-title-lg font-bold text-action">{answered}</span>
+            <span className="text-label-md text-ink-soft"> / {flat.length}</span>
+            <span className="block text-label-sm font-medium text-pine">Terjawab</span>
           </div>
         </div>
 
         <div
-          className="h-2 w-full overflow-hidden rounded-full bg-surface-container-high"
+          className="h-2 w-full overflow-hidden rounded-full bg-panel-raised"
           role="progressbar"
           aria-valuenow={answered}
           aria-valuemin={0}
@@ -88,7 +88,7 @@ export function QuestionPalette({
                   'relative flex h-10 w-full items-center justify-center rounded-lg text-label-md transition-all',
                   q.answered
                     ? 'bg-primary-container font-bold text-white shadow-xs'
-                    : 'bg-surface-container-high font-medium text-on-surface hover:bg-surface-variant',
+                    : 'bg-panel-raised font-medium text-ink hover:bg-panel-hover',
                   q.flagged && 'bg-tertiary font-bold text-white',
                   isCurrent && 'shadow-md ring-2 ring-primary-fixed-dim ring-offset-2',
                   disabled && 'pointer-events-none opacity-60',
@@ -97,7 +97,7 @@ export function QuestionPalette({
                 {n}
                 {q.flagged && (
                   <span
-                    className="absolute -right-1 -top-1 flex size-3.5 items-center justify-center rounded-full bg-surface-container-lowest text-tertiary shadow"
+                    className="absolute -right-1 -top-1 flex size-3.5 items-center justify-center rounded-full bg-panel text-tertiary shadow"
                     aria-hidden="true"
                   >
                     <span
@@ -114,13 +114,13 @@ export function QuestionPalette({
         </div>
 
         {/* Legenda */}
-        <div className="flex flex-col gap-2 border-t border-surface-container-high pt-space-xs text-label-sm text-on-surface-variant">
+        <div className="flex flex-col gap-2 border-t border-surface-container-high pt-space-xs text-label-sm text-ink-soft">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="size-3.5 rounded bg-primary-container" aria-hidden="true" />
               <span>Terjawab</span>
             </div>
-            <span className="font-bold text-on-surface">{answered}</span>
+            <span className="font-bold text-ink">{answered}</span>
           </div>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -131,10 +131,10 @@ export function QuestionPalette({
           </div>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="size-3.5 rounded bg-surface-container-high" aria-hidden="true" />
+              <span className="size-3.5 rounded bg-panel-raised" aria-hidden="true" />
               <span>Belum Dijawab</span>
             </div>
-            <span className="font-bold text-on-surface-variant">{unanswered}</span>
+            <span className="font-bold text-ink-soft">{unanswered}</span>
           </div>
         </div>
 
@@ -142,7 +142,7 @@ export function QuestionPalette({
           type="button"
           onClick={onReviewAll}
           disabled={disabled}
-          className="mt-space-xs flex items-center justify-center gap-1.5 rounded-lg bg-surface-container py-2.5 text-label-md text-primary transition-colors hover:bg-surface-container-high disabled:opacity-50"
+          className="mt-space-xs flex items-center justify-center gap-1.5 rounded-lg bg-panel-soft py-2.5 text-label-md text-action transition-colors hover:bg-panel-raised disabled:opacity-50"
         >
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span>
           Tinjau Semua Jawaban
@@ -151,21 +151,21 @@ export function QuestionPalette({
 
       {/* Lembar acuan */}
       {referenceTitle && (
-        <div className="flex items-center justify-between rounded-xl bg-surface-container-lowest p-space-md shadow-sm">
+        <div className="flex items-center justify-between rounded-xl bg-panel p-space-md shadow-sm">
           <div className="flex items-center gap-space-sm">
-            <span className="material-symbols-outlined text-[20px] text-secondary" aria-hidden="true">
+            <span className="material-symbols-outlined text-[20px] text-pine" aria-hidden="true">
               menu_book
             </span>
             <div className="flex flex-col">
-              <span className="text-label-md font-semibold text-on-surface">{referenceTitle}</span>
+              <span className="text-label-md font-semibold text-ink">{referenceTitle}</span>
               {referenceSubtitle && (
-                <span className="text-label-sm text-on-surface-variant">{referenceSubtitle}</span>
+                <span className="text-label-sm text-ink-soft">{referenceSubtitle}</span>
               )}
             </div>
           </div>
           <button
             type="button"
-            className="rounded bg-surface-container px-space-sm py-1 text-label-sm text-on-surface transition-colors hover:bg-surface-variant"
+            className="rounded bg-panel-soft px-space-sm py-1 text-label-sm text-ink transition-colors hover:bg-panel-hover"
           >
             Buka
           </button>

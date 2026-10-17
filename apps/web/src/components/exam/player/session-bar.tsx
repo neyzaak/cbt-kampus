@@ -31,24 +31,24 @@ export function SessionBar({
   disabled = false,
 }: SessionBarProps) {
   return (
-    <section className="sticky top-16 z-30 w-full border-b border-border bg-surface-container-lowest shadow-sm backdrop-blur-md">
+    <section className="sticky top-16 z-30 w-full border-b border-line bg-panel shadow-sm backdrop-blur-md">
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-space-md px-gutter py-space-sm">
         {/* Konteks akademik */}
         <div className="flex min-w-0 flex-col">
           <div className="flex items-center gap-space-xs">
-            <span className="truncate text-title-md text-on-surface">{courseTitle}</span>
+            <span className="truncate text-title-md text-ink">{courseTitle}</span>
             {sesiLabel && (
-              <span className="rounded bg-surface-container-high px-space-xs py-0.5 text-label-sm uppercase tracking-wide text-on-surface">
+              <span className="rounded bg-panel-raised px-space-xs py-0.5 text-label-sm uppercase tracking-wide text-ink">
                 {sesiLabel}
               </span>
             )}
           </div>
           {(nim || studentName) && (
-            <div className="flex items-center gap-space-xs text-body-sm text-on-surface-variant">
+            <div className="flex items-center gap-space-xs text-body-sm text-ink-soft">
               <span className="material-symbols-outlined text-[15px]" aria-hidden="true">badge</span>
               {nim && (
                 <span>
-                  NIM: <strong className="font-semibold text-on-surface">{nim}</strong>
+                  NIM: <strong className="font-semibold text-ink">{nim}</strong>
                 </span>
               )}
               {nim && studentName && <span className="text-outline-variant">•</span>}
@@ -88,7 +88,7 @@ export function SessionBar({
               'flex items-center gap-1.5 rounded-lg px-space-md py-2 text-label-md transition-colors disabled:opacity-50',
               flagged
                 ? 'bg-tertiary-fixed text-tertiary'
-                : 'bg-surface-container-high text-on-surface hover:bg-surface-variant',
+                : 'bg-panel-raised text-ink hover:bg-panel-hover',
             )}
           >
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">flag</span>

@@ -21,12 +21,22 @@ export const SIAKAD_EVENT = 'exam.completed'
 export type SiakadJobData = { attemptId: string }
 
 /** Reuse across Next.js dev hot-reloads (one producer connection per proc). */
-const globalForQueue = globalThis as unknown as { webhookQueue?: Queue }
+const globalForQueue = globalThis as unknown as { webhookQueue?: Queue; queueWarned?: boolean }
 
 export function getWebhookQueue(): Queue {
   if (!globalForQueue.webhookQueue) {
     const connection = new Redis(process.env.REDIS_URL ?? 'redis://localhost:6379', {
       maxRetriesPerRequest: null, // BullMQ requirement
+    })
+    // Sama seperti redis.ts: cegah spam "Unhandled error event" saat Redis mati.
+    connection.on('error', (err) => {
+      if (!globalForQueue.queueWarned) {
+        globalForQueue.queueWarned = true
+        console.warn(`[queue] redis tidak terjangkau (${err.message || 'koneksi ditolak — Redis tidak jalan?'}) — delivery webhook ditunda.`)
+      }
+    })
+    connection.on('ready', () => {
+      globalForQueue.queueWarned = false
     })
     globalForQueue.webhookQueue = new Queue(WEBHOOK_QUEUE, {
       connection,

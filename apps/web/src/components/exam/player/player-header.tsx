@@ -53,7 +53,7 @@ export function PlayerHeader({
   submitDisabled = false,
 }: PlayerHeaderProps) {
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-surface-container-lowest shadow-sm">
+    <header className="sticky top-0 z-40 border-b border-line bg-panel shadow-sm">
       <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-3 px-gutter">
         <div
           aria-hidden="true"
@@ -62,8 +62,8 @@ export function PlayerHeader({
           <span className="material-symbols-outlined text-[20px]">school</span>
         </div>
         <div className="hidden shrink-0 flex-col leading-tight sm:flex">
-          <span className="text-label-lg font-bold text-on-surface">CBT Kampus</span>
-          <span className="text-[10px] text-on-surface-variant">Assessment Suite</span>
+          <span className="text-label-lg font-bold text-ink">CBT Kampus</span>
+          <span className="text-[10px] text-ink-soft">Assessment Suite</span>
         </div>
 
         <div className="mx-1 hidden h-8 w-px bg-outline-variant sm:block" aria-hidden="true" />
@@ -74,7 +74,7 @@ export function PlayerHeader({
               {courseCode}
             </span>
           )}
-          <span className="truncate text-label-lg text-on-surface">{courseTitle}</span>
+          <span className="truncate text-label-lg text-ink">{courseTitle}</span>
         </div>
 
         <nav className="ml-2 hidden h-full items-center gap-1 md:flex" aria-label="Mode tampilan ujian">
@@ -87,8 +87,8 @@ export function PlayerHeader({
               className={cn(
                 'relative h-full px-3 text-label-lg transition-colors',
                 activeTab === t.id
-                  ? 'font-semibold text-primary after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary'
-                  : 'text-on-surface-variant hover:text-on-surface',
+                  ? 'font-semibold text-action after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-action'
+                  : 'text-ink-soft hover:text-ink',
               )}
             >
               {t.label}
@@ -112,19 +112,19 @@ export function PlayerHeader({
         <span
           role="status"
           aria-live="polite"
-          className="hidden items-center gap-1.5 rounded-full bg-surface-container-high px-2.5 py-1 text-label-md text-on-surface lg:flex"
+          className="hidden items-center gap-1.5 rounded-full bg-panel-raised px-2.5 py-1 text-label-md text-ink lg:flex"
         >
           <span className={cn('size-2 rounded-full', SAVE_DOT[saveStatus])} aria-hidden="true" />
           {SAVE_LABEL[saveStatus]}
         </span>
 
         <div className="hidden text-right leading-tight sm:block">
-          <p className="text-label-lg font-semibold text-on-surface">{userName}</p>
-          {userId && <p className="text-[10px] text-on-surface-variant">ID: {userId}</p>}
+          <p className="text-label-lg font-semibold text-ink">{userName}</p>
+          {userId && <p className="text-[10px] text-ink-soft">ID: {userId}</p>}
         </div>
         <div
           aria-hidden="true"
-          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-white"
+          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-action text-white"
         >
           <span className="material-symbols-outlined text-[20px]">person</span>
         </div>
@@ -141,7 +141,7 @@ function SubmitButton({ onSubmit, disabled }: { onSubmit: () => void; disabled: 
       type="button"
       onClick={onSubmit}
       disabled={disabled}
-      className="flex shrink-0 items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-label-lg text-white shadow-sm transition-colors hover:bg-primary-container disabled:opacity-50"
+      className="flex shrink-0 items-center gap-1.5 rounded-lg bg-action px-4 py-2 text-label-lg text-white shadow-sm transition-colors hover:bg-primary-container disabled:opacity-50"
     >
       <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
         check_circle

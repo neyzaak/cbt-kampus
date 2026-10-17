@@ -46,13 +46,13 @@ export function QuestionStage({
   return (
     <div className="flex flex-col gap-space-md">
       {/* Kartu kontrol */}
-      <div className="flex flex-wrap items-center justify-between gap-space-md rounded-xl bg-surface-container-lowest p-space-md shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-space-md rounded-xl bg-panel p-space-md shadow-sm">
         <div className="flex items-center gap-space-sm">
-          <span className="rounded-lg bg-primary px-space-md py-1 text-label-lg tracking-wide text-white shadow-sm">
+          <span className="rounded-lg bg-action px-space-md py-1 text-label-lg tracking-wide text-white shadow-sm">
             Soal No. {index + 1}
           </span>
-          <span className="text-body-sm text-on-surface-variant">
-            dari <strong className="text-on-surface">{total} Soal</strong>
+          <span className="text-body-sm text-ink-soft">
+            dari <strong className="text-ink">{total} Soal</strong>
           </span>
           {points != null && (
             <span className="rounded-full bg-secondary-fixed px-space-sm py-0.5 text-label-sm text-on-secondary-fixed">
@@ -61,7 +61,7 @@ export function QuestionStage({
           )}
         </div>
         <div className="flex items-center gap-space-sm">
-          <div className="flex items-center rounded-lg bg-surface-container p-0.5" role="group" aria-label="Ukuran font soal">
+          <div className="flex items-center rounded-lg bg-panel-soft p-0.5" role="group" aria-label="Ukuran font soal">
             {SIZE_LABELS.map((label, i) => (
               <button
                 key={label}
@@ -76,7 +76,7 @@ export function QuestionStage({
                   SIZE_LABELS[i] === 'A+' && 'text-label-lg',
                   size === i
                     ? 'bg-primary-container font-bold text-on-primary shadow-xs'
-                    : 'bg-surface-container-high text-on-surface hover:bg-surface-variant',
+                    : 'bg-panel-raised text-ink hover:bg-panel-hover',
                 )}
               >
                 {label}
@@ -86,7 +86,7 @@ export function QuestionStage({
           <button
             type="button"
             title="Bookmark Soal"
-            className="rounded-lg bg-surface-container-high p-1.5 text-on-surface-variant transition-colors hover:bg-surface-variant"
+            className="rounded-lg bg-panel-raised p-1.5 text-ink-soft transition-colors hover:bg-panel-hover"
           >
             <span className="material-symbols-outlined text-[20px]" aria-hidden="true">bookmark</span>
           </button>
@@ -96,7 +96,7 @@ export function QuestionStage({
       {/* Kartu isi soal */}
       <article
         className={cn(
-          'flex flex-col gap-space-lg rounded-2xl bg-surface-container-lowest p-space-xl shadow-sm transition-all',
+          'flex flex-col gap-space-lg rounded-2xl bg-panel p-space-xl shadow-sm transition-all',
           disabled && 'opacity-60',
         )}
       >
@@ -108,13 +108,13 @@ export function QuestionStage({
       {/* Navigasi bawah */}
       <nav
         aria-label="Navigasi Soal"
-        className="flex flex-col items-center justify-between gap-space-md rounded-xl bg-surface-container-lowest p-space-md shadow-sm sm:flex-row"
+        className="flex flex-col items-center justify-between gap-space-md rounded-xl bg-panel p-space-md shadow-sm sm:flex-row"
       >
         <button
           type="button"
           onClick={onPrev}
           disabled={!canPrev || disabled}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-surface-container-high px-space-lg py-2.5 text-label-lg text-on-surface transition-colors hover:bg-surface-variant disabled:opacity-40 sm:w-auto"
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-panel-raised px-space-lg py-2.5 text-label-lg text-ink transition-colors hover:bg-panel-hover disabled:opacity-40 sm:w-auto"
         >
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
           Soal Sebelumnya
@@ -128,7 +128,7 @@ export function QuestionStage({
             'flex w-full items-center justify-center gap-2 rounded-lg px-space-lg py-2.5 text-label-lg transition-colors disabled:opacity-50 sm:w-auto',
             flagged
               ? 'bg-tertiary-fixed text-tertiary'
-              : 'bg-surface-container text-on-surface hover:bg-tertiary-fixed',
+              : 'bg-panel-soft text-ink hover:bg-tertiary-fixed',
           )}
         >
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">flag</span>
@@ -138,7 +138,7 @@ export function QuestionStage({
           type="button"
           onClick={onNext}
           disabled={!canNext || disabled}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-space-xl py-2.5 text-label-lg text-white shadow-sm transition-colors hover:bg-primary-container disabled:opacity-40 sm:w-auto"
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-action px-space-xl py-2.5 text-label-lg text-white shadow-sm transition-colors hover:bg-primary-container disabled:opacity-40 sm:w-auto"
         >
           Soal Berikutnya
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
@@ -153,12 +153,12 @@ export function QuestionStage({
 /** Banner integritas akademik — bagian bawah pane kiri. */
 export function IntegrityBanner() {
   return (
-    <div className="flex items-center gap-space-md rounded-xl bg-surface-container-high p-space-md text-on-surface-variant">
+    <div className="flex items-center gap-space-md rounded-xl bg-panel-raised p-space-md text-ink-soft">
       <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary-container text-on-secondary-container">
         <span className="material-symbols-outlined text-[20px]" aria-hidden="true">shield</span>
       </div>
       <div className="flex flex-col">
-        <span className="text-label-md font-semibold text-on-surface">
+        <span className="text-label-md font-semibold text-ink">
           Integritas Akademik • Sesi Terpantau
         </span>
         <span className="text-body-sm">
@@ -200,7 +200,7 @@ export function OptionRow({
         'flex w-full items-start gap-space-md rounded-xl p-space-md text-left transition-all disabled:opacity-50',
         selected
           ? 'bg-primary-fixed text-on-primary-fixed shadow-sm'
-          : 'bg-surface-container-lowest hover:bg-surface-container-low',
+          : 'bg-panel hover:bg-panel-dim',
       )}
     >
       <span
@@ -208,7 +208,7 @@ export function OptionRow({
           'flex size-7 shrink-0 items-center justify-center rounded-full text-label-md',
           selected
             ? 'bg-primary-container text-white shadow-sm'
-            : 'bg-surface-container-high text-on-surface-variant',
+            : 'bg-panel-raised text-ink-soft',
         )}
         aria-hidden="true"
       >
@@ -220,7 +220,7 @@ export function OptionRow({
           <span
             className={cn(
               'text-label-sm',
-              selected ? 'text-on-primary-container' : 'text-on-surface-variant',
+              selected ? 'text-on-primary-container' : 'text-ink-soft',
             )}
           >
             {description}
@@ -251,7 +251,7 @@ export function CodePanel({
         <code>{code}</code>
       </pre>
       {footer && (
-        <div className="flex items-center gap-1.5 pt-2 text-secondary-fixed text-label-sm">
+        <div className="flex items-center gap-1.5 pt-2 text-pine-fixed text-label-sm">
           <span className="size-1.5 rounded-full bg-secondary" aria-hidden="true" />
           {footer}
         </div>

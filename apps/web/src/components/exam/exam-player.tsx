@@ -231,7 +231,7 @@ export function ExamPlayer({ bootstrap, renderQuestion, onSubmitted }: ExamPlaye
   })
 
   return (
-    <div className="min-h-dvh bg-surface-container-low">
+    <div className="min-h-dvh bg-panel-dim">
       <PlayerHeader
         courseCode={bootstrap.courseCode}
         courseTitle={bootstrap.examTitle}
@@ -276,12 +276,12 @@ export function ExamPlayer({ bootstrap, renderQuestion, onSubmitted }: ExamPlaye
                 {currentId && renderQuestion ? (
                   renderQuestion(renderQuestionCtx(currentId))
                 ) : currentId ? (
-                  <p className="text-body-md text-on-surface-variant">
+                  <p className="text-body-md text-ink-soft">
                     Konten soal #{currentIndex + 1} — endpoint konten soal
                     (getAttempt) diimplementasi pada sprint konten.
                   </p>
                 ) : (
-                  <p className="text-body-md text-on-surface-variant">Tidak ada soal.</p>
+                  <p className="text-body-md text-ink-soft">Tidak ada soal.</p>
                 )}
               </QuestionStage>
             </div>
@@ -300,7 +300,7 @@ export function ExamPlayer({ bootstrap, renderQuestion, onSubmitted }: ExamPlaye
         <div className="mx-auto w-full max-w-[1440px] px-gutter py-space-lg">
           <Card>
             <CardContent className="p-space-xl">
-              <p className="text-body-md text-on-surface-variant">
+              <p className="text-body-md text-ink-soft">
                 Tab {activeTab === 'reference' ? 'Reference (lembar acuan)' : 'Review (tinjau jawaban)'} —
                 tersedia pada sprint berikutnya.
               </p>
@@ -347,10 +347,10 @@ export function ExamPlayer({ bootstrap, renderQuestion, onSubmitted }: ExamPlaye
         submitting={submitting}
       />
 
-      <footer className="border-t border-border bg-surface-container-lowest py-space-md">
-        <div className="mx-auto flex w-full max-w-[1440px] flex-col items-center justify-between gap-space-sm px-gutter text-label-sm text-on-surface-variant sm:flex-row">
+      <footer className="border-t border-line bg-panel py-space-md">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-col items-center justify-between gap-space-sm px-gutter text-label-sm text-ink-soft sm:flex-row">
           <div className="flex items-center gap-space-xs">
-            <span className="material-symbols-outlined text-[16px] text-secondary" aria-hidden="true">
+            <span className="material-symbols-outlined text-[16px] text-pine" aria-hidden="true">
               lock
             </span>
             <span>Secure Browser Session active • CBT Kampus Integrity Guard</span>

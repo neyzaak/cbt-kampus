@@ -6,7 +6,7 @@
 import Redis from 'ioredis'
 
 /** Reuse across Next.js dev hot-reloads (one client per process in prod). */
-const globalForRedis = globalThis as unknown as { redis?: Redis }
+const globalForRedis = globalThis as unknown as { redis?: Redis; redisWarned?: boolean }
 
 /**
  * App-cache client: presence, attempt snapshots, rate limits, content cache.
@@ -23,7 +23,23 @@ export const redis =
   new Redis(process.env.REDIS_URL ?? 'redis://localhost:6379', {
     maxRetriesPerRequest: 2,
     enableOfflineQueue: false,
+    retryStrategy: (times) => Math.min(times * 2_000, 30_000),
   })
+
+/**
+ * Tanpa listener `error`, tiap retry koneksi melempar "Unhandled error event"
+ * dan membanjiri console dev. Log sekali per status down; senyap lagi saat
+ * koneksi pulih. Perilaku aplikasi tidak berubah (tetap fail-fast/fallback).
+ */
+redis.on('error', (err) => {
+  if (!globalForRedis.redisWarned) {
+    globalForRedis.redisWarned = true
+    console.warn(`[redis] tidak terjangkau (${err.message || 'koneksi ditolak — Redis tidak jalan?'}) — fitur terkait fail-fast/fallback. Jalankan Redis di REDIS_URL bila perlu.`)
+  }
+})
+redis.on('ready', () => {
+  globalForRedis.redisWarned = false
+})
 
 if (process.env.NODE_ENV !== 'production') globalForRedis.redis = redis
 
