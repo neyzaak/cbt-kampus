@@ -1,0 +1,19 @@
+# Everything the build should NOT ship (context size + cache busting +
+# never bake secrets into a layer).
+**/node_modules
+**/.next
+**/dist
+**/coverage
+**/*.tsbuildinfo
+.turbo
+.git
+.github
+.env
+.env.*
+!.env.example
+*.md
+docker-compose*.yml
+Dockerfile
+.dockerignore
+.DS_Store
+*.log

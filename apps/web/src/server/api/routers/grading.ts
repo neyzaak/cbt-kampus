@@ -1,0 +1,258 @@
+/**
+ * gradingRouter — PRD §7 grading contract, §4.7 features.
+ *
+ * LIVE: gradeAttempt (engine re-run), getEssayQueue (ANONYMOUS), gradeEssay,
+ *       getResults (ResultDashboard rows).
+ * STUB: releaseResults (Sprint 9b — gates the student results view).
+ *
+ * Anonymity (PRD §4.7): the essay queue exposes opaque ANSWER ids only —
+ * no names, no NIMs — so graders can't bias. Identity appears only in
+ * getResults, a deliberately different surface (course-scoped, audited).
+ *
+ * ponytail: scoreBreakdown is one JSON blob per attempt — two graders
+ * scoring different essays of the SAME attempt concurrently can lose one
+ * write (last-write-wins). Single-grader per attempt is the norm; if
+ * multi-grader calibration (§4.7) reports lost updates, move essay grades
+ * to their own rows keyed by answerId.
+ */
+import { z } from 'zod'
+import { TRPCError } from '@trpc/server'
+import { Prisma, prisma } from '@cbt/db'
+import { assertCourseAccess } from '../guards'
+import type { SessionUser } from '../context'
+import { roleProcedure, router } from '../trpc'
+import {
+  computeScore,
+  gradeAttempt as runGrading,
+  type BreakdownEntry,
+} from '@/server/grading'
+import { dispatchSiakadWebhook } from '@/server/jobs/queue'
+
+const GRADER = roleProcedure(['LECTURER', 'ADMIN', 'SUPER_ADMIN'])
+
+/** Resolve attempt → session → package course, enforce grader scope. */
+async function requireCourseIdForAttempt(attemptId: string, user: SessionUser) {
+  const attempt = await prisma.examAttempt.findUnique({
+    where: { id: attemptId },
+    include: { session: { select: { packageId: true } } },
+  })
+  if (!attempt) throw new TRPCError({ code: 'NOT_FOUND', message: 'Attempt not found' })
+  const pkg = await prisma.examPackage.findUnique({
+    where: { id: attempt.session.packageId },
+    select: { courseId: true },
+  })
+  if (!pkg) throw new TRPCError({ code: 'NOT_FOUND', message: 'Package not found' })
+  await assertCourseAccess(pkg.courseId, user)
+  return attempt
+}
+
+export const gradingRouter = router({
+  /**
+   * gradeAttempt — re-run the engine (regrade after a fix, or complete a
+   * close that crashed mid-grade). Human grades survive (merge rule).
+   */
+  gradeAttempt: GRADER
+    .input(z.object({ attemptId: z.string().cuid() }))
+    .mutation(async ({ ctx, input }) => {
+      await requireCourseIdForAttempt(input.attemptId, ctx.user)
+      const result = await runGrading(input.attemptId)
+      await prisma.auditLog.create({
+        data: {
+          userId: ctx.user.id,
+          action: 'GRADE.RECOMPUTED',
+          entityType: 'ExamAttempt',
+          entityId: input.attemptId,
+          diff: { score: result.score },
+        },
+      })
+
+      // SIAKAD webhook (PRD §4.8): dispatch only when the score is FINAL —
+      // nothing left for a human. Deduped per attempt (jobId); best-effort.
+      if (result.breakdown.every((e) => e.earned != null)) {
+        void dispatchSiakadWebhook(input.attemptId)
+      }
+
+      return result
+    }),
+
+  /**
+   * getEssayQueue — anonymous essays awaiting a human (PRD §4.7):
+   * rubric + essay text + possible points, keyed by opaque answer ids.
+   */
+  getEssayQueue: GRADER
+    .input(z.object({ sessionId: z.string().cuid() }))
+    .query(async ({ ctx, input }) => {
+      // Session → package course scope.
+      const session = await prisma.examSession.findUnique({
+        where: { id: input.sessionId },
+        select: { packageId: true },
+      })
+      if (!session) throw new TRPCError({ code: 'NOT_FOUND', message: 'Session not found' })
+      const pkg = await prisma.examPackage.findUnique({
+        where: { id: session.packageId },
+        select: { courseId: true },
+      })
+      if (!pkg) throw new TRPCError({ code: 'NOT_FOUND', message: 'Package not found' })
+      await assertCourseAccess(pkg.courseId, ctx.user)
+
+      const attempts = await prisma.examAttempt.findMany({
+        where: { sessionId: input.sessionId, status: 'SUBMITTED' },
+        select: {
+          submittedAt: true,
+          scoreBreakdown: true,
+          answers: { include: { questionVersion: true } },
+        },
+      })
+
+      const items: Array<{
+        answerId: string
+        stem: string
+        rubric: string
+        essayText: string
+        points: number
+        submittedAt: string | null
+      }> = []
+
+      for (const a of attempts) {
+        const entries = (a.scoreBreakdown as { entries?: BreakdownEntry[] } | null)?.entries ?? []
+        const answerByQv = new Map(a.answers.map((ans) => [ans.questionVersionId, ans]))
+        for (const e of entries) {
+          if (e.type !== 'ESSAY' || e.status !== 'ungraded') continue
+          const answer = answerByQv.get(e.questionVersionId)
+          if (!answer) continue // blank essays are auto-zeroed, never queued
+          items.push({
+            answerId: answer.id,
+            stem: answer.questionVersion.stem,
+            rubric:
+              (answer.questionVersion.answerKey as { rubric?: string } | null)?.rubric ?? '',
+            essayText: typeof answer.value === 'string' ? answer.value : '',
+            points: e.points,
+            submittedAt: a.submittedAt?.toISOString() ?? null,
+          })
+        }
+      }
+      return items
+    }),
+
+  /**
+   * gradeEssay — score one anonymous essay (0..points), persist feedback,
+   * recompute the composite, flip to GRADED when nothing is pending.
+   */
+  gradeEssay: GRADER
+    .input(
+      z.object({
+        answerId: z.string().cuid(),
+        points: z.number().min(0).max(999),
+        feedback: z.string().max(5_000).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const answer = await prisma.answer.findUnique({
+        where: { id: input.answerId },
+        include: { attempt: { include: { session: { select: { packageId: true } } } } },
+      })
+      if (!answer) throw new TRPCError({ code: 'NOT_FOUND', message: 'Answer not found' })
+      const pkg = await prisma.examPackage.findUnique({
+        where: { id: answer.attempt.session.packageId },
+        select: { courseId: true },
+      })
+      if (!pkg) throw new TRPCError({ code: 'NOT_FOUND', message: 'Package not found' })
+      await assertCourseAccess(pkg.courseId, ctx.user)
+
+      const entries = (answer.attempt.scoreBreakdown as { entries?: BreakdownEntry[] } | null)
+        ?.entries ?? []
+      const entry = entries.find((e) => e.questionVersionId === answer.questionVersionId)
+      if (!entry) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'No breakdown entry for this answer' })
+      }
+      if (input.points > entry.points) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: `Nilai maksimal ${entry.points}`,
+        })
+      }
+
+      entry.earned = input.points
+      entry.status = 'graded'
+      entry.feedback = input.feedback
+      const score = computeScore(entries)
+      const fullyGraded = entries.every((e) => e.earned != null)
+
+      await prisma.examAttempt.update({
+        where: { id: answer.attemptId },
+        data: {
+          score,
+          scoreBreakdown: { entries } as unknown as Prisma.InputJsonValue,
+          ...(fullyGraded ? { status: 'GRADED' } : {}),
+        },
+      })
+
+      // Grade change = sensitive action (PRD §5).
+      await prisma.auditLog.create({
+        data: {
+          userId: ctx.user.id,
+          action: 'GRADE.ESSAY',
+          entityType: 'ExamAttempt',
+          entityId: answer.attemptId,
+          diff: { questionVersionId: answer.questionVersionId, points: input.points },
+        },
+      })
+
+      // Last essay graded → score final → notify SIAKAD (PRD §4.8).
+      if (fullyGraded) {
+        void dispatchSiakadWebhook(answer.attemptId)
+      }
+
+      return { score }
+    }),
+
+  /**
+   * getResults — ResultDashboard rows for one session (identity shown
+   * here by design; this is the audited, course-scoped surface).
+   */
+  getResults: GRADER
+    .input(z.object({ sessionId: z.string().cuid() }))
+    .query(async ({ ctx, input }) => {
+      const session = await prisma.examSession.findUnique({
+        where: { id: input.sessionId },
+        select: { packageId: true },
+      })
+      if (!session) throw new TRPCError({ code: 'NOT_FOUND', message: 'Session not found' })
+      const pkg = await prisma.examPackage.findUnique({
+        where: { id: session.packageId },
+        select: { courseId: true },
+      })
+      if (!pkg) throw new TRPCError({ code: 'NOT_FOUND', message: 'Package not found' })
+      await assertCourseAccess(pkg.courseId, ctx.user)
+
+      const attempts = await prisma.examAttempt.findMany({
+        where: { sessionId: input.sessionId },
+        include: { student: { select: { name: true, nim: true } } },
+        orderBy: { startedAt: 'asc' },
+      })
+
+      return attempts.map((a) => {
+        const entries = (a.scoreBreakdown as { entries?: BreakdownEntry[] } | null)?.entries ?? []
+        const essays = entries.filter((e) => e.type === 'ESSAY')
+        return {
+          attemptId: a.id,
+          nim: a.student.nim,
+          name: a.student.name,
+          status: a.status,
+          score: a.score,
+          essayGraded: essays.filter((e) => e.earned != null).length,
+          essayTotal: essays.length,
+          submittedAt: a.submittedAt?.toISOString() ?? null,
+        }
+      })
+    }),
+
+  releaseResults: GRADER
+    .input(z.object({ sessionId: z.string().cuid() }))
+    .mutation(async ({ input }) => {
+      // TODO(sprint-9b): flip the session's results-released flag; student
+      // results views + getAttempt respect it (PRD §4.2 showScore config).
+      void input
+      return null
+    }),
+})

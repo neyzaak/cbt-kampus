@@ -1,0 +1,100 @@
+/**
+ * Question authoring contracts (PRD §4.1) — shared client + server.
+ * PURE zod: no Prisma/server imports, safe for the browser bundle. The
+ * server validates every write against these; the editor maps its form
+ * shape into this contract on submit (see components/lecturer/
+ * question-editor.tsx).
+ */
+import { z } from 'zod'
+
+export const BLOOM_LEVELS = [
+  'REMEMBER',
+  'UNDERSTAND',
+  'APPLY',
+  'ANALYZE',
+  'EVALUATE',
+  'CREATE',
+] as const
+export type BloomLevelValue = (typeof BLOOM_LEVELS)[number]
+
+/**
+ * Choice option. Ids are client-generated (crypto.randomUUID()) — NEVER
+ * array indices: indices shift when rows are deleted, and per-attempt
+ * frozen layouts + answer keys reference these ids forever (§4.2 shuffle).
+ */
+export const optionSchema = z.object({
+  id: z.string().min(1).max(64),
+  text: z.string().trim().min(1, 'Opsi tidak boleh kosong').max(2_000),
+})
+
+const baseQuestionFields = {
+  stem: z.string().trim().min(3).max(10_000),
+  explanation: z.string().max(10_000).optional(),
+  /** 1–5 (PRD §4.1 tagging). */
+  difficulty: z.number().int().min(1).max(5),
+  bloom: z.enum(BLOOM_LEVELS).optional(),
+  tags: z.array(z.string().min(1).max(50)).max(10).default([]),
+  /**
+   * TODO(sprint-3b): media refs (PRD §4.1) + MATCHING/ORDERING/FILL_BLANK
+   * branches — the union extends without breaking existing consumers.
+   */
+}
+
+/**
+ * Wire contract: one branch per question type. ESSAY carries no options;
+ * TRUE_FALSE is normalized as a fixed 2-option single choice.
+ */
+export const questionDraftSchema = z
+  .discriminatedUnion('type', [
+    z.object({
+      type: z.literal('SINGLE_CHOICE'),
+      ...baseQuestionFields,
+      options: z.array(optionSchema).min(2).max(10),
+      answerKey: z.object({ optionIds: z.array(z.string().min(1)).length(1) }),
+    }),
+    z.object({
+      type: z.literal('MULTIPLE_CHOICE'),
+      ...baseQuestionFields,
+      options: z.array(optionSchema).min(3).max(10),
+      /** Multiple correct answers → proportional partial credit (PRD §4.7). */
+      answerKey: z.object({ optionIds: z.array(z.string().min(1)).min(1).max(10) }),
+    }),
+    z.object({
+      type: z.literal('TRUE_FALSE'),
+      ...baseQuestionFields,
+      options: z.array(optionSchema).length(2),
+      answerKey: z.object({ optionIds: z.array(z.string().min(1)).length(1) }),
+    }),
+    z.object({
+      type: z.literal('ESSAY'),
+      ...baseQuestionFields,
+      /** Rubric-based grading contract (PRD §4.7). */
+      answerKey: z.object({ rubric: z.string().trim().min(1).max(20_000) }),
+    }),
+  ])
+  .superRefine((draft, ctx) => {
+    if (draft.type === 'ESSAY') return
+    const ids = new Set(draft.options.map((o) => o.id))
+    for (const id of draft.answerKey.optionIds) {
+      if (!ids.has(id)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['answerKey'],
+          message: `Jawaban menunjuk opsi yang tidak ada: ${id}`,
+        })
+      }
+    }
+  })
+
+export type QuestionDraft = z.infer<typeof questionDraftSchema>
+
+export const questionCreateInput = z.object({
+  courseId: z.string().cuid(),
+  draft: questionDraftSchema,
+})
+
+export const questionUpdateInput = z.object({
+  questionId: z.string().cuid(),
+  /** Editing APPENDS a new immutable version — never mutates (PRD §4.1). */
+  draft: questionDraftSchema,
+})

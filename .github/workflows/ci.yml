@@ -1,0 +1,53 @@
+# CI (PRD §9: build → scan → deploy; this is the build gate).
+# Triggers on push to main as specified. NOTE: consider adding
+#   pull_request: {}
+# so PRs are gated before merge — one line when you want it.
+name: CI
+
+on:
+  push:
+    branches: [main]
+
+# New push to main cancels the in-flight run — no queue of stale builds.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+
+jobs:
+  verify:
+    name: typecheck · lint · build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # pnpm FIRST — setup-node's `cache: pnpm` needs pnpm on PATH.
+      # Version comes from the root package.json `packageManager` field.
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # tsc and next build import @cbt/db's generated client + enums.
+      - name: Generate Prisma client
+        run: pnpm --filter @cbt/db db:generate
+
+      # One tsc pass over apps/web also covers @cbt/db (imports resolve
+      # through the workspace symlink, so its sources are checked too).
+      - name: Typecheck (tsc --noEmit)
+        run: pnpm --filter web exec tsc --noEmit
+
+      - name: Lint
+        run: pnpm --filter web lint
+
+      # Build proves the app compiles AND produces the standalone output
+      # the Docker image consumes (.next/standalone).
+      - name: Build Next.js app
+        run: pnpm --filter web build
