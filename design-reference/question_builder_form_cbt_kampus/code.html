@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+
+<html lang="id"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"primary-fixed":"#dce1ff","tertiary":"#6b3700","surface-tint":"#2151da","surface-dim":"#d2d9f4","inverse-surface":"#283044","secondary-fixed-dim":"#80d5cb","error-container":"#ffdad6","on-secondary-fixed":"#00201d","secondary-container":"#99efe5","on-primary-container":"#cad3ff","on-primary-fixed-variant":"#0039b5","tertiary-fixed":"#ffdcc3","outline-variant":"#c4c5d7","tertiary-fixed-dim":"#ffb77d","on-tertiary":"#ffffff","outline":"#747686","inverse-primary":"#b7c4ff","surface-bright":"#faf8ff","on-error":"#ffffff","on-primary":"#ffffff","surface-container-lowest":"#ffffff","on-secondary":"#ffffff","surface-container-low":"#f2f3ff","on-secondary-fixed-variant":"#00504a","surface-container-high":"#e2e7ff","error":"#ba1a1a","secondary-fixed":"#9cf2e8","on-surface-variant":"#434655","on-background":"#131b2e","surface-variant":"#dae2fd","on-tertiary-fixed":"#2f1500","surface-container":"#eaedff","primary":"#0037b0","secondary":"#006a63","on-primary-fixed":"#001551","primary-fixed-dim":"#b7c4ff","tertiary-container":"#8d4b00","primary-container":"#1d4ed8","on-tertiary-container":"#ffcba3","background":"#faf8ff","on-error-container":"#93000a","on-surface":"#131b2e","surface":"#faf8ff","surface-container-highest":"#dae2fd","on-tertiary-fixed-variant":"#6e3900","on-secondary-container":"#006f67","inverse-on-surface":"#eef0ff"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"gutter-mobile":"1rem","space-xs":"0.25rem","space-xl":"2rem","margin-mobile":"1rem","margin":"2rem","gutter":"1.5rem","space-lg":"1.5rem","space-md":"1rem","space-sm":"0.5rem"},"fontFamily":{"label-lg":["Inter"],"body-sm":["Inter"],"headline-lg":["Inter"],"headline-md":["Inter"],"body-md":["Inter"],"body-lg":["Inter"],"title-md":["Inter"],"title-lg":["Inter"],"label-md":["Inter"],"display-lg-mobile":["Inter"],"headline-lg-mobile":["Inter"],"display-lg":["Inter"],"label-sm":["Inter"]},"fontSize":{"label-lg":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"600"}],"body-sm":["13px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"400"}],"headline-lg":["28px",{"lineHeight":"36px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-md":["20px",{"lineHeight":"28px","letterSpacing":"-0.005em","fontWeight":"600"}],"body-md":["15px",{"lineHeight":"24px","letterSpacing":"0em","fontWeight":"400"}],"body-lg":["18px",{"lineHeight":"28px","letterSpacing":"0em","fontWeight":"400"}],"title-md":["16px",{"lineHeight":"24px","letterSpacing":"0em","fontWeight":"600"}],"title-lg":["18px",{"lineHeight":"26px","letterSpacing":"0em","fontWeight":"600"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],"display-lg-mobile":["28px",{"lineHeight":"36px","letterSpacing":"-0.01em","fontWeight":"700"}],"headline-lg-mobile":["22px",{"lineHeight":"30px","letterSpacing":"0em","fontWeight":"600"}],"display-lg":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"700"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.03em","fontWeight":"600"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 h-16 z-50 bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] px-space-md lg:px-space-lg flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md shrink-0"><button aria-label="Menu Utama" class="p-space-xs rounded-full hover:bg-surface-container-high hover:text-on-surface text-on-surface-variant transition-colors flex items-center justify-center" type="button"><span class="material-symbols-outlined text-[24px]">menu</span></button><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary shadow-sm"><span class="material-symbols-outlined text-[20px]">school</span></div><div class="flex flex-col"><div class="flex items-center gap-space-xs"><span class="font-title-md text-title-md text-on-surface tracking-tight">CBT Kampus</span><span class="px-space-xs py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm uppercase tracking-wide">Proktor</span></div><span class="font-label-sm text-label-sm text-on-surface-variant hidden sm:inline-block leading-none">Universitas Digital Nusantara</span></div></div></div><div class="flex-1 max-w-2xl mx-space-sm hidden md:flex items-center"><div class="w-full flex items-center bg-surface-container-low hover:bg-surface-container focus-within:bg-surface-container-lowest focus-within:shadow-[0_1px_6px_rgba(0,0,0,0.08)] rounded-full px-space-md py-1.5 transition-all"><span class="material-symbols-outlined text-on-surface-variant mr-space-sm text-[20px]">search</span><input aria-label="Cari data CBT" class="w-full bg-transparent border-0 outline-none font-body-sm text-body-sm text-on-surface placeholder:text-outline-variant" placeholder="Cari ruang ujian, paket soal, NIM mahasiswa, atau jadwal CBT..." type="text"/><button aria-label="Filter pencarian" class="p-space-xs rounded-full hover:bg-surface-container-high hover:text-on-surface text-on-surface-variant transition-colors ml-space-xs" type="button"><span class="material-symbols-outlined text-[18px]">tune</span></button></div></div><div class="flex items-center gap-space-sm shrink-0"><button class="p-space-xs rounded-full hover:bg-surface-container-high hover:text-on-surface text-on-surface-variant transition-colors hidden sm:flex items-center justify-center" title="Pusat Bantuan &amp; Panduan Proktor" type="button"><span class="material-symbols-outlined text-[22px]">help_outline</span></button><div class="relative"><button aria-label="Notifikasi Sistem" class="p-space-xs rounded-full hover:bg-surface-container-high hover:text-on-surface text-on-surface-variant transition-colors flex items-center justify-center" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span></button><span class="absolute top-1.5 right-1.5 flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-error opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-error"></span></span></div><div class="flex items-center gap-space-sm pl-space-xs"><div class="text-right hidden xl:block"><div class="font-label-lg text-label-lg text-on-surface leading-tight">Dr. Irwan Setiawan</div><div class="font-label-sm text-label-sm text-on-surface-variant leading-none">Koordinator Pengawas CBT</div></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-sm ring-2 ring-surface-container-lowest"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><aside class="fixed left-0 top-16 bottom-0 w-64 bg-surface-container-low shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex flex-col justify-between py-space-md"><div class="flex flex-col gap-space-sm px-space-sm"><div class="px-space-md py-space-xs font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Menu Ujian</div><nav class="flex flex-col gap-1" data-active-classes="bg-primary-container text-on-primary-container font-label-lg rounded-xl shadow-sm"><a class="flex items-center justify-between px-space-md py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="dashboard-monitoring" href="#"><div class="flex items-center gap-space-md"><span class="material-symbols-outlined text-[20px]">space_dashboard</span><span>Dashboard</span></div></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="bank-soal" href="#"><div class="flex items-center gap-space-md"><span class="material-symbols-outlined text-[20px]">quiz</span><span>Bank Soal</span></div><span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm">1240</span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="paket-ujian" href="#"><div class="flex items-center gap-space-md"><span class="material-symbols-outlined text-[20px]">assignment_turned_in</span><span>Paket Ujian</span></div><span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">3 Aktif</span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="hasil-evaluasi" href="#"><div class="flex items-center gap-space-md"><span class="material-symbols-outlined text-[20px]">analytics</span><span>Hasil &amp; Evaluasi</span></div></a></nav></div><div class="px-space-md pt-space-md"><div class="p-space-sm rounded-xl bg-surface-container-lowest shadow-[0_1px_4px_rgba(0,0,0,0.04)] flex items-center justify-between"><div class="flex items-center gap-space-sm"><span class="relative flex h-2.5 w-2.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span><span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-secondary"></span></span><div class="flex flex-col"><span class="font-label-sm text-label-sm text-on-surface font-semibold leading-tight">Server Ujian</span><span class="font-label-sm text-label-sm text-secondary leading-none">Online • 18ms</span></div></div><span class="material-symbols-outlined text-outline-variant text-[18px]">dns</span></div></div></aside><div class="pl-64"><main class="w-full pt-16 bg-surface min-h-screen"><div class="flex flex-col w-full">
+<!-- Top Command & Breadcrumb Context Bar -->
+<section class="w-full bg-surface-container-lowest px-space-md lg:px-space-xl py-space-md shadow-sm">
+<div class="max-w-5xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex flex-col gap-1 min-w-0">
+<!-- Breadcrumb Hierarchy -->
+<nav aria-label="Navigasi Jejak" class="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant flex-wrap">
+<a class="hover:text-primary transition-colors flex items-center gap-1" href="#">
+<span class="material-symbols-outlined text-[16px]">folder_open</span>
+<span>Bank Soal</span>
+</a>
+<span class="text-outline-variant font-label-sm">/</span>
+<a class="hover:text-primary transition-colors flex items-center gap-1" href="#">
+<span>IF202 - Struktur Data</span>
+</a>
+<span class="text-outline-variant font-label-sm">/</span>
+<span class="text-on-surface font-semibold truncate">Buat Soal Baru</span>
+</nav>
+<!-- Page Title & Meta Badges -->
+<div class="flex items-center gap-space-sm flex-wrap mt-0.5">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Editor Pertanyaan</h1>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm shadow-xs font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+            Dalam Penyuntingan
+          </span>
+<span class="hidden sm:inline-flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[15px] text-secondary">cloud_done</span>
+            ID: SOAL-2024-BST-089
+          </span>
+</div>
+</div>
+<!-- Quick Action Controls -->
+<div class="flex items-center gap-space-sm shrink-0">
+<button class="px-space-md py-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-lg text-label-lg transition-all flex items-center gap-space-xs" title="Pratinjau tampilan mahasiswa" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+<span class="hidden sm:inline">Pratinjau Siswa</span>
+</button>
+<button class="p-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-all" title="Riwayat Versi Soal" type="button">
+<span class="material-symbols-outlined text-[20px]">history</span>
+</button>
+<button class="p-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-all" title="Pengaturan Soal" type="button">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Main Canvas / Google Workspace Form Style Builder -->
+<section class="w-full px-space-md lg:px-space-xl py-space-lg lg:py-space-xl">
+<div class="max-w-3xl mx-auto flex flex-col gap-space-lg">
+<!-- Form Card -->
+<div class="bg-surface-container-lowest rounded-xl shadow-md overflow-hidden relative">
+<!-- Google Forms Signature Blue Accent Bar -->
+<div class="h-2 w-full bg-primary-container"></div>
+<div class="p-space-lg lg:p-space-xl flex flex-col gap-space-lg">
+<!-- Top Row: Tipe Pertanyaan & Bobot Nilai -->
+<div class="grid grid-cols-1 sm:grid-cols-12 gap-space-md">
+<!-- Tipe Pertanyaan Selector -->
+<div class="sm:col-span-8 flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface-variant font-medium flex items-center justify-between" for="question-type">
+<span>Tipe Bentuk Soal</span>
+<span class="text-secondary font-label-sm">Standard MD3 Assessment</span>
+</label>
+<div class="relative">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-primary">
+<span class="material-symbols-outlined text-[20px]">radio_button_checked</span>
+</div>
+<select class="w-full pl-10 pr-10 py-2.5 rounded-lg bg-surface-container-low text-on-surface font-title-md text-title-md focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container outline-none transition-all cursor-pointer" id="question-type">
+<option selected="" value="pg">Pilihan Ganda (PG Tunggal)</option>
+<option value="pg_kompleks">Pilihan Ganda Kompleks (Multi Jawaban)</option>
+<option value="essay">Uraian / Essay Terbuka</option>
+<option value="menjodohkan">Menjodohkan (Matching Pair)</option>
+<option value="benar_salah">Pernyataan Benar / Salah</option>
+</select>
+<div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Bobot Poin Input -->
+<div class="sm:col-span-4 flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface-variant font-medium" for="question-points">
+                Bobot Nilai (Poin)
+              </label>
+<div class="relative flex items-center">
+<input class="w-full px-space-md py-2.5 rounded-lg bg-surface-container-low text-on-surface font-title-md text-title-md focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container outline-none transition-all pr-14" id="question-points" max="100" min="1" type="number" value="10"/>
+<span class="absolute right-3 font-label-md text-label-md text-on-surface-variant font-medium select-none">Poin</span>
+</div>
+</div>
+</div>
+<!-- Question Rich Text Content Section -->
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<label class="font-label-lg text-label-lg text-on-surface font-semibold flex items-center gap-1.5" for="question-body">
+<span>Deskripsi &amp; Narasi Pertanyaan</span>
+<span class="text-error font-body-sm">*</span>
+</label>
+<!-- WYSIWYG Toolbar Emulation -->
+<div class="hidden sm:flex items-center gap-1 bg-surface-container-low px-2 py-1 rounded-lg">
+<button class="p-1 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container" title="Bold" type="button"><span class="material-symbols-outlined text-[16px]">format_bold</span></button>
+<button class="p-1 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container" title="Italic" type="button"><span class="material-symbols-outlined text-[16px]">format_italic</span></button>
+<button class="p-1 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container" title="Code snippet" type="button"><span class="material-symbols-outlined text-[16px]">code</span></button>
+<button class="p-1 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container" title="Insert Formula Math" type="button"><span class="material-symbols-outlined text-[16px]">functions</span></button>
+<button class="p-1 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container" title="Insert Image / Diagram" type="button"><span class="material-symbols-outlined text-[16px]">image</span></button>
+</div>
+</div>
+<div class="relative">
+<textarea class="w-full p-space-md rounded-lg bg-surface-container-low hover:bg-surface-container/70 focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container outline-none font-body-md text-body-md text-on-surface transition-all leading-relaxed placeholder:text-outline-variant" id="question-body" placeholder="Ketik teks pertanyaan atau stimulus permasalahan di sini..." rows="4">Diberikan sebuah struktur data Binary Search Tree (BST) yang tidak seimbang (unbalanced BST) di mana seluruh elemen dimasukkan dalam urutan terurut menaik (ascending order).
+
+Berapakah kompleksitas waktu pencarian (searching) elemen dalam skenario terburuk (worst-case scenario)?</textarea>
+</div>
+<!-- Contextual Media / Snippet Attachment Box -->
+<div class="p-space-md rounded-lg bg-surface-container flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-9 h-9 rounded-lg bg-surface-container-highest flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[20px]">attachment</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md text-on-surface font-semibold truncate">bst_unbalanced_traversal.svg</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Diagram pohon biner terlampir • 24.8 KB</span>
+</div>
+</div>
+<div class="flex items-center gap-2 self-end sm:self-auto shrink-0">
+<button class="px-2.5 py-1 rounded-md bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm shadow-xs transition-all" type="button">Lihat Media</button>
+<button class="p-1 rounded-md text-error hover:bg-error-container transition-all" title="Hapus Lampiran" type="button"><span class="material-symbols-outlined text-[18px]">close</span></button>
+</div>
+</div>
+</div>
+<!-- Dynamic Opsi Jawaban Section -->
+<div class="flex flex-col gap-space-md pt-2">
+<div class="flex items-center justify-between">
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface">Pilihan Jawaban</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Tandai radio button untuk menetapkan opsi yang menjadi kunci jawaban benar.</p>
+</div>
+<button class="px-space-md py-1.5 rounded-lg bg-primary/10 hover:bg-primary/15 text-primary font-label-md text-label-md flex items-center gap-1 transition-all shadow-xs" id="add-option-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>Tambah Opsi</span>
+</button>
+</div>
+<!-- List of Options -->
+<div class="flex flex-col gap-space-sm" id="options-container">
+<!-- Option A (Unselected) -->
+<div class="group flex items-center gap-space-sm p-space-sm bg-surface-container-low hover:bg-surface-container rounded-xl transition-all">
+<button class="cursor-grab active:cursor-grabbing text-outline-variant group-hover:text-on-surface-variant p-1 rounded hover:bg-surface-container-high transition-colors" title="Geser urutan" type="button">
+<span class="material-symbols-outlined text-[20px]">drag_indicator</span>
+</button>
+<label class="relative flex items-center justify-center cursor-pointer p-1">
+<input class="sr-only peer" name="correct_answer" type="radio" value="A"/>
+<div class="w-6 h-6 rounded-full bg-surface-container-lowest shadow-inner flex items-center justify-center text-outline-variant peer-checked:bg-primary-container peer-checked:text-on-primary transition-all">
+<span class="material-symbols-outlined text-[14px] opacity-0 peer-checked:opacity-100">check</span>
+</div>
+</label>
+<div class="w-7 h-7 rounded-lg bg-surface-container-lowest font-label-md text-label-md font-bold text-on-surface-variant flex items-center justify-center shrink-0 shadow-xs">
+                  A
+                </div>
+<div class="flex-1">
+<input class="w-full px-space-md py-2 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:ring-2 focus:ring-primary-container outline-none transition-all shadow-xs" placeholder="Ketik opsi jawaban..." type="text" value="O(1) - Constant Time"/>
+</div>
+<button class="p-2 text-outline-variant hover:text-error hover:bg-surface-container-lowest rounded-lg transition-all" title="Hapus opsi" type="button">
+<span class="material-symbols-outlined text-[20px]">delete_outline</span>
+</button>
+</div>
+<!-- Option B (Unselected) -->
+<div class="group flex items-center gap-space-sm p-space-sm bg-surface-container-low hover:bg-surface-container rounded-xl transition-all">
+<button class="cursor-grab active:cursor-grabbing text-outline-variant group-hover:text-on-surface-variant p-1 rounded hover:bg-surface-container-high transition-colors" title="Geser urutan" type="button">
+<span class="material-symbols-outlined text-[20px]">drag_indicator</span>
+</button>
+<label class="relative flex items-center justify-center cursor-pointer p-1">
+<input class="sr-only peer" name="correct_answer" type="radio" value="B"/>
+<div class="w-6 h-6 rounded-full bg-surface-container-lowest shadow-inner flex items-center justify-center text-outline-variant peer-checked:bg-primary-container peer-checked:text-on-primary transition-all">
+<span class="material-symbols-outlined text-[14px] opacity-0 peer-checked:opacity-100">check</span>
+</div>
+</label>
+<div class="w-7 h-7 rounded-lg bg-surface-container-lowest font-label-md text-label-md font-bold text-on-surface-variant flex items-center justify-center shrink-0 shadow-xs">
+                  B
+                </div>
+<div class="flex-1">
+<input class="w-full px-space-md py-2 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:ring-2 focus:ring-primary-container outline-none transition-all shadow-xs" placeholder="Ketik opsi jawaban..." type="text" value="O(log n) - Logarithmic Time"/>
+</div>
+<button class="p-2 text-outline-variant hover:text-error hover:bg-surface-container-lowest rounded-lg transition-all" title="Hapus opsi" type="button">
+<span class="material-symbols-outlined text-[20px]">delete_outline</span>
+</button>
+</div>
+<!-- Option C (SELECTED AS KUNCI JAWABAN) -->
+<div class="group flex items-center gap-space-sm p-space-sm bg-primary-fixed/30 rounded-xl shadow-sm transition-all">
+<button class="cursor-grab active:cursor-grabbing text-primary group-hover:text-on-primary-fixed-variant p-1 rounded hover:bg-surface-container-lowest transition-colors" title="Geser urutan" type="button">
+<span class="material-symbols-outlined text-[20px]">drag_indicator</span>
+</button>
+<label class="relative flex items-center justify-center cursor-pointer p-1">
+<input checked="" class="sr-only peer" name="correct_answer" type="radio" value="C"/>
+<div class="w-6 h-6 rounded-full bg-primary-container text-on-primary shadow-sm flex items-center justify-center transition-all">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</div>
+</label>
+<div class="w-7 h-7 rounded-lg bg-primary-container font-label-md text-label-md font-bold text-on-primary flex items-center justify-center shrink-0 shadow-sm">
+                  C
+                </div>
+<div class="flex-1 flex flex-col sm:flex-row sm:items-center gap-2">
+<input class="w-full px-space-md py-2 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md font-medium focus:ring-2 focus:ring-primary-container outline-none transition-all shadow-xs" placeholder="Ketik opsi jawaban..." type="text" value="O(n) - Linear Time (Degenerate / Linked-list case)"/>
+<span class="self-start sm:self-auto shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-secondary text-on-secondary font-label-sm text-label-sm shadow-xs font-semibold">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+                    Kunci Jawaban
+                  </span>
+</div>
+<button class="p-2 text-outline-variant hover:text-error hover:bg-surface-container-lowest rounded-lg transition-all" title="Hapus opsi" type="button">
+<span class="material-symbols-outlined text-[20px]">delete_outline</span>
+</button>
+</div>
+<!-- Option D (Unselected) -->
+<div class="group flex items-center gap-space-sm p-space-sm bg-surface-container-low hover:bg-surface-container rounded-xl transition-all">
+<button class="cursor-grab active:cursor-grabbing text-outline-variant group-hover:text-on-surface-variant p-1 rounded hover:bg-surface-container-high transition-colors" title="Geser urutan" type="button">
+<span class="material-symbols-outlined text-[20px]">drag_indicator</span>
+</button>
+<label class="relative flex items-center justify-center cursor-pointer p-1">
+<input class="sr-only peer" name="correct_answer" type="radio" value="D"/>
+<div class="w-6 h-6 rounded-full bg-surface-container-lowest shadow-inner flex items-center justify-center text-outline-variant peer-checked:bg-primary-container peer-checked:text-on-primary transition-all">
+<span class="material-symbols-outlined text-[14px] opacity-0 peer-checked:opacity-100">check</span>
+</div>
+</label>
+<div class="w-7 h-7 rounded-lg bg-surface-container-lowest font-label-md text-label-md font-bold text-on-surface-variant flex items-center justify-center shrink-0 shadow-xs">
+                  D
+                </div>
+<div class="flex-1">
+<input class="w-full px-space-md py-2 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:ring-2 focus:ring-primary-container outline-none transition-all shadow-xs" placeholder="Ketik opsi jawaban..." type="text" value="O(n²) - Quadratic Time"/>
+</div>
+<button class="p-2 text-outline-variant hover:text-error hover:bg-surface-container-lowest rounded-lg transition-all" title="Hapus opsi" type="button">
+<span class="material-symbols-outlined text-[20px]">delete_outline</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Penjelasan Solusi / Feedback Mandiri (Expandable) -->
+<div class="rounded-xl bg-surface-container-low overflow-hidden">
+<details class="group select-none" open="">
+<summary class="flex items-center justify-between p-space-md cursor-pointer list-none hover:bg-surface-container transition-colors">
+<div class="flex items-center gap-space-sm text-on-surface font-label-lg text-label-lg">
+<span class="material-symbols-outlined text-primary text-[20px]">lightbulb</span>
+<span>Ulasan Solusi &amp; Pembahasan Soal (Feedback Mahasiswa)</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] transition-transform group-open:rotate-180">expand_more</span>
+</summary>
+<div class="p-space-md pt-0 flex flex-col gap-2">
+<textarea class="w-full p-space-md rounded-lg bg-surface-container-lowest text-on-surface font-body-sm text-body-sm focus:ring-2 focus:ring-primary-container outline-none transition-all" placeholder="Tuliskan pembahasan yang akan muncul saat sesi evaluasi hasil ujian..." rows="2">Ketika node dimasukkan secara terurut (ascending order), Binary Search Tree akan mengalami skewing (skewed tree) searah menyerupai linked list murni. Ketinggian pohon h menjadi sama dengan n, sehingga operasi pencarian elemen terburuk membutuhkan penelusuran n simpul dengan kompleksitas O(n).</textarea>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Penjelasan ini ditampilkan kepada mahasiswa hanya setelah hasil ujian resmi dipublikasikan oleh proktor.</span>
+</div>
+</details>
+</div>
+<!-- Essay Rubrik Penilaian (Collapsible preview section for mixed criteria) -->
+<div class="rounded-xl bg-surface-container-low overflow-hidden">
+<details class="group select-none">
+<summary class="flex items-center justify-between p-space-md cursor-pointer list-none hover:bg-surface-container transition-colors">
+<div class="flex items-center gap-space-sm text-on-surface font-label-lg text-label-lg">
+<span class="material-symbols-outlined text-secondary text-[20px]">checklist_rtl</span>
+<span>Rubrik Evaluasi Esai &amp; Kata Kunci Auto-Grading (Opsional)</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-on-surface-variant font-label-sm text-label-sm hidden sm:inline">Nonaktif untuk Pilihan Ganda</span>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] transition-transform group-open:rotate-180">expand_more</span>
+</div>
+</summary>
+<div class="p-space-md pt-0 flex flex-col gap-space-sm">
+<div class="p-space-md rounded-lg bg-surface-container-lowest flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Kriteria Penilaian Tambahan</span>
+<button class="text-primary font-label-sm text-label-sm hover:underline" type="button">+ Kriteria Baru</button>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Jika diubah ke tipe Soal Uraian, sistem AI grader akan menganalisis keberadaan kata kunci berikut: <span class="font-semibold text-on-surface">"skewed tree", "linked list", "worst-case", "linear search"</span> dengan toleransi semantik 85%.</p>
+</div>
+</div>
+</details>
+</div>
+<!-- Topik & Kategori Tag Input -->
+<div class="flex flex-col gap-2 pt-2">
+<label class="font-label-md text-label-md text-on-surface-variant font-medium flex items-center justify-between">
+<span>Topik Pembelajaran &amp; Tag Taksonomi</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Membantu perakitan paket acak (shuffling)</span>
+</label>
+<div class="p-2.5 rounded-lg bg-surface-container-low flex flex-wrap items-center gap-2">
+<!-- Tag 1 -->
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-lowest text-on-surface font-label-sm text-label-sm shadow-xs">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+<span>Algoritma Dasar</span>
+<button class="text-outline-variant hover:text-error transition-colors flex items-center" type="button">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</span>
+<!-- Tag 2 -->
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-lowest text-on-surface font-label-sm text-label-sm shadow-xs">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span>BST &amp; Tree</span>
+<button class="text-outline-variant hover:text-error transition-colors flex items-center" type="button">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</span>
+<!-- Tag 3 -->
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-lowest text-on-surface font-label-sm text-label-sm shadow-xs">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+<span>Kompleksitas Waktu</span>
+<button class="text-outline-variant hover:text-error transition-colors flex items-center" type="button">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</span>
+<!-- Tag 4 -->
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-lowest text-on-surface font-label-sm text-label-sm shadow-xs">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+<span>UTS 2024</span>
+<button class="text-outline-variant hover:text-error transition-colors flex items-center" type="button">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</span>
+<!-- Add Tag Mini Input -->
+<div class="flex items-center gap-1 px-2 py-0.5">
+<span class="material-symbols-outlined text-outline-variant text-[16px]">add</span>
+<input class="bg-transparent font-label-sm text-label-sm text-on-surface placeholder:text-outline-variant outline-none w-24" placeholder="Tambah tag..." type="text"/>
+</div>
+</div>
+</div>
+</div>
+<!-- Sticky Floating Actions Bar inside Card Footer -->
+<div class="bg-surface-container-low px-space-lg lg:px-space-xl py-space-md flex flex-col sm:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+</span>
+<span>Perubahan tersimpan otomatis di cloud (13:42 WIB)</span>
+</div>
+<div class="flex items-center gap-space-sm w-full sm:w-auto justify-end">
+<button class="px-space-lg py-2.5 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-label-lg text-label-lg shadow-xs transition-all" type="button">
+              Simpan Draft
+            </button>
+<button class="px-space-lg py-2.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg shadow-md transition-all flex items-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px]">send</span>
+<span>Publikasikan Soal</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Quick Guidance & Help Widget -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-xs flex items-start gap-space-md">
+<div class="p-2 rounded-lg bg-surface-container text-primary shrink-0">
+<span class="material-symbols-outlined text-[20px]">info</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold">Standar Penyusunan Soal CBT</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Pastikan stimulus soal memuat informasi yang cukup dan bebas dari bias penafsiran ganda. Soal yang telah berstatus <strong>Publik</strong> dapat langsung ditarik ke dalam paket ujian aktif oleh tim koordinator pengawas.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Interactive JavaScript for Radio Selection Highlight -->
+<script>
+    (function initQuestionBuilder() {
+      const radioButtons = document.querySelectorAll('input[name="correct_answer"]');
+      
+      radioButtons.forEach(radio => {
+        radio.addEventListener('change', (e) => {
+          const allOptionRows = document.querySelectorAll('#options-container > div');
+          allOptionRows.forEach(row => {
+            row.classList.remove('bg-primary-fixed/30', 'shadow-sm');
+            row.classList.add('bg-surface-container-low');
+            
+            // remove verified tag if present
+            const verifiedTag = row.querySelector('.inline-flex.bg-secondary');
+            if (verifiedTag) verifiedTag.remove();
+
+            // restore letter badge
+            const letterBadge = row.querySelector('.shrink-0.font-bold');
+            if (letterBadge) {
+              letterBadge.classList.remove('bg-primary-container', 'text-on-primary');
+              letterBadge.classList.add('bg-surface-container-lowest', 'text-on-surface-variant');
+            }
+          });
+
+          const selectedRow = e.target.closest('.group');
+          if (selectedRow) {
+            selectedRow.classList.remove('bg-surface-container-low');
+            selectedRow.classList.add('bg-primary-fixed/30', 'shadow-sm');
+
+            const letterBadge = selectedRow.querySelector('.shrink-0.font-bold');
+            if (letterBadge) {
+              letterBadge.classList.remove('bg-surface-container-lowest', 'text-on-surface-variant');
+              letterBadge.classList.add('bg-primary-container', 'text-on-primary');
+            }
+
+            const inputContainer = selectedRow.querySelector('.flex-1');
+            if (inputContainer && !inputContainer.querySelector('.bg-secondary')) {
+              const tag = document.createElement('span');
+              tag.className = 'self-start sm:self-auto shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-secondary text-on-secondary font-label-sm text-label-sm shadow-xs font-semibold';
+              tag.innerHTML = '<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: \'FILL\' 1;">verified</span> Kunci Jawaban';
+              inputContainer.appendChild(tag);
+            }
+          }
+        });
+      });
+    })();
+  </script>
+</div></main></div></body></html>

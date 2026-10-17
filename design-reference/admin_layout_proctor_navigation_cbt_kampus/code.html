@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+
+<html lang="id"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"primary-fixed":"#dce1ff","tertiary":"#6b3700","surface-tint":"#2151da","surface-dim":"#d2d9f4","inverse-surface":"#283044","secondary-fixed-dim":"#80d5cb","error-container":"#ffdad6","on-secondary-fixed":"#00201d","secondary-container":"#99efe5","on-primary-container":"#cad3ff","on-primary-fixed-variant":"#0039b5","tertiary-fixed":"#ffdcc3","outline-variant":"#c4c5d7","tertiary-fixed-dim":"#ffb77d","on-tertiary":"#ffffff","outline":"#747686","inverse-primary":"#b7c4ff","surface-bright":"#faf8ff","on-error":"#ffffff","on-primary":"#ffffff","surface-container-lowest":"#ffffff","on-secondary":"#ffffff","surface-container-low":"#f2f3ff","on-secondary-fixed-variant":"#00504a","surface-container-high":"#e2e7ff","error":"#ba1a1a","secondary-fixed":"#9cf2e8","on-surface-variant":"#434655","on-background":"#131b2e","surface-variant":"#dae2fd","on-tertiary-fixed":"#2f1500","surface-container":"#eaedff","primary":"#0037b0","secondary":"#006a63","on-primary-fixed":"#001551","primary-fixed-dim":"#b7c4ff","tertiary-container":"#8d4b00","primary-container":"#1d4ed8","on-tertiary-container":"#ffcba3","background":"#faf8ff","on-error-container":"#93000a","on-surface":"#131b2e","surface":"#faf8ff","surface-container-highest":"#dae2fd","on-tertiary-fixed-variant":"#6e3900","on-secondary-container":"#006f67","inverse-on-surface":"#eef0ff"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"gutter-mobile":"1rem","space-xs":"0.25rem","space-xl":"2rem","margin-mobile":"1rem","margin":"2rem","gutter":"1.5rem","space-lg":"1.5rem","space-md":"1rem","space-sm":"0.5rem"},"fontFamily":{"label-lg":["Inter"],"body-sm":["Inter"],"headline-lg":["Inter"],"headline-md":["Inter"],"body-md":["Inter"],"body-lg":["Inter"],"title-md":["Inter"],"title-lg":["Inter"],"label-md":["Inter"],"display-lg-mobile":["Inter"],"headline-lg-mobile":["Inter"],"display-lg":["Inter"],"label-sm":["Inter"]},"fontSize":{"label-lg":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"600"}],"body-sm":["13px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"400"}],"headline-lg":["28px",{"lineHeight":"36px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-md":["20px",{"lineHeight":"28px","letterSpacing":"-0.005em","fontWeight":"600"}],"body-md":["15px",{"lineHeight":"24px","letterSpacing":"0em","fontWeight":"400"}],"body-lg":["18px",{"lineHeight":"28px","letterSpacing":"0em","fontWeight":"400"}],"title-md":["16px",{"lineHeight":"24px","letterSpacing":"0em","fontWeight":"600"}],"title-lg":["18px",{"lineHeight":"26px","letterSpacing":"0em","fontWeight":"600"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],"display-lg-mobile":["28px",{"lineHeight":"36px","letterSpacing":"-0.01em","fontWeight":"700"}],"headline-lg-mobile":["22px",{"lineHeight":"30px","letterSpacing":"0em","fontWeight":"600"}],"display-lg":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"700"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.03em","fontWeight":"600"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 h-16 z-50 bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] px-space-md lg:px-space-lg flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md shrink-0"><button aria-label="Menu Utama" class="p-space-xs rounded-full hover:bg-surface-container-high hover:text-on-surface text-on-surface-variant transition-colors flex items-center justify-center" type="button"><span class="material-symbols-outlined text-[24px]">menu</span></button><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary shadow-sm"><span class="material-symbols-outlined text-[20px]">school</span></div><div class="flex flex-col"><div class="flex items-center gap-space-xs"><span class="font-title-md text-title-md text-on-surface tracking-tight">CBT Kampus</span><span class="px-space-xs py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm uppercase tracking-wide">Proktor</span></div><span class="font-label-sm text-label-sm text-on-surface-variant hidden sm:inline-block leading-none">Universitas Digital Nusantara</span></div></div></div><div class="flex-1 max-w-2xl mx-space-sm hidden md:flex items-center"><div class="w-full flex items-center bg-surface-container-low hover:bg-surface-container focus-within:bg-surface-container-lowest focus-within:shadow-[0_1px_6px_rgba(0,0,0,0.08)] rounded-full px-space-md py-1.5 transition-all"><span class="material-symbols-outlined text-on-surface-variant mr-space-sm text-[20px]">search</span><input aria-label="Cari data CBT" class="w-full bg-transparent border-0 outline-none font-body-sm text-body-sm text-on-surface placeholder:text-outline-variant" placeholder="Cari ruang ujian, paket soal, NIM mahasiswa, atau jadwal CBT..." type="text"/><button aria-label="Filter pencarian" class="p-space-xs rounded-full hover:bg-surface-container-high hover:text-on-surface text-on-surface-variant transition-colors ml-space-xs" type="button"><span class="material-symbols-outlined text-[18px]">tune</span></button></div></div><div class="flex items-center gap-space-sm shrink-0"><button class="p-space-xs rounded-full hover:bg-surface-container-high hover:text-on-surface text-on-surface-variant transition-colors hidden sm:flex items-center justify-center" title="Pusat Bantuan &amp; Panduan Proktor" type="button"><span class="material-symbols-outlined text-[22px]">help_outline</span></button><div class="relative"><button aria-label="Notifikasi Sistem" class="p-space-xs rounded-full hover:bg-surface-container-high hover:text-on-surface text-on-surface-variant transition-colors flex items-center justify-center" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span></button><span class="absolute top-1.5 right-1.5 flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-error opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-error"></span></span></div><div class="flex items-center gap-space-sm pl-space-xs"><div class="text-right hidden xl:block"><div class="font-label-lg text-label-lg text-on-surface leading-tight">Dr. Irwan Setiawan</div><div class="font-label-sm text-label-sm text-on-surface-variant leading-none">Koordinator Pengawas CBT</div></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-sm ring-2 ring-surface-container-lowest"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><aside class="fixed left-0 top-16 bottom-0 w-64 bg-surface-container-low shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex flex-col justify-between py-space-md"><div class="flex flex-col gap-space-sm px-space-sm"><div class="px-space-md py-space-xs font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Menu Ujian</div><nav class="flex flex-col gap-1" data-active-classes="bg-primary-container text-on-primary-container font-label-lg rounded-xl shadow-sm"><a aria-current="page" class="flex items-center justify-between px-space-md py-2.5 transition-all bg-primary-container text-on-primary-container font-label-lg rounded-xl shadow-sm" data-path="dashboard-monitoring" href="#"><div class="flex items-center gap-space-md"><span class="material-symbols-outlined text-[20px]">space_dashboard</span><span>Dashboard</span></div></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="bank-soal" href="#"><div class="flex items-center gap-space-md"><span class="material-symbols-outlined text-[20px]">quiz</span><span>Bank Soal</span></div><span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm">1240</span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="paket-ujian" href="#"><div class="flex items-center gap-space-md"><span class="material-symbols-outlined text-[20px]">assignment_turned_in</span><span>Paket Ujian</span></div><span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">3 Aktif</span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="hasil-evaluasi" href="#"><div class="flex items-center gap-space-md"><span class="material-symbols-outlined text-[20px]">analytics</span><span>Hasil &amp; Evaluasi</span></div></a></nav></div><div class="px-space-md pt-space-md"><div class="p-space-sm rounded-xl bg-surface-container-lowest shadow-[0_1px_4px_rgba(0,0,0,0.04)] flex items-center justify-between"><div class="flex items-center gap-space-sm"><span class="relative flex h-2.5 w-2.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span><span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-secondary"></span></span><div class="flex flex-col"><span class="font-label-sm text-label-sm text-on-surface font-semibold leading-tight">Server Ujian</span><span class="font-label-sm text-label-sm text-secondary leading-none">Online • 18ms</span></div></div><span class="material-symbols-outlined text-outline-variant text-[18px]">dns</span></div></div></aside><div class="pl-64"><main class="w-full pt-16 bg-surface min-h-screen"><div class="flex flex-col w-full">
+<!-- Content Canvas Area -->
+<div class="p-space-md lg:p-space-lg space-y-space-lg max-w-[1400px] mx-auto w-full">
+<!-- Top Breadcrumb & Live Control Header -->
+<div class="flex flex-col gap-space-md lg:flex-row lg:items-center lg:justify-between bg-surface-container-lowest p-space-lg rounded-xl shadow-sm">
+<div class="space-y-space-xs">
+<!-- Live Breadcrumb -->
+<div class="flex items-center gap-2 font-label-md text-label-md text-on-surface-variant">
+<span>Menu Akademik</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span>Dashboard</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<div class="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+</span>
+<span>Live Monitoring Sesi Ujian</span>
+</div>
+</div>
+<!-- Title & Subtitle -->
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight mt-1">
+          Proctoring &amp; Pengawasan Peserta
+        </h1>
+<p class="font-body-md text-body-md text-on-surface-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">computer</span>
+<span>Mata Kuliah: <strong class="text-on-surface font-semibold">Algoritma &amp; Pemrograman II (Kelas A)</strong> • Ruang Lab Komputer 3</span>
+</p>
+</div>
+<!-- Action Cluster -->
+<div class="flex flex-wrap items-center gap-space-sm shrink-0">
+<!-- Countdown Badge -->
+<div class="flex items-center gap-2 px-space-md py-2.5 rounded-xl bg-tertiary-fixed text-on-tertiary-fixed font-label-lg text-label-lg shadow-sm">
+<span class="material-symbols-outlined text-[20px] text-tertiary animate-spin" style="animation-duration: 9s;">timer</span>
+<div class="flex flex-col">
+<span class="text-[10px] uppercase tracking-wider text-tertiary font-bold leading-none">Sisa Waktu Ujian</span>
+<span class="text-[16px] font-bold tracking-tight text-tertiary-container" id="countdownTimer">01:14:22</span>
+</div>
+</div>
+<!-- Announcement Button -->
+<button class="flex items-center gap-2 px-space-md py-2.5 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg shadow-sm hover:bg-primary transition-all" id="openAnnounceModal" type="button">
+<span class="material-symbols-outlined text-[20px]">campaign</span>
+<span>Kirim Pengumuman</span>
+</button>
+<!-- Session Refresh/Lock Menu -->
+<button class="p-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface transition-colors flex items-center justify-center" title="Kunci Semua Terminal" type="button">
+<span class="material-symbols-outlined text-[20px]">lock_clock</span>
+</button>
+</div>
+</div>
+<!-- 4 Key Stat Cards in Bento Layout -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<!-- Total Peserta -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-label-md text-label-md text-on-surface-variant">Total Peserta</span>
+<div class="text-[32px] font-bold text-on-surface leading-tight mt-1">45</div>
+</div>
+<div class="w-10 h-10 rounded-xl bg-primary-fixed text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">group</span>
+</div>
+</div>
+<div class="mt-space-sm pt-2 flex items-center gap-1.5 font-label-sm text-label-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-primary">check_circle</span>
+<span>Terdaftar dalam sesi ini</span>
+</div>
+</div>
+<!-- Aktif Mengerjakan -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-label-md text-label-md text-on-surface-variant">Aktif Mengerjakan</span>
+<div class="text-[32px] font-bold text-secondary leading-tight mt-1">38</div>
+</div>
+<div class="w-10 h-10 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">how_to_reg</span>
+</div>
+</div>
+<div class="mt-space-sm pt-2 flex items-center gap-1.5 font-label-sm text-label-sm text-secondary">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+</span>
+<span>Interaksi normal &amp; realtime</span>
+</div>
+</div>
+<!-- Idle / Tidak Ada Aktivitas -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-label-md text-label-md text-on-surface-variant">Idle / Tanpa Aktivitas</span>
+<div class="text-[32px] font-bold text-tertiary leading-tight mt-1">4</div>
+</div>
+<div class="w-10 h-10 rounded-xl bg-tertiary-fixed text-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">hourglass_empty</span>
+</div>
+</div>
+<div class="mt-space-sm pt-2 flex items-center gap-1.5 font-label-sm text-label-sm text-tertiary">
+<span class="material-symbols-outlined text-[16px]">schedule</span>
+<span>&gt; 3 menit tanpa input kursor</span>
+</div>
+</div>
+<!-- Peringatan Pelanggaran -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-label-md text-label-md text-error">Peringatan Anomali</span>
+<div class="text-[32px] font-bold text-error leading-tight mt-1">3</div>
+</div>
+<div class="w-10 h-10 rounded-xl bg-error-container text-on-error-container flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">warning</span>
+</div>
+</div>
+<div class="mt-space-sm pt-2 flex items-center gap-1.5 font-label-sm text-label-sm text-error font-medium">
+<span class="material-symbols-outlined text-[16px]">hard_drive</span>
+<span>Terdeteksi tab switch / window blur</span>
+</div>
+</div>
+</div>
+<!-- Filter & Search Toolbar (Google Workspace Pill Style) -->
+<div class="bg-surface-container-lowest p-space-sm rounded-xl shadow-sm flex flex-col md:flex-row items-center justify-between gap-space-sm">
+<!-- Search Input -->
+<div class="w-full md:w-96 flex items-center bg-surface-container-low focus-within:bg-surface-container-lowest focus-within:shadow-[0_1px_6px_rgba(0,0,0,0.08)] rounded-lg px-space-md py-2 transition-all">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] mr-2">search</span>
+<input aria-label="Cari Mahasiswa atau NIM" class="w-full bg-transparent border-0 outline-none font-body-sm text-body-sm text-on-surface placeholder:text-outline-variant" id="studentSearchInput" placeholder="Cari Mahasiswa atau NIM..." type="text"/>
+<button class="text-outline hover:text-on-surface hidden" id="clearSearchBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<!-- Filters & Refresh Group -->
+<div class="flex items-center gap-space-sm w-full md:w-auto justify-between md:justify-end">
+<!-- Filter Tabs/Pills -->
+<div class="flex items-center bg-surface-container-low p-1 rounded-lg gap-1">
+<button class="filter-tab px-3 py-1.5 rounded font-label-md text-label-md bg-surface-container-lowest text-on-surface shadow-xs transition-all" data-filter="all" type="button">
+            Semua (8)
+          </button>
+<button class="filter-tab px-3 py-1.5 rounded font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all flex items-center gap-1" data-filter="aktif" type="button">
+<span class="w-2 h-2 rounded-full bg-secondary"></span> Aktif
+          </button>
+<button class="filter-tab px-3 py-1.5 rounded font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all flex items-center gap-1" data-filter="idle" type="button">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span> Idle
+          </button>
+<button class="filter-tab px-3 py-1.5 rounded font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all flex items-center gap-1" data-filter="warning" type="button">
+<span class="w-2 h-2 rounded-full bg-error"></span> Anomali
+          </button>
+</div>
+<!-- Quick Refresh Button -->
+<button class="p-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors flex items-center justify-center" id="manualRefreshBtn" title="Segarkan Data Monitor" type="button">
+<span class="material-symbols-outlined text-[20px]" id="refreshIcon">refresh</span>
+</button>
+</div>
+</div>
+<!-- Participant Cards Grid (8 Realtime Students) -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-space-md" id="participantGrid">
+<!-- Card 1: Ahmad Fauzi Pratama (Aktif) -->
+<div class="participant-card bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all flex flex-col justify-between" data-name="ahmad fauzi pratama" data-nim="210401048" data-status="aktif">
+<div>
+<!-- Header Card Info -->
+<div class="flex items-start justify-between gap-space-sm mb-3">
+<div class="flex items-center gap-space-sm min-w-0">
+<img class="w-10 h-10 rounded-full object-cover shrink-0" data-alt="Close up professional portrait of an Indonesian male computer science student in a modern white campus computer laboratory room" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCVbKCBWrjZUiGoVavSCEsWOrPo5u66zkNR9PMUwkozu1wANF892CPU0fI9_984OXrvYQK_H-OBeTGz-7jO_b0bst0__koaggtvKGzJpynQl0n04b3qeX7DqA64c2-maN6XRJ6Uj3qAfGtKhBxUYdnmmvQohR5jAf6r2scSFKyF3f1BmB5CWcIeo1ckz0GDSfHUkcXpSsfQVX5P32SxQXWiNgcSCXL0mNjRhpqW7oyakOHlpS5jHyb0Ow"/>
+<div class="min-w-0">
+<h2 class="font-title-md text-title-md text-on-surface truncate leading-snug">Ahmad Fauzi P.</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">NIM: 210401048</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm shrink-0 flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Aktif
+            </span>
+</div>
+<!-- Progress Bar & Question Stats -->
+<div class="space-y-1.5 mb-3 bg-surface-container-low p-space-sm rounded-lg">
+<div class="flex justify-between items-center font-label-sm text-label-sm text-on-surface-variant">
+<span>Kemajuan Soal</span>
+<span class="font-bold text-on-surface">38 / 50 (76%)</span>
+</div>
+<div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden">
+<div class="bg-primary-container h-full rounded-full" style="width: 76%"></div>
+</div>
+<div class="flex justify-between items-center text-[11px] text-on-surface-variant pt-1">
+<span class="flex items-center gap-1 font-semibold text-primary">
+<span class="material-symbols-outlined text-[14px]">edit_note</span> Posisi: #39
+              </span>
+<span class="text-secondary font-medium">10 detik lalu</span>
+</div>
+</div>
+</div>
+<!-- Terminal Actions -->
+<div class="flex items-center gap-1.5 pt-2">
+<button class="flex-1 py-1.5 px-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+<span>Intip Layar</span>
+</button>
+<button class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors flex items-center justify-center" title="Peringatkan Peserta" type="button">
+<span class="material-symbols-outlined text-[18px]">chat</span>
+</button>
+</div>
+</div>
+<!-- Card 2: Siti Rahmawati (Warning - Tab Switch Anomaly) -->
+<div class="participant-card bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all flex flex-col justify-between" data-name="siti rahmawati" data-nim="210401089" data-status="warning">
+<div>
+<!-- Warning Top Flag Banner -->
+<div class="mb-3 -mt-1 -mx-1 px-2.5 py-1.5 rounded-lg bg-error-container text-on-error-container flex items-center gap-1.5 font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[16px] text-error">notification_important</span>
+<span class="truncate">Terdeteksi 4x Pindah Tab - Anomali</span>
+</div>
+<!-- Header Card Info -->
+<div class="flex items-start justify-between gap-space-sm mb-3">
+<div class="flex items-center gap-space-sm min-w-0">
+<img class="w-10 h-10 rounded-full object-cover shrink-0" data-alt="Portrait of an Indonesian female university student wearing modern pastel hijab sitting in an academic proctored examination classroom" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAkLv98GdiKZJ9kvPcWRNamg66W59fcYXrXg7NS7Lj4bQb0vpPnhsM7qyj6zFR38DfeYKb9m28nkpNXk6JmIIy_OlaDjk8LRy9KjLtTydTK-iSD_Jy0ztcnJeddP3mC5vbR2fdZG9XrV3i4gMbrmpLxABw1gX1DMvSq1kucpg3Pzdu0wztCppJtzTzl_BKNE7-fSrnyXdhUa5jaCPTI2zFCZrlRv9FUHYcpyiIebv7zyQgU-f_RSKFhwA"/>
+<div class="min-w-0">
+<h2 class="font-title-md text-title-md text-on-surface truncate leading-snug">Siti Rahmawati</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">NIM: 210401089</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-error text-on-error font-label-sm text-label-sm shrink-0 flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-on-error"></span> Anomali
+            </span>
+</div>
+<!-- Progress Bar & Question Stats -->
+<div class="space-y-1.5 mb-3 bg-surface-container-low p-space-sm rounded-lg">
+<div class="flex justify-between items-center font-label-sm text-label-sm text-on-surface-variant">
+<span>Kemajuan Soal</span>
+<span class="font-bold text-error">22 / 50 (44%)</span>
+</div>
+<div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden">
+<div class="bg-error h-full rounded-full" style="width: 44%"></div>
+</div>
+<div class="flex justify-between items-center text-[11px] text-on-surface-variant pt-1">
+<span class="flex items-center gap-1 font-semibold text-error">
+<span class="material-symbols-outlined text-[14px]">priority_high</span> Posisi: #23
+              </span>
+<span class="text-error font-medium">Fokus hilang!</span>
+</div>
+</div>
+</div>
+<!-- Terminal Actions with Lock -->
+<div class="flex items-center gap-1.5 pt-2">
+<button class="flex-1 py-1.5 px-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+<span>Intip Layar</span>
+</button>
+<button class="py-1.5 px-2.5 rounded-lg bg-error-container hover:bg-error hover:text-on-error text-on-error-container font-label-sm text-label-sm font-semibold flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">lock</span>
+<span>Kunci Ujian</span>
+</button>
+</div>
+</div>
+<!-- Card 3: Budi Santoso (Aktif) -->
+<div class="participant-card bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all flex flex-col justify-between" data-name="budi santoso" data-nim="210401015" data-status="aktif">
+<div>
+<!-- Header Card Info -->
+<div class="flex items-start justify-between gap-space-sm mb-3">
+<div class="flex items-center gap-space-sm min-w-0">
+<img class="w-10 h-10 rounded-full object-cover shrink-0" data-alt="Portrait of an Indonesian male student with spectacles studying intently at a desktop monitor inside a university technology hall" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC5INaSEGOvPJAWzopHzAVtVjINfGiXtAyAvpc0fbXiP8J1tibKdqwwufg1U7WeaejK1R4R14r_IrvuMmoRy7VBYxd9IVWGtO7Lhn3yK9TPE1YtVK5yFZFXiie3Y2x9CjbDZTVCfkeG8MXXeesIgiCr1x1x1mZM7zWcYkzkbWcEW4cNCBJXOdF83aLwt5GwJn5xcm8CvYweOBc2CnrLa64BaoohkHCwl974ONhk3VqjtGQNY2PcrStcEw"/>
+<div class="min-w-0">
+<h2 class="font-title-md text-title-md text-on-surface truncate leading-snug">Budi Santoso</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">NIM: 210401015</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm shrink-0 flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Aktif
+            </span>
+</div>
+<!-- Progress Bar & Question Stats -->
+<div class="space-y-1.5 mb-3 bg-surface-container-low p-space-sm rounded-lg">
+<div class="flex justify-between items-center font-label-sm text-label-sm text-on-surface-variant">
+<span>Kemajuan Soal</span>
+<span class="font-bold text-on-surface">45 / 50 (90%)</span>
+</div>
+<div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden">
+<div class="bg-primary-container h-full rounded-full" style="width: 90%"></div>
+</div>
+<div class="flex justify-between items-center text-[11px] text-on-surface-variant pt-1">
+<span class="flex items-center gap-1 font-semibold text-primary">
+<span class="material-symbols-outlined text-[14px]">edit_note</span> Posisi: #46
+              </span>
+<span class="text-secondary font-medium">5 detik lalu</span>
+</div>
+</div>
+</div>
+<!-- Terminal Actions -->
+<div class="flex items-center gap-1.5 pt-2">
+<button class="flex-1 py-1.5 px-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+<span>Intip Layar</span>
+</button>
+<button class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors flex items-center justify-center" title="Peringatkan Peserta" type="button">
+<span class="material-symbols-outlined text-[18px]">chat</span>
+</button>
+</div>
+</div>
+<!-- Card 4: Dewi Lestari (Idle) -->
+<div class="participant-card bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all flex flex-col justify-between" data-name="dewi lestari" data-nim="210401077" data-status="idle">
+<div>
+<!-- Header Card Info -->
+<div class="flex items-start justify-between gap-space-sm mb-3">
+<div class="flex items-center gap-space-sm min-w-0">
+<img class="w-10 h-10 rounded-full object-cover shrink-0" data-alt="Portrait of an Asian female university student in a smart casual college uniform resting chin on hand at computer lab" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAvCzCSeBei8C9SbLBy37ZdB5fd-mkLvFzjGbJ-dzOOftWA-ehkzutWZcDRzam-VLQeLa8Q3YGPBF_b87IvOz4VLere4ZXnZXP8BCRtBmKpZN2Fab_Pxv8msfIaAvoe-C-PSEwWAZ88SC3Y1wuBXK2-G89HkcsOuFgyFvN5Beuh6tog9OQf_Tc8fesNJNcQiHsXt7b5qr7bhCzu2iz-msApxb9CGMSFcE2aFsFK6-O1C701vCEc9BYoMg"/>
+<div class="min-w-0">
+<h2 class="font-title-md text-title-md text-on-surface truncate leading-snug">Dewi Lestari</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">NIM: 210401077</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm shrink-0 flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span> Idle
+            </span>
+</div>
+<!-- Progress Bar & Question Stats -->
+<div class="space-y-1.5 mb-3 bg-surface-container-low p-space-sm rounded-lg">
+<div class="flex justify-between items-center font-label-sm text-label-sm text-on-surface-variant">
+<span>Kemajuan Soal</span>
+<span class="font-bold text-tertiary">15 / 50 (30%)</span>
+</div>
+<div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden">
+<div class="bg-tertiary h-full rounded-full" style="width: 30%"></div>
+</div>
+<div class="flex justify-between items-center text-[11px] text-on-surface-variant pt-1">
+<span class="flex items-center gap-1 font-semibold text-tertiary">
+<span class="material-symbols-outlined text-[14px]">pause_circle</span> Posisi: #16
+              </span>
+<span class="text-tertiary font-semibold">4 menit lalu</span>
+</div>
+</div>
+</div>
+<!-- Terminal Actions -->
+<div class="flex items-center gap-1.5 pt-2">
+<button class="flex-1 py-1.5 px-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+<span>Intip Layar</span>
+</button>
+<button class="py-1.5 px-2.5 rounded-lg bg-tertiary-fixed hover:bg-tertiary hover:text-on-tertiary text-on-tertiary-fixed font-label-sm text-label-sm font-semibold flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">touch_app</span>
+<span>Ping</span>
+</button>
+</div>
+</div>
+<!-- Card 5: Rizky Ramadhan (Warning - Tab Switch Anomaly) -->
+<div class="participant-card bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all flex flex-col justify-between" data-name="rizky ramadhan" data-nim="210401053" data-status="warning">
+<div>
+<!-- Warning Top Flag Banner -->
+<div class="mb-3 -mt-1 -mx-1 px-2.5 py-1.5 rounded-lg bg-error-container text-on-error-container flex items-center gap-1.5 font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[16px] text-error">notification_important</span>
+<span class="truncate">Terdeteksi 2x Pindah Tab - Anomali</span>
+</div>
+<!-- Header Card Info -->
+<div class="flex items-start justify-between gap-space-sm mb-3">
+<div class="flex items-center gap-space-sm min-w-0">
+<img class="w-10 h-10 rounded-full object-cover shrink-0" data-alt="Portrait headshot of an Indonesian male student looking slightly anxious in front of a blue computer screen in a testing room" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCyaJXXEQFGnnyFWnfQ2Mnh-xCHEccV3DKdVm9YZmIXuCYiBfQqK0IaROTPBDsstaE9T2B7ycYrdlzOBno_y79cmd5UdRO43eDZ4nw30KIfRc2XAfIuthAnsp6OlmZvV0Bd0KZBu5wBqtFj2qyMgg3R05A28ngcQrAktNwuk7mRPYfZx6xGw-c1CbIcBMrdjbyBeEMBdQy3tM636a8BCMwOaZ5wMOajrhlgmIdqjjRcdMAjVxfMZoneGA"/>
+<div class="min-w-0">
+<h2 class="font-title-md text-title-md text-on-surface truncate leading-snug">Rizky Ramadhan</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">NIM: 210401053</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-error text-on-error font-label-sm text-label-sm shrink-0 flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-on-error"></span> Anomali
+            </span>
+</div>
+<!-- Progress Bar & Question Stats -->
+<div class="space-y-1.5 mb-3 bg-surface-container-low p-space-sm rounded-lg">
+<div class="flex justify-between items-center font-label-sm text-label-sm text-on-surface-variant">
+<span>Kemajuan Soal</span>
+<span class="font-bold text-error">31 / 50 (62%)</span>
+</div>
+<div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden">
+<div class="bg-error h-full rounded-full" style="width: 62%"></div>
+</div>
+<div class="flex justify-between items-center text-[11px] text-on-surface-variant pt-1">
+<span class="flex items-center gap-1 font-semibold text-error">
+<span class="material-symbols-outlined text-[14px]">priority_high</span> Posisi: #32
+              </span>
+<span class="text-error font-medium">Peringatan aktif</span>
+</div>
+</div>
+</div>
+<!-- Terminal Actions with Lock -->
+<div class="flex items-center gap-1.5 pt-2">
+<button class="flex-1 py-1.5 px-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+<span>Intip Layar</span>
+</button>
+<button class="py-1.5 px-2.5 rounded-lg bg-error-container hover:bg-error hover:text-on-error text-on-error-container font-label-sm text-label-sm font-semibold flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">lock</span>
+<span>Kunci Ujian</span>
+</button>
+</div>
+</div>
+<!-- Card 6: Nabila Putri Anggraini (Aktif - Almost Finished) -->
+<div class="participant-card bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all flex flex-col justify-between" data-name="nabila putri anggraini" data-nim="210401031" data-status="aktif">
+<div>
+<!-- Header Card Info -->
+<div class="flex items-start justify-between gap-space-sm mb-3">
+<div class="flex items-center gap-space-sm min-w-0">
+<img class="w-10 h-10 rounded-full object-cover shrink-0" data-alt="Warm studio photo portrait of a cheerful Indonesian female computer engineering student with glasses" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCwGSSs12-1BjKnXC7La3-h-o1lJKOqz1Ve3FV1l68Yiittew1DmCymRuh_VoXWmlfrshlkrzrh2ICSS0AA-T4uNss_WaYZMyQe7pO7PBHVg0hz-zBVTLz2nYq2x8NB-AmrDQV276-SXma1W8KvijZQanilLoYd7Cjw3UcKF4IHZzD6TbKvmDfH-Hn3tHArKbzvlhWrxRfo-4ER1TSjsxskPx9RxKY4hKrSUvoYC4AXBklEItkKVBlp9g"/>
+<div class="min-w-0">
+<h2 class="font-title-md text-title-md text-on-surface truncate leading-snug">Nabila Putri A.</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">NIM: 210401031</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm shrink-0 flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Aktif
+            </span>
+</div>
+<!-- Progress Bar & Question Stats -->
+<div class="space-y-1.5 mb-3 bg-surface-container-low p-space-sm rounded-lg">
+<div class="flex justify-between items-center font-label-sm text-label-sm text-on-surface-variant">
+<span>Kemajuan Soal</span>
+<span class="font-bold text-secondary">49 / 50 (98%)</span>
+</div>
+<div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 98%"></div>
+</div>
+<div class="flex justify-between items-center text-[11px] text-on-surface-variant pt-1">
+<span class="flex items-center gap-1 font-semibold text-secondary">
+<span class="material-symbols-outlined text-[14px]">task_alt</span> Posisi: #50
+              </span>
+<span class="text-secondary font-medium">12 detik lalu</span>
+</div>
+</div>
+</div>
+<!-- Terminal Actions -->
+<div class="flex items-center gap-1.5 pt-2">
+<button class="flex-1 py-1.5 px-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+<span>Intip Layar</span>
+</button>
+<button class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors flex items-center justify-center" title="Peringatkan Peserta" type="button">
+<span class="material-symbols-outlined text-[18px]">chat</span>
+</button>
+</div>
+</div>
+<!-- Card 7: Farhan Mahendra (Aktif) -->
+<div class="participant-card bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all flex flex-col justify-between" data-name="farhan mahendra" data-nim="210401099" data-status="aktif">
+<div>
+<!-- Header Card Info -->
+<div class="flex items-start justify-between gap-space-sm mb-3">
+<div class="flex items-center gap-space-sm min-w-0">
+<img class="w-10 h-10 rounded-full object-cover shrink-0" data-alt="Headshot of a confident young Indonesian male undergraduate wearing a navy collared shirt in front of educational library setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAI9uB6DDqghUFlnrDtbWrDIYyw7jzn7CAoh9vlNmoWx4RGBYfZCK8kK2kpfcbfSL2UCUKdPY7Ex4rsn7C_Xub73wz0ImfEs4t8x4WwGUefVVSOtCMs7mly3olxEn6bhPvWIfM0z7rzf3or3FFO4MmmzwaTbLJbX9hHAGGWjoCpwTc_r9i0pWJHlzwP_uxR2t_O1Ghzh00xdwdjRr_CTkt4Xpy7frvfeg1wid0a2G9hBed-26ofC5Ilkw"/>
+<div class="min-w-0">
+<h2 class="font-title-md text-title-md text-on-surface truncate leading-snug">Farhan Mahendra</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">NIM: 210401099</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm shrink-0 flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Aktif
+            </span>
+</div>
+<!-- Progress Bar & Question Stats -->
+<div class="space-y-1.5 mb-3 bg-surface-container-low p-space-sm rounded-lg">
+<div class="flex justify-between items-center font-label-sm text-label-sm text-on-surface-variant">
+<span>Kemajuan Soal</span>
+<span class="font-bold text-on-surface">28 / 50 (56%)</span>
+</div>
+<div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden">
+<div class="bg-primary-container h-full rounded-full" style="width: 56%"></div>
+</div>
+<div class="flex justify-between items-center text-[11px] text-on-surface-variant pt-1">
+<span class="flex items-center gap-1 font-semibold text-primary">
+<span class="material-symbols-outlined text-[14px]">edit_note</span> Posisi: #29
+              </span>
+<span class="text-secondary font-medium">20 detik lalu</span>
+</div>
+</div>
+</div>
+<!-- Terminal Actions -->
+<div class="flex items-center gap-1.5 pt-2">
+<button class="flex-1 py-1.5 px-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+<span>Intip Layar</span>
+</button>
+<button class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors flex items-center justify-center" title="Peringatkan Peserta" type="button">
+<span class="material-symbols-outlined text-[18px]">chat</span>
+</button>
+</div>
+</div>
+<!-- Card 8: Kevin Jonathan (Idle) -->
+<div class="participant-card bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all flex flex-col justify-between" data-name="kevin jonathan" data-nim="210401062" data-status="idle">
+<div>
+<!-- Header Card Info -->
+<div class="flex items-start justify-between gap-space-sm mb-3">
+<div class="flex items-center gap-space-sm min-w-0">
+<img class="w-10 h-10 rounded-full object-cover shrink-0" data-alt="Portrait photo of an Asian male student in white t-shirt sitting by a workstation at digital campus lab" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBKaay_jxk8-qTBtKkrBPyGYfonHR2ynkCQy6yDxfA-4UCMErlMLTcV-R3jWbGjBP33XDCSW5uN184VgWmXoQj5XSVCwgaWjZMg4tayivy64fB029CI8MNtlHKnSX8wc-qsfNNLdjUEbtFVMAR8G1-wA_9XEQ8KhsZPmNJsZyRWl9FUAURY7uIzZZAkULX1DZkIZ-u4zUEbPw4iNwNcXEkWL_vzOn7e14dT9JRrgRxJJs8PuFW3LbYO2g"/>
+<div class="min-w-0">
+<h2 class="font-title-md text-title-md text-on-surface truncate leading-snug">Kevin Jonathan</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">NIM: 210401062</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm shrink-0 flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span> Idle
+            </span>
+</div>
+<!-- Progress Bar & Question Stats -->
+<div class="space-y-1.5 mb-3 bg-surface-container-low p-space-sm rounded-lg">
+<div class="flex justify-between items-center font-label-sm text-label-sm text-on-surface-variant">
+<span>Kemajuan Soal</span>
+<span class="font-bold text-tertiary">19 / 50 (38%)</span>
+</div>
+<div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden">
+<div class="bg-tertiary h-full rounded-full" style="width: 38%"></div>
+</div>
+<div class="flex justify-between items-center text-[11px] text-on-surface-variant pt-1">
+<span class="flex items-center gap-1 font-semibold text-tertiary">
+<span class="material-symbols-outlined text-[14px]">pause_circle</span> Posisi: #20
+              </span>
+<span class="text-tertiary font-semibold">5 menit lalu</span>
+</div>
+</div>
+</div>
+<!-- Terminal Actions -->
+<div class="flex items-center gap-1.5 pt-2">
+<button class="flex-1 py-1.5 px-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+<span>Intip Layar</span>
+</button>
+<button class="py-1.5 px-2.5 rounded-lg bg-tertiary-fixed hover:bg-tertiary hover:text-on-tertiary text-on-tertiary-fixed font-label-sm text-label-sm font-semibold flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">touch_app</span>
+<span>Ping</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Live Telemetry / Session Protocol Summary Panel -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col md:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[28px]">security</span>
+</div>
+<div>
+<h3 class="font-title-md text-title-md text-on-surface">Proctoring Sandbox &amp; AI Integrity Engine</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Perekaman video terminal proctoring aktif dengan 30 fps frame snapshots. Deteksi pergerakan kursor dan deviasi window dikirimkan terenkripsi setiap 2 detik.
+          </p>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<span class="inline-flex items-center px-3 py-1.5 rounded-lg bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[16px] mr-1">encrypted</span> SSL TLS 1.3
+        </span>
+<span class="inline-flex items-center px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+          Node: CBT-SRV-JKT03
+        </span>
+</div>
+</div>
+</div>
+<!-- Announcement Modal (Google Workspace Style) -->
+<div class="fixed inset-0 z-50 bg-inverse-surface/40 backdrop-blur-xs flex items-center justify-center hidden p-space-md" id="announceModal">
+<div class="bg-surface-container-lowest w-full max-w-lg rounded-xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+<div class="p-space-lg flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">campaign</span>
+</div>
+<span class="font-title-md text-title-md text-on-surface">Broadcast Pengumuman Ujian</span>
+</div>
+<button class="p-1 rounded-full hover:bg-surface-container text-on-surface-variant transition-colors" id="closeAnnounceModal">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="px-space-lg pb-space-lg space-y-space-md">
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1">Target Penerima</label>
+<div class="flex gap-2">
+<span class="px-3 py-1 rounded-full bg-primary-fixed text-primary font-label-sm text-label-sm font-semibold">Semua Peserta (45)</span>
+<span class="px-3 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm cursor-pointer hover:bg-surface-container-high">Hanya Peringatan Anomali (3)</span>
+</div>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1" for="announcementMsg">Pesan Proktor (Akan Muncul Dialog Popup Layar Penuh Peserta)</label>
+<textarea class="w-full p-space-sm rounded-lg bg-surface-container-low border-0 text-on-surface font-body-sm text-body-sm outline-none focus:ring-2 focus:ring-primary-container" id="announcementMsg" placeholder="Contoh: Harap perhatikan waktu tersisa 30 menit. Pastikan menekan tombol Simpan Jawaban." rows="3"></textarea>
+</div>
+<div class="flex items-center justify-between pt-2">
+<div class="flex items-center gap-1.5 text-on-surface-variant text-[12px]">
+<span class="material-symbols-outlined text-[16px] text-secondary">info</span>
+<span>Dialog memaksa konfirmasi baca peserta</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="px-space-md py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors" id="cancelAnnounce" type="button">
+              Batal
+            </button>
+<button class="px-space-md py-2 rounded-lg bg-primary-container text-on-primary hover:bg-primary font-label-md text-label-md shadow-sm transition-all flex items-center gap-1" id="sendAnnounce" type="button">
+<span class="material-symbols-outlined text-[18px]">send</span>
+<span>Kirim Sekarang</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Inline Script for Interactive Realtime Filtering, Search, and Live Timer -->
+<script>
+    (function initProctorDashboard() {
+      // 1. Live Countdown Timer Simulation
+      const timerElement = document.getElementById('countdownTimer');
+      let totalSeconds = 1 * 3600 + 14 * 60 + 22; // 01:14:22
+
+      setInterval(function() {
+        if (totalSeconds > 0) {
+          totalSeconds--;
+          const hours = Math.floor(totalSeconds / 3600);
+          const minutes = Math.floor((totalSeconds % 3600) / 60);
+          const seconds = totalSeconds % 60;
+          timerElement.textContent = 
+            String(hours).padStart(2, '0') + ':' + 
+            String(minutes).padStart(2, '0') + ':' + 
+            String(seconds).padStart(2, '0');
+        }
+      }, 1000);
+
+      // 2. Client Filter & Search Logic
+      const searchInput = document.getElementById('studentSearchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      const filterTabs = document.querySelectorAll('.filter-tab');
+      const participantCards = document.querySelectorAll('.participant-card');
+      let currentFilter = 'all';
+
+      function applyFilterAndSearch() {
+        const query = (searchInput.value || '').trim().toLowerCase();
+        if (query.length > 0) {
+          clearSearchBtn.classList.remove('hidden');
+        } else {
+          clearSearchBtn.classList.add('hidden');
+        }
+
+        participantCards.forEach(function(card) {
+          const status = card.getAttribute('data-status');
+          const name = card.getAttribute('data-name') || '';
+          const nim = card.getAttribute('data-nim') || '';
+
+          const matchFilter = (currentFilter === 'all') || (status === currentFilter);
+          const matchSearch = (!query) || name.includes(query) || nim.includes(query);
+
+          if (matchFilter && matchSearch) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      }
+
+      // Filter Tabs Event
+      filterTabs.forEach(function(tab) {
+        tab.addEventListener('click', function() {
+          filterTabs.forEach(function(t) {
+            t.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'shadow-xs');
+            t.classList.add('text-on-surface-variant');
+          });
+          tab.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-xs');
+          tab.classList.remove('text-on-surface-variant');
+          currentFilter = tab.getAttribute('data-filter');
+          applyFilterAndSearch();
+        });
+      });
+
+      // Search Events
+      searchInput.addEventListener('input', applyFilterAndSearch);
+      clearSearchBtn.addEventListener('click', function() {
+        searchInput.value = '';
+        applyFilterAndSearch();
+        searchInput.focus();
+      });
+
+      // 3. Refresh Simulation
+      const refreshBtn = document.getElementById('manualRefreshBtn');
+      const refreshIcon = document.getElementById('refreshIcon');
+      refreshBtn.addEventListener('click', function() {
+        refreshIcon.classList.add('animate-spin');
+        setTimeout(function() {
+          refreshIcon.classList.remove('animate-spin');
+        }, 600);
+      });
+
+      // 4. Modal Announcement Handlers
+      const openModalBtn = document.getElementById('openAnnounceModal');
+      const closeModalBtn = document.getElementById('closeAnnounceModal');
+      const cancelModalBtn = document.getElementById('cancelAnnounce');
+      const sendModalBtn = document.getElementById('sendAnnounce');
+      const modal = document.getElementById('announceModal');
+      const msgInput = document.getElementById('announcementMsg');
+
+      function toggleModal(show) {
+        if (show) {
+          modal.classList.remove('hidden');
+        } else {
+          modal.classList.add('hidden');
+          if (msgInput) msgInput.value = '';
+        }
+      }
+
+      openModalBtn.addEventListener('click', function() { toggleModal(true); });
+      closeModalBtn.addEventListener('click', function() { toggleModal(false); });
+      cancelModalBtn.addEventListener('click', function() { toggleModal(false); });
+
+      sendModalBtn.addEventListener('click', function() {
+        if (msgInput.value.trim() === '') {
+          msgInput.focus();
+          return;
+        }
+        sendModalBtn.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">sync</span><span>Terkirim...</span>';
+        setTimeout(function() {
+          sendModalBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]">send</span><span>Kirim Sekarang</span>';
+          toggleModal(false);
+        }, 700);
+      });
+
+      modal.addEventListener('click', function(e) {
+        if (e.target === modal) toggleModal(false);
+      });
+    })();
+  </script>
+</div></main></div></body></html>

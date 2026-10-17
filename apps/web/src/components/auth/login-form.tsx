@@ -1,10 +1,8 @@
 'use client'
 
 /**
- * LoginForm — credentials sign-in. On success, routes each role to its
- * home tree (matches the middleware RBAC matrix), honoring ?callbackUrl
- * (read from window.location.search — avoids the useSearchParams Suspense
- * bailout for a statically rendered page).
+ * LoginForm — kredensial SIAKAD. Setelah sukses, arahkan per peran
+ * (sesuai matriks RBAC middleware) dan hormati ?callbackUrl.
  */
 import { useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
@@ -42,13 +40,15 @@ export function LoginForm() {
     try {
       const res = await signIn('credentials', { redirect: false, identifier, password })
       if (!res || res.error) {
-        // Same generic message the server sends — no enumeration client-side.
+        // Satu pesan generik — tanpa oracle enumerasi pengguna.
         setError('NIM/email atau kata sandi salah.')
         return
       }
       const session = await getSession()
       const callback = new URLSearchParams(window.location.search).get('callbackUrl')
-      router.push(callback && callback.startsWith('/') ? callback : homeForRole(session?.user?.role))
+      router.push(
+        callback && callback.startsWith('/') ? callback : homeForRole(session?.user?.role),
+      )
     } finally {
       setLoading(false)
     }
@@ -57,7 +57,9 @@ export function LoginForm() {
   return (
     <form onSubmit={(e) => void onSubmit(e)} className="space-y-4">
       <div className="space-y-1.5">
-        <Label htmlFor="identifier">NIM atau Email</Label>
+        <Label htmlFor="identifier" className="text-label-lg text-on-surface">
+          NIM atau Email
+        </Label>
         <Input
           id="identifier"
           autoComplete="username"
@@ -69,7 +71,9 @@ export function LoginForm() {
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="password">Kata Sandi</Label>
+        <Label htmlFor="password" className="text-label-lg text-on-surface">
+          Kata Sandi
+        </Label>
         <Input
           id="password"
           type="password"
@@ -82,7 +86,7 @@ export function LoginForm() {
       </div>
 
       {error && (
-        <p className="text-sm text-destructive" role="alert">
+        <p className="text-body-sm text-destructive" role="alert">
           {error}
         </p>
       )}
