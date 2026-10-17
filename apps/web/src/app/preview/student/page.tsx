@@ -164,7 +164,7 @@ export default function StudentPreview() {
         </p>
         {q.code && (
           <div className="grid grid-cols-1 gap-space-md rounded-xl bg-surface-container-low p-space-md md:grid-cols-2">
-            <div className="flex flex-col items-center justify-center gap-2 rounded-lg bg-surface-container-lowest p-space-md shadow-xs">
+            <div className="flex flex-col items-center justify-center gap-2 rounded-lg bg-surface-container-lowest p-space-md shadow-elev-1">
               <span className="text-label-sm uppercase tracking-wider text-on-surface-variant">
                 Visualisasi Struktur Data
               </span>

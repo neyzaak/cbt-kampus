@@ -87,7 +87,7 @@ export function QuestionPalette({
                 className={cn(
                   'relative flex h-10 w-full items-center justify-center rounded-lg text-label-md transition-all',
                   q.answered
-                    ? 'bg-primary-container font-bold text-white shadow-xs'
+                    ? 'bg-primary-container font-bold text-white shadow-elev-1'
                     : 'bg-panel-raised font-medium text-ink hover:bg-panel-hover',
                   q.flagged && 'bg-tertiary font-bold text-white',
                   isCurrent && 'shadow-md ring-2 ring-primary-fixed-dim ring-offset-2',

@@ -319,7 +319,7 @@ export function ProctorDashboard({ courseTitle, room, endsAt, sessionId, initial
                 className={cn(
                   'flex items-center gap-1 rounded px-3 py-1.5 font-label-md text-label-md transition-all',
                   filter === f.key
-                    ? 'bg-panel text-ink shadow-xs'
+                    ? 'bg-panel text-ink shadow-elev-1'
                     : 'text-ink-soft hover:text-ink',
                 )}
               >

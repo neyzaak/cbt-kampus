@@ -75,7 +75,7 @@ export function QuestionStage({
                   SIZE_LABELS[i] === 'A' && 'text-label-md',
                   SIZE_LABELS[i] === 'A+' && 'text-label-lg',
                   size === i
-                    ? 'bg-primary-container font-bold text-on-primary shadow-xs'
+                    ? 'bg-primary-container font-bold text-on-primary shadow-elev-1'
                     : 'bg-panel-raised text-ink hover:bg-panel-hover',
                 )}
               >
@@ -242,7 +242,7 @@ export function CodePanel({
   footer?: string
 }) {
   return (
-    <div className="flex flex-col justify-between rounded-lg bg-inverse-surface p-space-md font-mono text-inverse-on-surface shadow-xs">
+    <div className="flex flex-col justify-between rounded-lg bg-inverse-surface p-space-md font-mono text-inverse-on-surface shadow-elev-1">
       <div className="flex items-center justify-between pb-2 text-outline-variant text-label-sm">
         <span>{fileName}</span>
         <span className="material-symbols-outlined text-[16px]" aria-hidden="true">code</span>

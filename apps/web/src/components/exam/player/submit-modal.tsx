@@ -55,15 +55,15 @@ export function SubmitModal({
             lembar jawaban ujian ini sekarang?
           </p>
           <div className="mt-space-sm grid grid-cols-3 gap-space-sm text-center">
-            <div className="rounded-lg bg-panel p-space-xs shadow-xs">
+            <div className="rounded-lg bg-panel p-space-xs shadow-elev-1">
               <span className="block text-title-md font-bold text-action">{answered}</span>
               <span className="text-label-sm text-ink-soft">Terjawab</span>
             </div>
-            <div className="rounded-lg bg-panel p-space-xs shadow-xs">
+            <div className="rounded-lg bg-panel p-space-xs shadow-elev-1">
               <span className="block text-title-md font-bold text-tertiary">{flagged}</span>
               <span className="text-label-sm text-ink-soft">Ragu-ragu</span>
             </div>
-            <div className="rounded-lg bg-panel p-space-xs shadow-xs">
+            <div className="rounded-lg bg-panel p-space-xs shadow-elev-1">
               <span className="block text-title-md font-bold text-error">{blank}</span>
               <span className="text-label-sm text-ink-soft">Kosong</span>
             </div>
