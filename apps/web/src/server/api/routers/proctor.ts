@@ -7,7 +7,7 @@
  *    pipeline round trip regardless of room size.
  *  - getTimeline: Heartbeat rows for the detail sheet (replay view).
  *
- * STUBS (Sprint 8 actions): extendTime, forceSubmit, broadcast.
+ * STUBS (Sprint 8 actions): extendTime, broadcast. forceSubmit is real.
  *
  * SCOPE (PRD §3 "Ruang ujian yg diamanahkan"): every procedure passes
  * through requireProctorSession — a proctor only ever sees sessions
@@ -21,6 +21,8 @@ import { z } from 'zod'
 import { TRPCError } from '@trpc/server'
 import { prisma } from '@cbt/db'
 import { keys, redis } from '@/server/redis'
+import { gradeAttempt } from '@/server/grading'
+import { dispatchSiakadWebhook } from '@/server/jobs/queue'
 import { roleProcedure, router } from '../trpc'
 import type { SessionUser } from '../context'
 
@@ -33,7 +35,7 @@ const IDLE_MS = 2 * 60_000
 async function requireProctorSession(sessionId: string, user: SessionUser) {
   const session = await prisma.examSession.findUnique({
     where: { id: sessionId },
-    select: { id: true, proctorId: true, status: true },
+    select: { id: true, proctorId: true, status: true, packageId: true },
   })
   if (!session) throw new TRPCError({ code: 'NOT_FOUND', message: 'Exam session not found' })
 
@@ -42,6 +44,13 @@ async function requireProctorSession(sessionId: string, user: SessionUser) {
     throw new TRPCError({ code: 'FORBIDDEN', message: 'Not your assigned session' })
   }
   return session
+}
+
+/** Jumlah soal dalam layout beku attempt (null bila belum freeze). */
+function layoutQuestionTotal(layout: unknown): number | null {
+  const sections = (layout as { sections?: Array<{ questions?: unknown[] }> } | null)?.sections
+  if (!sections) return null
+  return sections.reduce((n, s) => n + (s.questions?.length ?? 0), 0)
 }
 
 export const proctorRouter = router({
@@ -61,7 +70,7 @@ export const proctorRouter = router({
   getDashboard: PROCTOR
     .input(z.object({ sessionId: z.string().cuid() }))
     .query(async ({ ctx, input }) => {
-      await requireProctorSession(input.sessionId, ctx.user)
+      const session = await requireProctorSession(input.sessionId, ctx.user)
 
       const attempts = await prisma.examAttempt.findMany({
         where: { sessionId: input.sessionId },
@@ -69,6 +78,12 @@ export const proctorRouter = router({
         orderBy: { startedAt: 'asc' },
       })
       if (attempts.length === 0) return []
+
+      // Total soal paket sebagai fallback — tiap attempt memakai layout
+      // beku-nya sendiri (ikut randomPick), dihitung per attempt di bawah.
+      const packageTotal = await prisma.sectionQuestion.count({
+        where: { section: { packageId: session.packageId } },
+      })
 
       const pipe = redis.multi()
       for (const a of attempts) {
@@ -106,9 +121,12 @@ export const proctorRouter = router({
         return {
           attemptId: a.id,
           studentName: a.student.name,
-          nim: a.student.nim,
+          nim: a.student.nim ?? '—',
           status,
           remainingSec,
+          answeredCount: Number(h.answeredCount ?? 0),
+          totalQuestions: layoutQuestionTotal(a.layout) ?? packageTotal,
+          position: h.position ? Number(h.position) : null,
           tabSwitches: Number(h.tabSwitches ?? 0),
           fullscreenExits: Number(h.fullscreenExits ?? 0),
           ipAddress: a.ipAddress,
@@ -169,6 +187,11 @@ export const proctorRouter = router({
       return null
     }),
 
+  /**
+   * forceSubmit — PRD §8.3 terminal intervention, real. Same close-then-
+   * grade path as exam.submit (shared engine), but owned by the proctor
+   * and audited with the reason. Idempotent on already-closed attempts.
+   */
   forceSubmit: PROCTOR
     .input(
       z.object({
@@ -176,11 +199,43 @@ export const proctorRouter = router({
         reason: z.string().min(1).max(500),
       }),
     )
-    .mutation(async ({ input }) => {
-      // TODO(sprint-8): submit with submittedVia PROCTOR_FORCE, auto-grade
-      // the objective part, close the student's player, audit + event.
-      void input
-      return null
+    .mutation(async ({ ctx, input }) => {
+      const attempt = await prisma.examAttempt.findUnique({ where: { id: input.attemptId } })
+      if (!attempt) throw new TRPCError({ code: 'NOT_FOUND', message: 'Attempt not found' })
+      await requireProctorSession(attempt.sessionId, ctx.user)
+
+      if (attempt.status === 'SUBMITTED' || attempt.status === 'GRADED') {
+        return { alreadySubmitted: true, score: attempt.score }
+      }
+      if (attempt.status === 'DISQUALIFIED') {
+        throw new TRPCError({ code: 'CONFLICT', message: 'Attempt is disqualified' })
+      }
+
+      // Close first: saves and heartbeats gate on status, then grade.
+      await prisma.examAttempt.update({
+        where: { id: input.attemptId },
+        data: { status: 'SUBMITTED', submittedAt: new Date(), submittedVia: 'PROCTOR_FORCE' },
+      })
+      const { score, breakdown } = await gradeAttempt(input.attemptId)
+
+      // Objective-only exams finalize here → notify SIAKAD (PRD §4.8).
+      if (breakdown.every((e) => e.earned != null)) void dispatchSiakadWebhook(input.attemptId)
+
+      // Flip the hot snapshot so the student's player closes on next beat.
+      await redis.hset(keys.attempt(input.attemptId), { status: 'SUBMITTED' })
+      await redis.del(keys.live(input.attemptId))
+
+      await prisma.auditLog.create({
+        data: {
+          userId: ctx.user.id,
+          action: 'EXAM.FORCE_SUBMITTED',
+          entityType: 'ExamAttempt',
+          entityId: input.attemptId,
+          ip: ctx.ip,
+          diff: { reason: input.reason, score },
+        },
+      })
+      return { alreadySubmitted: false, score }
     }),
 
   broadcast: PROCTOR

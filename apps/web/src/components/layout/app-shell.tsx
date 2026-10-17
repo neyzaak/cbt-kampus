@@ -91,7 +91,7 @@ export function AppShell({
               className={cn(
                 'flex items-center gap-3 rounded-xl px-3 py-2.5 text-label-lg transition-colors',
                 isActive(item.href)
-                  ? 'bg-primary text-white shadow-sm'
+                  ? 'bg-action text-white shadow-sm'
                   : 'text-on-surface hover:bg-surface-container',
               )}
             >
@@ -158,7 +158,7 @@ export function AppShell({
             <input
               type="search"
               placeholder="Cari ruang ujian, paket soal, NIM mahasiswa, atau jadwal CBT..."
-              className="h-10 w-full rounded-full border border-transparent bg-surface-container pl-10 pr-4 text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:bg-surface-container-lowest focus:outline-none"
+              className="h-10 w-full rounded-full border border-transparent bg-surface-container pl-10 pr-4 text-body-md text-on-surface placeholder:text-outline focus:border-action focus:bg-surface-container-lowest focus:outline-none"
             />
           </label>
 
@@ -184,7 +184,7 @@ export function AppShell({
           </div>
           <div
             aria-hidden="true"
-            className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-white"
+            className="flex size-9 shrink-0 items-center justify-center rounded-full bg-action text-white"
           >
             <span className="material-symbols-outlined text-[20px]">person</span>
           </div>

@@ -63,6 +63,10 @@ const heartbeatOutput = z.object({
 
 const saveAnswersInput = z.object({
   attemptId: z.string().cuid(),
+  /** Progres untuk kartu proktor ("Kemajuan Soal") — client kirim dari
+   *  state memorinya, jadi hot path tidak perlu COUNT ke PG. */
+  answeredCount: z.number().int().min(0).optional(),
+  position: z.number().int().min(1).optional(),
   answers: z
     .array(
       z.object({
@@ -231,6 +235,9 @@ async function writeAttemptCache(a: AttemptSnapshot) {
     // Activity anchor for proctor idle detection (PRD §8.3: idle > 2min) —
     // refreshed by saveAnswers, distinct from presence (heartbeat lastSeen).
     lastAnswerAt: new Date().toISOString(),
+    // "Kemajuan Soal" counters for the proctor dashboard — advanced by
+    // saveAnswers (client sends its in-memory totals).
+    answeredCount: '0',
   })
   await redis.expire(keys.attempt(a.id), ttlSec)
 }
@@ -690,10 +697,14 @@ export const examRouter = router({
       })
 
       // Activity marker for proctor idle detection (PRD §8.3) — distinct
-      // from lastSeen, which tracks presence (heartbeats).
-      await redis.hset(keys.attempt(input.attemptId), {
+      // from lastSeen, which tracks presence (heartbeats). Progress fields
+      // feed the dashboard's "Kemajuan Soal" card row.
+      const progressPatch: Record<string, string> = {
         lastAnswerAt: new Date().toISOString(),
-      })
+      }
+      if (input.answeredCount !== undefined) progressPatch.answeredCount = String(input.answeredCount)
+      if (input.position !== undefined) progressPatch.position = String(input.position)
+      await redis.hset(keys.attempt(input.attemptId), progressPatch)
 
       return { savedAt: new Date().toISOString(), staleReplays: stale }
     }),
