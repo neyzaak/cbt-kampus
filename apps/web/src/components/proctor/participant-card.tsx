@@ -66,10 +66,14 @@ export function ParticipantCard({ participant: p, onPeek, onWarn, onPing, onLock
         ? 'text-pine'
         : 'text-ink'
 
-  const anomalyText =
-    p.tabSwitches > 0
-      ? `Terdeteksi ${p.tabSwitches}x Pindah Tab - Anomali`
-      : `Terdeteksi ${p.fullscreenExits}x Keluar Layar Penuh - Anomali`
+  // Severitas teks anomali mengikuti referensi: pindah tab >= 4 = "Fokus
+  // hilang!", dibawah itu = "Peringatan aktif".
+  const tabSwitches = p.tabSwitches
+  const severity = tabSwitches >= 4 || p.fullscreenExits >= 2
+  const anomalyText = p.tabSwitches > 0
+    ? `Terdeteksi ${p.tabSwitches}x Pindah Tab - Anomali`
+    : `Terdeteksi ${p.fullscreenExits}x Keluar Layar Penuh - Anomali`
+  const anomalySub = severity ? 'Fokus hilang!' : 'Peringatan aktif'
 
   return (
     <div className="flex flex-col justify-between rounded-xl bg-panel p-space-md shadow-elev-1 transition-all hover:shadow-elev-2">
@@ -143,7 +147,7 @@ export function ParticipantCard({ participant: p, onPeek, onWarn, onPing, onLock
               )}
             >
               {anomaly
-                ? 'Fokus hilang!'
+                ? anomalySub
                 : p.status === 'DISCONNECTED'
                   ? 'Koneksi terputus'
                   : p.status === 'SUBMITTED'

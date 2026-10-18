@@ -141,7 +141,7 @@ function SubmitButton({ onSubmit, disabled }: { onSubmit: () => void; disabled: 
       type="button"
       onClick={onSubmit}
       disabled={disabled}
-      className="flex shrink-0 items-center gap-1.5 rounded-lg bg-action px-4 py-2 text-label-lg text-white shadow-sm transition-colors hover:bg-primary-container disabled:opacity-50"
+      className="flex shrink-0 items-center gap-1.5 rounded-lg bg-primary-container px-4 py-2 text-label-lg text-white shadow-sm transition-colors hover:bg-primary disabled:opacity-50"
     >
       <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
         check_circle

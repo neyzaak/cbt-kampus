@@ -205,5 +205,13 @@ export default function StudentPreview() {
     )
   }
 
-  return <ExamPlayer bootstrap={bootstrap} renderQuestion={renderQuestion} />
+  return (
+    <ExamPlayer
+      bootstrap={bootstrap}
+      renderQuestion={renderQuestion}
+      // Kartu lembar acuan persis reference (Tabel Kompleksitas CS301).
+      referenceTitle="Tabel Kompleksitas"
+      referenceSubtitle="Lembar Acuan Teori CS301"
+    />
+  )
 }

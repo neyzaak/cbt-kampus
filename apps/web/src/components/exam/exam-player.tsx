@@ -60,13 +60,22 @@ type ExamPlayerProps = {
   /** Renderer per tipe soal (PG/B-S/Essay) — Sprint konten soal. */
   renderQuestion?: (ctx: QuestionSlotContext) => ReactNode
   onSubmitted?: () => void
+  /** Kartu lembar acuan di palet (referensi: "Tabel Kompleksitas"). */
+  referenceTitle?: string
+  referenceSubtitle?: string
 }
 
 function isAnswered(value: unknown): boolean {
   return value != null && value !== ''
 }
 
-export function ExamPlayer({ bootstrap, renderQuestion, onSubmitted }: ExamPlayerProps) {
+export function ExamPlayer({
+  bootstrap,
+  renderQuestion,
+  onSubmitted,
+  referenceTitle,
+  referenceSubtitle,
+}: ExamPlayerProps) {
   const { attemptId, config, layout } = bootstrap
   const endsAtMs = useMemo(() => new Date(bootstrap.endsAt).getTime(), [bootstrap.endsAt])
 
@@ -292,6 +301,8 @@ export function ExamPlayer({ bootstrap, renderQuestion, onSubmitted }: ExamPlaye
                 currentQuestionId={currentId}
                 onSelect={jumpTo}
                 disabled={submitting}
+                referenceTitle={referenceTitle}
+                referenceSubtitle={referenceSubtitle}
               />
             </aside>
           </div>

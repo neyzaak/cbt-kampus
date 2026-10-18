@@ -48,10 +48,17 @@ const PAGES = [
     tone: 'bg-tertiary-fixed text-tertiary',
   },
   {
+    href: '/preview/profil',
+    icon: 'account_circle',
+    title: 'Profil Pengguna — Fase 5',
+    desc: 'Biodata, hak akses, statistik, sesi login. Live: /profil (data DB).',
+    tone: 'bg-primary-fixed text-action',
+  },
+  {
     href: '/preview/lecturer',
     icon: 'edit_square',
     title: 'Dosen (Question Builder) — Fase 4',
-    desc: 'Paket ujian + editor soal — sedang dibangun.',
+    desc: 'Editor soal live + impor massal DOCX (bank soal).',
     tone: 'bg-error-container text-on-error-container',
   },
 ]

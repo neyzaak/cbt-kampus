@@ -14,7 +14,10 @@ import { ProctorDashboard } from '@/components/proctor/proctor-dashboard'
  */
 export const dynamic = 'force-dynamic'
 
-const NAV: NavItem[] = [{ href: '/proctor', label: 'Pengawasan Ujian', icon: 'shield_person' }]
+const NAV: NavItem[] = [
+  { href: '/proctor', label: 'Pengawasan Ujian', icon: 'shield_person' },
+  { href: '/profil', label: 'Profil & Pengaturan', icon: 'account_circle' },
+]
 
 export default async function ProctorPage() {
   const session = await getServerSession(authOptions)

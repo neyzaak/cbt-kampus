@@ -15,7 +15,10 @@ import { QuestionForm } from '@/components/lecturer/question-form'
  */
 export const dynamic = 'force-dynamic'
 
-const NAV: NavItem[] = [{ href: '/admin', label: 'Bank Soal', icon: 'edit_square' }]
+const NAV: NavItem[] = [
+  { href: '/admin', label: 'Bank Soal', icon: 'edit_square' },
+  { href: '/profil', label: 'Profil & Pengaturan', icon: 'account_circle' },
+]
 
 export default async function AdminPage() {
   const session = await getServerSession(authOptions)

@@ -1,0 +1,185 @@
+import type { Metadata } from 'next'
+import { redirect } from 'next/navigation'
+import { getServerSession } from 'next-auth'
+import { prisma } from '@cbt/db'
+import { authOptions } from '@/server/auth'
+import { AppShell, type NavItem } from '@/components/layout/app-shell'
+import {
+  ProfileScreen,
+  type ProfileData,
+} from '@/components/profil/profile-screen'
+
+export const metadata: Metadata = {
+  title: 'Profil — CBT Kampus',
+}
+export const dynamic = 'force-dynamic'
+
+/**
+ * /profil — Profil Pengguna & Hak Akses (referensi: profil_pengajar_proktor).
+ * Bisa diakses SEMUA peran yang sudah masuk (tidak dilindungi middleware).
+ * Semua angka di bawah dihitung langsung dari DB; kolom biodata yang belum
+ * ada di schema diberi "—" + catatan, bukan angka palsu.
+ */
+
+const NAV_BY_ROLE: Record<string, NavItem[]> = {
+  STUDENT: [
+    { href: '/exam', label: 'Ruang Ujian', icon: 'quiz' },
+    { href: '/profil', label: 'Profil & Pengaturan', icon: 'account_circle' },
+  ],
+  PROCTOR: [
+    { href: '/proctor', label: 'Pengawasan Ujian', icon: 'shield_person' },
+    { href: '/profil', label: 'Profil & Pengaturan', icon: 'account_circle' },
+  ],
+  LECTURER: [
+    { href: '/admin', label: 'Bank Soal', icon: 'edit_square' },
+    { href: '/profil', label: 'Profil & Pengaturan', icon: 'account_circle' },
+  ],
+}
+const ADMIN_NAV: NavItem[] = [...NAV_BY_ROLE.LECTURER]
+const FALLBACK: Record<string, string> = {
+  ADMIN: 'Administrator',
+  SUPER_ADMIN: 'Administrator',
+  LECTURER: 'Dosen Pengampu',
+  PROCTOR: 'Pengawas Ruang CBT',
+  STUDENT: 'Peserta Ujian',
+}
+
+/** Hak akses per peran — hanya mencantumkan kemampuan yang benar-benar hidup. */
+const PERMISSIONS: Record<string, Array<{ title: string; desc: string }>> = {
+  LECTURER: [
+    { title: 'Bank Soal & Editor Soal', desc: 'Membuat dan mengubah versi butir soal (immut versioning).' },
+    { title: 'Impor Massal DOCX', desc: 'Mengunggah template soal, pratinjau, lalu menyimpan massal ke bank.' },
+    { title: 'Paket Ujian (Menyusul)', desc: 'Menyusun paket & menetapkan bobot soal — sprint paket ujian.' },
+  ],
+  ADMIN: [
+    { title: 'Akses Penuh Dosen', desc: 'Bypass batasan per mata kuliah (matriks RBAC tRPC).' },
+    { title: 'Pengawasan Ruang', desc: 'Membuka dashboard monitoring sesi ujian yang aktif.' },
+  ],
+  PROCTOR: [
+    { title: 'Live Monitoring', desc: 'Memantau grid peserta: progres, idle, anomali tab/fullscreen.' },
+    { title: 'Pengumuman Ruang', desc: 'Mengirim pesan ke seluruh peserta sesi yang sedang aktif.' },
+  ],
+  STUDENT: [
+    { title: 'Mengikuti Ujian', desc: 'Bergabung lewat token sesi dengan autosave dan deteksi offline.' },
+    { title: 'Riwayat Jawaban', desc: 'Jawaban tersimpan per soal dan dapat dilanjutkan saat reconnect.' },
+  ],
+  SUPER_ADMIN: [],
+}
+
+export default async function ProfilPage() {
+  const session = await getServerSession(authOptions)
+  if (!session?.user) redirect('/login?callbackUrl=/profil')
+
+  const userId = session.user.id
+  const user = await prisma.user.findUniqueOrThrow({
+    where: { id: userId },
+    select: { id: true, name: true, email: true, nim: true, role: true, isActive: true },
+  })
+
+  const [questionsCreated, coursesTaught, sessionsProctored, attemptsJoined] = await Promise.all([
+    prisma.question.count({ where: { createdById: userId } }),
+    prisma.course.count({ where: { lecturers: { some: { id: userId } } } }),
+    prisma.examSession.count({ where: { proctorId: userId } }),
+    prisma.examAttempt.count({ where: { studentId: userId } }),
+  ])
+
+  const courses =
+    user.role === 'LECTURER' || user.role === 'ADMIN' || user.role === 'SUPER_ADMIN'
+      ? await prisma.course.findMany({
+          where: { lecturers: { some: { id: userId } } },
+          select: { id: true, code: true, name: true },
+          orderBy: { code: 'asc' },
+        })
+      : []
+
+  const role = user.role as keyof typeof NAV_BY_ROLE
+  const isStudent = role === 'STUDENT'
+  const nav: NavItem[] =
+    NAV_BY_ROLE[role] ??
+    [...ADMIN_NAV, { href: '/profil', label: 'Profil & Pengaturan', icon: 'account_circle' }]
+  if (!nav.some((n) => n.href === '/profil')) {
+    nav.push({ href: '/profil', label: 'Profil & Pengaturan', icon: 'account_circle' })
+  }
+
+  const stats = isStudent
+    ? [
+        { value: String(attemptsJoined), label: 'Ujian Diikuti', tone: 'action' as const },
+        { value: String(sessionsProctored), label: 'Sesi Ujian Diawasi', tone: 'pine' as const },
+        { value: '—', label: 'Kehadiran Pengawas', tone: 'ink' as const },
+      ]
+    : [
+        { value: String(questionsCreated), label: 'Soal Dibuat', tone: 'action' as const },
+        { value: String(coursesTaught), label: 'Mata Kuliah Diampu', tone: 'pine' as const },
+        { value: String(sessionsProctored), label: 'Sesi Ujian Diawasi', tone: 'ink' as const },
+      ]
+
+  const data: ProfileData = {
+    mode: 'live',
+    breadcrumbLabel: 'Profil Pengguna',
+    pageTitle: 'Profil Pengguna & Hak Akses',
+    heroChip: `Akun Terverifikasi • ${role}${user.isActive ? ' Aktif' : ' Nonaktif'}`,
+    name: user.name ?? '(Tanpa Nama)',
+    roleTag: role,
+    nipDot: `${isStudent ? 'NIM' : 'NIM/NIP'}. ${user.nim ?? '—'}`,
+    prodi: 'Belum diatur',
+    faculty: 'Universitas Digital Nusantara',
+    email: user.email ?? '—',
+    activeText: user.isActive ? 'Status Akun Aktif' : 'Akun Nonaktif',
+    authorityTitle: 'Otoritas CBT',
+    authorityLevel: FALLBACK[role] ?? role,
+    bannerChip: 'Sesi Terautentikasi (NextAuth)',
+    biodataHead: {
+      title: 'Informasi Akun',
+      sub: 'Diambil langsung dari tabel User basis data CBT',
+      syncBadge: '',
+    },
+    biodataNote:
+      'Kolom NIDN, jabatan akademik, program studi, kontak WhatsApp, dan ruang kerja belum tersedia di basis data MVP — akan diisi saat modul PDDikti/kampus tersambung.',
+    fields: [
+      { label: 'Nama Lengkap', value: user.name ?? '(Tanpa Nama)', span2: true },
+      { label: 'NIM / NIP', value: user.nim ?? '—', mono: true },
+      { label: 'NIDN (Nasional)', value: '—', mono: true },
+      { label: 'Jabatan Akademik / Fungsional', value: '—' },
+      { label: 'Program Studi', value: '—' },
+      { label: 'Nomor WhatsApp / Kontak Cepat', value: '—', ring: true },
+      { label: 'Ruang Kerja Dosen / Lab', value: '—', ring: true },
+    ],
+    assignment: isStudent
+      ? null
+      : {
+          title: 'Kursus Diampu',
+          sub: 'Mata kuliah yang terhubung ke akun ini',
+          badge: '',
+          rows: courses.length
+            ? courses.map((c) => ({
+                code: c.name.slice(0, 2).toUpperCase(),
+                title: c.name,
+                sub: c.code,
+                roleLabel: 'Dosen Pengampu',
+                roleMeta: `${c.code}`,
+                primary: true,
+              }))
+            : [],
+        },
+    permissions: PERMISSIONS[role] ?? [],
+    stats,
+    statYear: new Date().getFullYear().toString(),
+    integrity: undefined,
+    historyCount: isStudent ? attemptsJoined : sessionsProctored,
+    device: { title: 'Sesi peramban ini', sub: 'Cookie sesi NextAuth (JWT, httpOnly)' },
+    authenticator: null,
+    securityBadge: 'Kata Sandi bcrypt',
+    updatedNote: 'Data profil diambil langsung dari basis data saat halaman ini dibuka.',
+  }
+
+  return (
+    <AppShell
+      role={role}
+      userName={user.name ?? '(Tanpa Nama)'}
+      userTitle="Profil Pengguna & Hak Akses"
+      nav={nav}
+    >
+      <ProfileScreen {...data} />
+    </AppShell>
+  )
+}

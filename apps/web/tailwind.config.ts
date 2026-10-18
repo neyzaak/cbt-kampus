@@ -45,6 +45,12 @@ const config: Config = {
           foreground: 'hsl(var(--card-foreground))',
         },
         // ── Palet akademik (design.md) — literal, khusus modul ujian ──
+        // PETA ALIAS (drift nomenklatur vs DESIGN.md, disengaja agar ringkas):
+        //   action  = primary (#0037b0); pine = secondary (#006a63);
+        //   ink / ink-soft = on-surface / on-surface-variant;
+        //   panel,* / line = surface-container*,* / outline-variant.
+        // Sebelum rename ke nama DESIGN.md, update semua pemakaian — grep:
+        //   bg-action|text-action|bg-pine|text-pine|text-ink|bg-panel|text-line
         action: '#0037b0',
         pine: '#006a63',
         ink: '#0f172a',
