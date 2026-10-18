@@ -16,8 +16,12 @@
  *                               config knob if lecturers demand it)
  *   ESSAY (non-empty)           'ungraded' → graded by a human (gradeEssay)
  *   ESSAY (blank)               'unanswered', 0 — never queue a blank for a human
- *   MATCHING/ORDERING/FILL_BLANK 'ungraded' — per-type contracts are
- *                               Sprint-3b; human review until then
+ *   MATCHING                    proporsional: pasangan benar / total
+ *                               pasangan kunci
+ *   ORDERING                    penuh = poin penuh; partial = Kendall tau
+ *                               ((C(n,2)-D) / C(n,2))
+ *   FILL_BLANK                  proporsional per cella (trim, case-
+ *                               insensitive; tanpa regex dulu)
  *
  * Answer value convention (player, Sprint 5): choice types store string[]
  * of selected option ids; ESSAY stores the raw text.
@@ -87,14 +91,92 @@ function gradeOne(
       : { ...base, earned: 0, status: 'unanswered' } // blank never hits a grader
   }
 
-  if (
-    type === QuestionType.MATCHING ||
-    type === QuestionType.ORDERING ||
-    type === QuestionType.FILL_BLANK
-  ) {
-    // TODO(sprint-3b): per-type grading (Kendall tau, regex…) lands with
-    // their authoring contracts; human review until then.
-    return { ...base, earned: null, status: 'ungraded' }
+  if (type === QuestionType.MATCHING) {
+    // Pairs kiri→kanan; proporsional: pasangan benar / total pasangan.
+    const pairs = (answerKey as { pairs?: unknown } | null)?.pairs
+    const keyMap =
+      pairs && typeof pairs === 'object' && !Array.isArray(pairs)
+        ? new Map(
+            Object.entries(pairs as Record<string, unknown>).filter(
+              (e): e is [string, string] => typeof e[1] === 'string',
+            ),
+          )
+        : new Map<string, string>()
+    // Kunci rusak → manusia, bukan nol senyap.
+    if (keyMap.size === 0) return { ...base, earned: null, status: 'ungraded' }
+
+    const given =
+      value && typeof value === 'object' && !Array.isArray(value)
+        ? Object.entries(value as Record<string, unknown>).filter(
+            (e): e is [string, string] => typeof e[1] === 'string',
+          )
+        : []
+    if (given.length === 0) return { ...base, earned: 0, status: 'unanswered' }
+
+    const hits = given.filter(([l, r]) => keyMap.get(l) === r).length
+    const ratio = hits / keyMap.size
+    const earned = Math.round(points * ratio * 100) / 100
+    return {
+      ...base,
+      earned,
+      status: ratio >= 1 ? 'correct' : ratio > 0 ? 'partial' : 'incorrect',
+    }
+  }
+
+  if (type === QuestionType.ORDERING) {
+    // Urutan penuh benar → poin penuh; selain itu Kendall tau: proporsional
+    // terhadap pasangan terurut yang selaras (C(n,2) - diskordan) / C(n,2).
+    const orderIds = (answerKey as { orderIds?: unknown } | null)?.orderIds
+    const correct = Array.isArray(orderIds)
+      ? orderIds.filter((k): k is string => typeof k === 'string')
+      : []
+    if (correct.length === 0) return { ...base, earned: null, status: 'ungraded' }
+
+    const given = normalizeSelected(value)
+    if (given.length === 0) return { ...base, earned: 0, status: 'unanswered' }
+    if (given.length !== correct.length) return { ...base, earned: 0, status: 'incorrect' }
+    if (given.every((id, i) => id === correct[i]))
+      return { ...base, earned: points, status: 'correct' }
+
+    const pos = new Map(correct.map((id, i) => [id, i]))
+    // Jawaban rusak (id ganda/asing) → 0, bukan NaN.
+    if (given.some((id) => !pos.has(id))) return { ...base, earned: 0, status: 'incorrect' }
+
+    const n = correct.length
+    let discordant = 0
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        if (pos.get(given[i])! > pos.get(given[j])!) discordant++
+      }
+    }
+    const maxPairs = (n * (n - 1)) / 2
+    const ratio = (maxPairs - discordant) / maxPairs
+    const earned = Math.round(points * ratio * 100) / 100
+    return { ...base, earned, status: ratio > 0 ? 'partial' : 'incorrect' }
+  }
+
+  if (type === QuestionType.FILL_BLANK) {
+    // Satu kata per cella, bandingkan trim + case-insensitive.
+    // ponytail: exact match saja, tanpa alternates/regex — jadi knob
+    // answerKey (mis. regex[]) kalau pengampu menuntut variasi jawaban.
+    const answers = (answerKey as { answers?: unknown } | null)?.answers
+    const correct = Array.isArray(answers)
+      ? answers.filter((k): k is string => typeof k === 'string')
+      : []
+    if (correct.length === 0) return { ...base, earned: null, status: 'ungraded' }
+
+    const given = Array.isArray(value) ? value : []
+    const words = given.map((w) => (typeof w === 'string' ? w.trim().toLowerCase() : ''))
+    if (words.every((w) => w === '')) return { ...base, earned: 0, status: 'unanswered' }
+
+    const hits = correct.filter((c, i) => words[i] === c.trim().toLowerCase()).length
+    const ratio = hits / correct.length
+    const earned = Math.round(points * ratio * 100) / 100
+    return {
+      ...base,
+      earned,
+      status: ratio >= 1 ? 'correct' : ratio > 0 ? 'partial' : 'incorrect',
+    }
   }
 
   if (value == null) return { ...base, earned: 0, status: 'unanswered' }

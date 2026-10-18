@@ -17,11 +17,12 @@ export type ResultEntry = {
   type: string
   points: number
   earned: number | null
-  status: 'correct' | 'incorrect' | 'unanswered' | 'ungraded'
+  status: 'correct' | 'partial' | 'incorrect' | 'unanswered' | 'ungraded'
 }
 
 const STATUS_LABEL: Record<ResultEntry['status'], string> = {
   correct: 'Benar',
+  partial: 'Sebagian',
   incorrect: 'Salah',
   unanswered: 'Kosong',
   ungraded: 'Menunggu penilaian',
@@ -51,7 +52,7 @@ export function ExamResult({
   const entries = breakdown as ResultEntry[]
   const counts = entries.reduce<Record<ResultEntry['status'], number>>(
     (acc, e) => ({ ...acc, [e.status]: (acc[e.status] ?? 0) + 1 }),
-    { correct: 0, incorrect: 0, unanswered: 0, ungraded: 0 },
+    { correct: 0, partial: 0, incorrect: 0, unanswered: 0, ungraded: 0 },
   )
   const maxPoints = entries.reduce((n, e) => n + e.points, 0)
   const earnedPoints = entries.reduce((n, e) => n + (e.earned ?? 0), 0)
@@ -92,6 +93,7 @@ export function ExamResult({
               {(
                 [
                   ['correct', counts.correct, 'text-pine'],
+                  ['partial', counts.partial, 'text-action'],
                   ['incorrect', counts.incorrect, 'text-error'],
                   ['unanswered', counts.unanswered, 'text-on-surface-variant'],
                   ['ungraded', counts.ungraded, 'text-tertiary'],
