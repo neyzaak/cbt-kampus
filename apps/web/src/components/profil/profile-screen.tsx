@@ -291,9 +291,11 @@ export function ProfileScreen(data: ProfileData) {
         {/* Baris identitas TIDAK ditarik ke banner lagi: dulu -mt-14 membuat
             nama/badge hitam masuk banner biru (tak terbaca). Hanya avatar
             yang menjorok (-mt-16), teks tetap di bawah garis banner. */}
-        <div className="relative flex flex-col items-start justify-between gap-space-md px-space-xl pb-space-lg pt-space-md md:flex-row md:items-end">
+        {/* Jarak banner -> baris identitas ~20px (pt-5); avatar tidak lagi
+            menjorok ke atas (permintaan: beri jarak 20px dari banner). */}
+        <div className="relative flex flex-col items-start justify-between gap-space-md px-space-xl pb-space-lg pt-5 md:flex-row md:items-end">
           <div className="flex flex-col items-start gap-space-md sm:flex-row sm:items-end">
-            <div className="-mt-16 flex size-28 items-center justify-center rounded-xl bg-action text-white shadow-elev-2">
+            <div className="flex size-28 items-center justify-center rounded-xl bg-action text-white shadow-elev-2">
               <span className="flex size-[104px] items-center justify-center rounded-lg bg-primary-fixed text-headline-lg text-action">
                 {initials(data.name)}
               </span>
