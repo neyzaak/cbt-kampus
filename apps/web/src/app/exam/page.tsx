@@ -2,17 +2,15 @@
 
 /**
  * /exam — pintu peserta (dilindungi middleware RBAC).
- * ?session=<id> → exam.join → ExamPlayer (bootstrap dari hasil join).
- *
- * Konten soal per pertanyaan masih placeholder sampai getAttempt
- * diimplementasi (sprint konten soal).
+ * ?session=<id> → exam.join → getAttempt (konten soal + jawaban tersimpan)
+ * → ExamPlayer dengan renderer soal nyata (sprint konten soal).
  */
-import { Suspense, useState, type ReactNode } from 'react'
+import { Suspense, useMemo, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { api } from '@/api/trpc'
 import { ExamPlayer, type ExamPlayerBootstrap, type QuestionSlotContext } from '@/components/exam/exam-player'
-import { Button } from '@/components/ui/button'
+import { QuestionBody, type SlimQuestion } from '@/components/exam/question-body'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
 function Shell({ children }: { children: ReactNode }) {
@@ -94,19 +92,84 @@ function ExamEntry() {
     layout: d.layout as unknown as ExamPlayerBootstrap['layout'],
   }
 
+  return <LiveAttempt bootstrap={bootstrap} layout={d.layout as ExamPlayerBootstrap['layout']} />
+}
+
+/**
+ * Muat konten nyata (getAttempt) lalu pasang renderer soal. Dipisah agar
+ * useQuery tidak berjalan sebelum join selesai.
+ */
+function LiveAttempt({
+  bootstrap,
+  layout,
+}: {
+  bootstrap: ExamPlayerBootstrap
+  layout: ExamPlayerBootstrap['layout'] | undefined
+}) {
+  const attempt = api.exam.getAttempt.useQuery(
+    { attemptId: bootstrap.attemptId },
+    { refetchOnWindowFocus: false, retry: 1 },
+  )
+
+  // Konten per id + urutan opsi beku per slot (PRD §4.2).
+  const { contentBy, optionOrderBy } = useMemo(() => {
+    const contentBy = new Map<string, SlimQuestion>()
+    for (const s of attempt.data?.sections ?? []) {
+      for (const q of s.questions) contentBy.set(q.questionVersionId, q)
+    }
+    const optionOrderBy = new Map<string, string[]>()
+    for (const s of layout?.sections ?? []) {
+      for (const q of s.questions) {
+        if (q.optionOrder) optionOrderBy.set(q.questionVersionId, q.optionOrder)
+      }
+    }
+    return { contentBy, optionOrderBy }
+  }, [attempt.data, layout])
+
+  if (attempt.isPending) {
+    return (
+      <p className="text-center text-body-md text-on-surface-variant" role="status">
+        Memuat konten soal…
+      </p>
+    )
+  }
+  if (attempt.isError) {
+    return (
+      <p className="text-center text-body-sm text-destructive" role="alert">
+        {attempt.error.message}
+      </p>
+    )
+  }
+
   return (
     <ExamPlayer
-      bootstrap={bootstrap}
+      bootstrap={{ ...bootstrap, initialAnswers: attempt.data.answers }}
+      renderQuestion={(ctx: QuestionSlotContext) => {
+        const q = contentBy.get(ctx.questionVersionId)
+        if (!q) {
+          return (
+            <p className="text-body-md text-error">
+              Konten soal tidak ditemukan — hubungi pengawas.
+            </p>
+          )
+        }
+        return (
+          <QuestionBody
+            question={q}
+            optionOrder={optionOrderBy.get(ctx.questionVersionId)}
+            value={ctx.answer?.value}
+            flagged={ctx.answer?.isFlagged ?? false}
+            onAnswer={ctx.onAnswer}
+            onFlag={ctx.onFlag}
+          />
+        )
+      }}
       onSubmitted={() => {
         // TODO(sprint hasil): arahkan ke halaman hasil ujian.
         window.location.href = '/'
       }}
     />
   )
-
-  // Placeholder renderer default (tanpa renderQuestion): konten soal
-  // dimuat oleh getAttempt pada sprint konten soal.
-  void useState
 }
 
 export default function ExamPage() {

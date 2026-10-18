@@ -53,6 +53,8 @@ export type QuestionSlotContext = {
   questionVersionId: string
   answer: DraftAnswer | undefined
   onAnswer: (value: unknown) => void
+  /** Toggle tanda tinjau soal ini (bagan flag di QuestionStage tidak enak di mobile). */
+  onFlag: (flagged: boolean) => void
 }
 
 type ExamPlayerProps = {
@@ -237,6 +239,7 @@ export function ExamPlayer({
     questionVersionId: qid,
     answer: answers[qid],
     onAnswer: (value) => setAnswer(qid, value),
+    onFlag: (flagged) => setFlag(qid, flagged),
   })
 
   return (

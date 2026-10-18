@@ -206,6 +206,7 @@ async function cachePackageContent(
   )
   const ttlSec = Math.max(60, Math.ceil((expireAt.getTime() - Date.now()) / 1000))
   await redis.set(keys.content(packageId), payload, 'EX', ttlSec, 'NX')
+  return payload
 }
 
 type AttemptSnapshot = {
@@ -716,11 +717,79 @@ export const examRouter = router({
   getAttempt: roleProcedure(['STUDENT'])
     .input(z.object({ attemptId: z.string().cuid() }))
     .query(async ({ ctx, input }) => {
-      // TODO(sprint-5): ownership via ctx.user.id; answers from Answer rows
-      // (unique [attemptId, questionVersionId] prefix scan); section
-      // content from the Redis content cache — p95 <500ms (PRD §5).
-      void ctx
-      void input
-      return null
+      const attempt = await prisma.examAttempt.findUnique({
+        where: { id: input.attemptId },
+        select: {
+          id: true,
+          status: true,
+          studentId: true,
+          session: {
+            select: {
+              packageId: true,
+              schedule: { select: { endAt: true, durationMin: true, gracePeriodMin: true } },
+            },
+          },
+        },
+      })
+      // Satu pesan untuk "tidak ada" dan "bukan milikmu" — tanpa oracle.
+      if (!attempt || attempt.studentId !== ctx.user.id) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Attempt not found' })
+      }
+
+      // Konten: cache Redis (answerKey sudah dilucuti saat di-cache); kalau
+      // cache hilang (failover/expired), hangatkan ulang lewat jalur join.
+      const packageId = attempt.session.packageId
+      let slim = await redis.get(keys.content(packageId))
+      if (!slim) {
+        const sections = await loadPackageContent(packageId)
+        const expireAt = new Date(
+          attempt.session.schedule.endAt.getTime() +
+            (attempt.session.schedule.durationMin +
+              attempt.session.schedule.gracePeriodMin +
+              60) *
+              60_000,
+        )
+        slim = await cachePackageContent(packageId, sections, expireAt)
+      }
+
+      // Jawaban tersimpan (rehydrate). Unique [attemptId, questionVersionId]
+      // membuat scan prefix ini tepat satu baris per soal.
+      const rows = await prisma.answer.findMany({
+        where: { attemptId: input.attemptId },
+        select: {
+          questionVersionId: true,
+          value: true,
+          isFlagged: true,
+          version: true,
+        },
+      })
+
+      return {
+        attemptId: attempt.id,
+        status: attempt.status,
+        sections: JSON.parse(slim) as SlimSection[],
+        answers: Object.fromEntries(
+          rows.map((r) => [
+            r.questionVersionId,
+            { value: r.value, isFlagged: r.isFlagged, version: r.version },
+          ]),
+        ) as Record<string, { value: unknown; isFlagged: boolean; version: number }>,
+      }
     }),
 })
+
+/** Bentuk konten yang di-cache untuk player (answerKey dilucuti). */
+type SlimSection = {
+  id: string
+  title: string
+  order: number
+  durationMin: number | null
+  questions: Array<{
+    questionVersionId: string
+    type: QuestionType
+    stem: string
+    media: unknown
+    options: unknown
+    points: unknown
+  }>
+}
