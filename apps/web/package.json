@@ -9,7 +9,8 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "worker": "tsx src/server/jobs/worker.ts",
-    "seed": "tsx src/server/seed.ts"
+    "seed": "tsx src/server/seed.ts",
+    "check:template": "tsx scripts/check-template-docx.ts"
   },
   "dependencies": {
     "@cbt/db": "workspace:*",

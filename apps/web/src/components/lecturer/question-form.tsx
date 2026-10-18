@@ -19,6 +19,7 @@ import {
   questionDraftSchema,
   type BloomLevelValue,
 } from '@/lib/question-schemas'
+import { ImportDocxDialog } from './import-docx-dialog'
 
 type FormType = 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'TRUE_FALSE' | 'ESSAY'
 type Option = { id: string; text: string }
@@ -267,6 +268,9 @@ export function QuestionForm({ courseId, questionId, courseName = 'IF202 - Struk
           </div>
 
           <div className="flex shrink-0 items-center gap-space-sm">
+            {!isDemo && (
+              <ImportDocxDialog courseId={courseId} />
+            )}
             <Link
               href="/preview/student"
               title="Pratinjau tampilan mahasiswa"
