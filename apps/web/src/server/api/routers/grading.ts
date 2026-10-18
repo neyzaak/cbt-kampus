@@ -46,6 +46,45 @@ async function requireCourseIdForAttempt(attemptId: string, user: SessionUser) {
   return attempt
 }
 
+/**
+ * Baris dashboard hasil + ekspor CSV — satu sumber untuk keduanya.
+ * Atribut esai = jumlah entri persai dgn earned != null vs total.
+ */
+export async function resultsRows(sessionId: string, user: SessionUser) {
+  const session = await prisma.examSession.findUnique({
+    where: { id: sessionId },
+    select: { packageId: true },
+  })
+  if (!session) throw new TRPCError({ code: 'NOT_FOUND', message: 'Session not found' })
+  const pkg = await prisma.examPackage.findUnique({
+    where: { id: session.packageId },
+    select: { courseId: true },
+  })
+  if (!pkg) throw new TRPCError({ code: 'NOT_FOUND', message: 'Package not found' })
+  await assertCourseAccess(pkg.courseId, user)
+
+  const attempts = await prisma.examAttempt.findMany({
+    where: { sessionId },
+    include: { student: { select: { name: true, nim: true } } },
+    orderBy: { startedAt: 'asc' },
+  })
+
+  return attempts.map((a) => {
+    const entries = (a.scoreBreakdown as { entries?: BreakdownEntry[] } | null)?.entries ?? []
+    const essays = entries.filter((e) => e.type === 'ESSAY')
+    return {
+      attemptId: a.id,
+      nim: a.student.nim,
+      name: a.student.name,
+      status: a.status,
+      score: a.score,
+      essayGraded: essays.filter((e) => e.earned != null).length,
+      essayTotal: essays.length,
+      submittedAt: a.submittedAt?.toISOString() ?? null,
+    }
+  })
+}
+
 export const gradingRouter = router({
   /**
    * gradeAttempt — re-run the engine (regrade after a fix, or complete a
@@ -216,40 +255,7 @@ export const gradingRouter = router({
    */
   getResults: GRADER
     .input(z.object({ sessionId: z.string().cuid() }))
-    .query(async ({ ctx, input }) => {
-      const session = await prisma.examSession.findUnique({
-        where: { id: input.sessionId },
-        select: { packageId: true },
-      })
-      if (!session) throw new TRPCError({ code: 'NOT_FOUND', message: 'Session not found' })
-      const pkg = await prisma.examPackage.findUnique({
-        where: { id: session.packageId },
-        select: { courseId: true },
-      })
-      if (!pkg) throw new TRPCError({ code: 'NOT_FOUND', message: 'Package not found' })
-      await assertCourseAccess(pkg.courseId, ctx.user)
-
-      const attempts = await prisma.examAttempt.findMany({
-        where: { sessionId: input.sessionId },
-        include: { student: { select: { name: true, nim: true } } },
-        orderBy: { startedAt: 'asc' },
-      })
-
-      return attempts.map((a) => {
-        const entries = (a.scoreBreakdown as { entries?: BreakdownEntry[] } | null)?.entries ?? []
-        const essays = entries.filter((e) => e.type === 'ESSAY')
-        return {
-          attemptId: a.id,
-          nim: a.student.nim,
-          name: a.student.name,
-          status: a.status,
-          score: a.score,
-          essayGraded: essays.filter((e) => e.earned != null).length,
-          essayTotal: essays.length,
-          submittedAt: a.submittedAt?.toISOString() ?? null,
-        }
-      })
-    }),
+    .query(({ ctx, input }) => resultsRows(input.sessionId, ctx.user)),
 
   releaseResults: GRADER
     .input(z.object({ sessionId: z.string().cuid() }))

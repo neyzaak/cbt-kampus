@@ -106,6 +106,16 @@ export function ResultsWorkspace({ sessions }: { sessions: SessionLite[] }) {
         </select>
       </label>
 
+      {sessionId && results.data && results.data.length > 0 && (
+        <a
+          href={`/api/results/export?sessionId=${encodeURIComponent(sessionId)}`}
+          className="inline-flex max-w-md items-center justify-center gap-1 rounded-lg px-space-md py-2 text-label-md bg-action/10 text-action shadow-elev-1 transition-colors hover:bg-action/[0.15]"
+        >
+          <span className="material-symbols-outlined text-[18px]">download</span>
+          Ekspor CSV
+        </a>
+      )}
+
       {/* Dasbor hasil */}
       <div className="rounded-xl bg-surface-container-lowest p-space-md shadow-elev-1">
         <h2 className="text-title-md text-on-surface">Dasbor Hasil</h2>
