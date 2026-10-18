@@ -15,6 +15,7 @@ export const dynamic = 'force-dynamic'
 const NAV: NavItem[] = [
   { href: '/admin', label: 'Bank Soal', icon: 'edit_square' },
   { href: '/admin/packages', label: 'Paket Ujian', icon: 'inventory_2' },
+  { href: '/admin/results', label: 'Hasil & Penilaian', icon: 'grading' },
   { href: '/profil', label: 'Profil & Pengaturan', icon: 'account_circle' },
 ]
 
