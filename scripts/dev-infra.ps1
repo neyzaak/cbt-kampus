@@ -1,17 +1,20 @@
 # ============================================================================
-# dev-infra.ps1 — infra dev PORTABEL (PostgreSQL + Redis) tanpa Docker & tanpa
-# hak admin. Dipakai di mesin yang belum bisa menjalankan `docker compose up`.
+# dev-infra.ps1 - infra dev PORTABEL (PostgreSQL + Redis) tanpa Docker dan
+# tanpa hak admin. Dipakai di mesin yang belum bisa `docker compose up`.
 #
 # Binernya di %LOCALAPPDATA%\cbt-infra (bukan service Windows, jadi TIDAK
-# hidup sendiri setelah reboot — jalankan `start` lagi).
+# hidup sendiri setelah reboot - jalankan `start` lagi).
 #
-#   pwsh -File scripts/dev-infra.ps1 start    # nyalakan PG + Redis
-#   pwsh -File scripts/dev-infra.ps1 stop     # matikan
-#   pwsh -File scripts/dev-infra.ps1 status   # cek port
+#   powershell -File scripts/dev-infra.ps1 start    # nyalakan PG + Redis
+#   powershell -File scripts/dev-infra.ps1 stop     # matikan
+#   powershell -File scripts/dev-infra.ps1 status   # cek port
 #
 # Setelah `start`, jalankan sekali saja:
 #   pnpm --filter @cbt/db db:push   # push schema (belum ada folder migrations/)
 #   pnpm seed                       # buat akun demo + course CS-201
+#
+# Catatan: file ini sengaja ASCII murni. Windows PowerShell 5.1 membaca .ps1
+# tanpa BOM sebagai ANSI, sehingga tanda seperti em-dash merusak parsing.
 # ============================================================================
 param([ValidateSet('start', 'stop', 'status')][string]$Action = 'start')
 
@@ -20,7 +23,8 @@ $root = Join-Path $env:LOCALAPPDATA 'cbt-infra'
 $pgBin = Join-Path $root 'pgsql\bin'
 $pgData = Join-Path $root 'pgdata'
 $pgLog = Join-Path $root 'logs\postgres.log'
-$redisExe = Join-Path $root 'redis\redis-server.exe'
+# Ekstrak zip menaruh binernya di subfolder berversi - cari, jangan hard-code.
+$redisExe = (Get-ChildItem (Join-Path $root 'redis') -Recurse -Filter 'redis-server.exe' -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
 $redisData = Join-Path $root 'logs\redis'
 $port = 5432
 $redisPort = 6379
@@ -32,22 +36,33 @@ function Test-Port([int]$p) {
 function Start-Postgres {
   if (Test-Port $port) { "PostgreSQL sudah jalan (port $port)"; return }
   New-Item -ItemType Directory -Force -Path (Split-Path $pgLog) | Out-Null
-  & (Join-Path $pgBin 'pg_ctl.exe') -D $pgData -l $pgLog -o "-p $port" -w start | Out-Null
-  if ($LASTEXITCODE -ne 0) { throw "pg_ctl gagal start — lihat $pgLog" }
+  # JANGAN pakai `& pg_ctl ... | ...`: server mewarisi handle stdout pipe,
+  # sehingga pipe tak pernah tutup dan perintah ini menggantung selamanya.
+  # Start-Process + argumen ber-quote (jalur kita mengandung spasi) aman.
+  $pgCtl = Join-Path $pgBin 'pg_ctl.exe'
+  $pgArgs = @('-D', "`"$pgData`"", '-l', "`"$pgLog`"", '-o', "`"-p $port`"", '-w', 'start')
+  # Tanpa -Wait: di PowerShell 5.1, `Start-Process -Wait` menunggu SELURUH
+  # pohon proses - postgres jalan selamanya, jadi perintahnya menggantung.
+  Start-Process -FilePath $pgCtl -ArgumentList $pgArgs -WindowStyle Hidden
+  for ($i = 0; $i -lt 30 -and -not (Test-Port $port); $i++) { Start-Sleep -Seconds 1 }
+  if (-not (Test-Port $port)) { throw "PostgreSQL gagal start - lihat $pgLog" }
   "PostgreSQL jalan (port $port)"
 }
 
 function Start-Redis {
   if (Test-Port $redisPort) { "Redis sudah jalan (port $redisPort)"; return }
+  if (-not $redisExe) { throw "redis-server.exe tidak ditemukan di $root\redis" }
   New-Item -ItemType Directory -Force -Path $redisData | Out-Null
-  Start-Process -FilePath $redisExe -WindowStyle Hidden -ArgumentList @(
+  # Jalur `--dir` HARUS relatif: MSYS mengurai argumen dan memecah jalur yang
+  # berisi spasi (mis. "Le Sauveur") jadi dua argumen - config error fatal.
+  Start-Process -FilePath $redisExe -WorkingDirectory $root -WindowStyle Hidden -ArgumentList @(
     '--port', "$redisPort",
-    '--dir', $redisData,
+    '--dir', 'logs\redis',
     '--appendonly', 'yes',
     '--appendfsync', 'everysec'
   )
   Start-Sleep -Seconds 2
-  if (-not (Test-Port $redisPort)) { throw "Redis gagal start — cek proses redis-server.exe" }
+  if (-not (Test-Port $redisPort)) { throw "Redis gagal start - cek proses redis-server.exe" }
   "Redis jalan (port $redisPort)"
 }
 
@@ -55,7 +70,9 @@ switch ($Action) {
   'start' { Start-Postgres; Start-Redis }
   'stop' {
     if (Test-Port $port) {
-      & (Join-Path $pgBin 'pg_ctl.exe') -D $pgData -m fast -w stop | Out-Null
+      $pgArgs = @('-D', "`"$pgData`"", '-m', 'fast', '-w', 'stop')
+      Start-Process -FilePath (Join-Path $pgBin 'pg_ctl.exe') -ArgumentList $pgArgs -WindowStyle Hidden
+      for ($i = 0; $i -lt 20 -and (Test-Port $port); $i++) { Start-Sleep -Seconds 1 }
       "PostgreSQL dihentikan"
     }
     Get-Process redis-server -ErrorAction SilentlyContinue | Stop-Process -Force
