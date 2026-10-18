@@ -31,6 +31,7 @@ const ATTEMPT_CACHE_MS = 24 * 60 * 60 * 1000
 const SHUFFLEABLE = new Set<QuestionType>([
   QuestionType.SINGLE_CHOICE,
   QuestionType.MULTIPLE_CHOICE,
+  QuestionType.MATCHING,
 ])
 
 // ── Zod schemas ──────────────────────────────────────────────────────────

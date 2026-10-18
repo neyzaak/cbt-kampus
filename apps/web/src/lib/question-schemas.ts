@@ -25,6 +25,11 @@ export type BloomLevelValue = (typeof BLOOM_LEVELS)[number]
 export const optionSchema = z.object({
   id: z.string().min(1).max(64),
   text: z.string().trim().min(1, 'Opsi tidak boleh kosong').max(2_000),
+  /**
+   * MATCHING only: which side of a pair this item sits on. Choice types
+   * never set it — the field stays optional so existing drafts carry over.
+   */
+  side: z.enum(['left', 'right']).optional(),
 })
 
 const baseQuestionFields = {
@@ -71,8 +76,37 @@ export const questionDraftSchema = z
       /** Rubric-based grading contract (PRD §4.7). */
       answerKey: z.object({ rubric: z.string().trim().min(1).max(20_000) }),
     }),
+    z.object({
+      type: z.literal('MATCHING'),
+      ...baseQuestionFields,
+      /** Kiri (perintah) + kanan (jawaban), tiap sisi 2..8 butir. */
+      options: z
+        .array(optionSchema)
+        .min(4)
+        .max(16)
+        .refine((opts) => opts.every((o) => o.side === 'left' || o.side === 'right'), {
+          message: 'Butir menjodohkan wajib punya sisi left/right',
+        }),
+      /** Peta kanonik leftId → rightId; dinilai manusia (sprint-3b). */
+      answerKey: z.object({ pairs: z.record(z.string().min(1), z.string().min(1)) }),
+    }),
   ])
   .superRefine((draft, ctx) => {
+    if (draft.type === 'MATCHING') {
+      const lefts = draft.options.filter((o) => o.side === 'left')
+      const rights = new Set(draft.options.filter((o) => o.side === 'right').map((o) => o.id))
+      for (const l of lefts) {
+        const r = draft.answerKey.pairs[l.id]
+        if (!r || !rights.has(r)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['answerKey'],
+            message: `Pasangan kiri tanpa jawaban kanan yang sah: ${l.text}`,
+          })
+        }
+      }
+      return
+    }
     if (draft.type === 'ESSAY') return
     const ids = new Set(draft.options.map((o) => o.id))
     for (const id of draft.answerKey.optionIds) {

@@ -21,7 +21,12 @@ import {
 } from '@/lib/question-schemas'
 import { ImportDocxDialog } from './import-docx-dialog'
 
-type FormType = 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'TRUE_FALSE' | 'ESSAY'
+type FormType =
+  | 'SINGLE_CHOICE'
+  | 'MULTIPLE_CHOICE'
+  | 'TRUE_FALSE'
+  | 'ESSAY'
+  | 'MATCHING'
 type Option = { id: string; text: string }
 type Issue = { path: string; message: string }
 
@@ -42,6 +47,7 @@ const TYPE_OPTIONS: Array<{ value: FormType; label: string; icon: string }> = [
   { value: 'MULTIPLE_CHOICE', label: 'Pilihan Ganda Kompleks (Multi Jawaban)', icon: 'check_box' },
   { value: 'ESSAY', label: 'Uraian / Essay Terbuka', icon: 'notes' },
   { value: 'TRUE_FALSE', label: 'Pernyataan Benar / Salah', icon: 'rule' },
+  { value: 'MATCHING', label: 'Menjodohkan (Matching Pair)', icon: 'compare_arrows' },
 ]
 
 const BLOOM_LABEL: Record<BloomLevelValue, string> = {
@@ -82,13 +88,23 @@ function emptyOptions(n: number): Option[] {
   return Array.from({ length: n }, newOption)
 }
 
-/** Minimal opsi per tipe (kontrak: SC ≥2, MC ≥3, TF tepat 2). */
+/** Minimal opsi per tipe (kontrak: SC ≥2, MC ≥3, TF tepat 2, Matching 2 pasang). */
 const MIN_OPTIONS: Record<FormType, number> = {
   SINGLE_CHOICE: 2,
   MULTIPLE_CHOICE: 3,
   TRUE_FALSE: 2,
   ESSAY: 0,
+  MATCHING: 4,
 }
+
+const MAX_PAIRS = 8
+
+type Pair = { id: string; left: string; rightId: string; right: string }
+
+function newPair(): Pair {
+  return { id: crypto.randomUUID(), left: '', rightId: crypto.randomUUID(), right: '' }
+}
+
 const MAX_OPTIONS = 10
 
 export function QuestionForm({ courseId, questionId, courseName = 'IF202 - Struktur Data', demo }: Props) {
@@ -106,6 +122,8 @@ export function QuestionForm({ courseId, questionId, courseName = 'IF202 - Struk
   const [bloom, setBloom] = useState<BloomLevelValue | ''>('APPLY')
   const [options, setOptions] = useState<Option[]>(isDemo ? DEMO_OPTIONS : emptyOptions(4))
   const [correctIds, setCorrectIds] = useState<string[]>(isDemo ? ['demo-opt-c'] : [])
+  const [pairs, setPairs] = useState<Pair[]>([])
+  const [criteria, setCriteria] = useState<string[]>([])
   const [attachment, setAttachment] = useState(isDemo ? 'bst_unbalanced_traversal.svg' : null)
   const [dragIndex, setDragIndex] = useState<number | null>(null)
   const [issues, setIssues] = useState<Issue[]>([])
@@ -119,7 +137,15 @@ export function QuestionForm({ courseId, questionId, courseName = 'IF202 - Struk
 
   function changeType(next: FormType) {
     if (next === type) return
-    if (next === 'TRUE_FALSE') {
+    if (next === 'MATCHING') {
+      setOptions(emptyOptions(0))
+      setCorrectIds([])
+      setPairs([newPair(), newPair()])
+    } else if (type === 'MATCHING') {
+      setOptions(isDemo ? DEMO_OPTIONS : emptyOptions(4))
+      setCorrectIds([])
+      setPairs([])
+    } else if (next === 'TRUE_FALSE') {
       setOptions(TF_OPTIONS)
       setCorrectIds([TF_OPTIONS[0].id])
     } else if (type === 'TRUE_FALSE') {
@@ -184,7 +210,27 @@ export function QuestionForm({ courseId, questionId, courseName = 'IF202 - Struk
       tags,
     }
     if (type === 'ESSAY') {
-      return { type, ...base, answerKey: { rubric: rubric.trim() } }
+      // Kriteria "+ Kriteria Baru" digabung satu kriteria per baris.
+      return {
+        type,
+        ...base,
+        answerKey: { rubric: [rubric.trim(), ...criteria].filter(Boolean).join('\n') },
+      }
+    }
+    if (type === 'MATCHING') {
+      return {
+        type,
+        ...base,
+        options: [
+          ...pairs.map((p) => ({ id: p.id, text: p.left.trim(), side: 'left' as const })),
+          ...pairs.map((p) => ({
+            id: p.rightId,
+            text: p.right.trim(),
+            side: 'right' as const,
+          })),
+        ],
+        answerKey: { pairs: Object.fromEntries(pairs.map((p) => [p.id, p.rightId])) },
+      }
     }
     return {
       type,
@@ -459,7 +505,81 @@ export function QuestionForm({ courseId, questionId, courseName = 'IF202 - Struk
               </div>
 
               {/* Opsi jawaban */}
-              {type !== 'ESSAY' && (
+              {type === 'MATCHING' ? (
+                <div className="flex flex-col gap-space-md pt-2">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-title-lg text-on-surface">Pasangan Menjodohkan</h3>
+                      <p className="text-body-sm text-on-surface-variant">
+                        Butir kiri (perintah) dan jawabannya di kanan — minimal 2
+                        pasang. Nilai akhir dinilai manusia di panel Penilaian.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setPairs((prev) => [...prev, newPair()])}
+                      disabled={pairs.length >= MAX_PAIRS}
+                      className={cn(
+                        'flex items-center gap-1 rounded-lg px-space-md py-1.5 text-label-md transition-all',
+                        pairs.length >= MAX_PAIRS
+                          ? 'cursor-not-allowed bg-surface-container-low text-outline-variant'
+                          : 'bg-action/10 text-action shadow-elev-1 hover:bg-action/[0.15]',
+                      )}
+                    >
+                      <span className="material-symbols-outlined text-[18px]">add</span>
+                      <span>Tambah Baris</span>
+                    </button>
+                  </div>
+                  {pairs.map((p, i) => (
+                    <div
+                      key={p.id}
+                      className="flex flex-wrap items-center gap-space-sm rounded-xl bg-surface-container-low p-space-sm"
+                    >
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-container-highest text-label-md font-semibold text-on-surface-variant">
+                        {i + 1}
+                      </span>
+                      <input
+                        value={p.left}
+                        onChange={(e) =>
+                          setPairs((prev) =>
+                            prev.map((x) =>
+                              x.id === p.id ? { ...x, left: e.target.value } : x,
+                            ),
+                          )
+                        }
+                        placeholder="Butir kiri (perintah)…"
+                        className="h-10 min-w-40 flex-1 rounded-lg bg-surface-container-lowest px-3 text-body-md text-on-surface outline-none"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="material-symbols-outlined text-on-surface-variant"
+                      >
+                        arrow_forward
+                      </span>
+                      <input
+                        value={p.right}
+                        onChange={(e) =>
+                          setPairs((prev) =>
+                            prev.map((x) =>
+                              x.id === p.id ? { ...x, right: e.target.value } : x,
+                            ),
+                          )
+                        }
+                        placeholder="Butir kanan (jawaban)…"
+                        className="h-10 min-w-40 flex-1 rounded-lg bg-surface-container-lowest px-3 text-body-md text-on-surface outline-none"
+                      />
+                      <button
+                        type="button"
+                        aria-label="Hapus pasangan"
+                        onClick={() => setPairs((prev) => prev.filter((x) => x.id !== p.id))}
+                        className="material-symbols-outlined p-1 text-on-surface-variant transition-colors hover:text-error"
+                      >
+                        delete_outline
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : type !== 'ESSAY' && (
                 <div className="flex flex-col gap-space-md pt-2">
                   <div className="flex items-center justify-between">
                     <div>
@@ -675,6 +795,47 @@ export function QuestionForm({ courseId, questionId, courseName = 'IF202 - Struk
                           ? 'Rubrik dipakai penilai (dan AI grader) saat menilai jawaban uraian — lihat panel Penilaian Essay.'
                           : 'Jika soal diubah ke tipe Uraian, kriteria ini dipakai AI grader dengan toleransi semantik.'}
                       </p>
+                      {/* "+ Kriteria Baru" (referensi) — kriteria digabung ke
+                          rubrik saat publikasi, satu butir per baris. */}
+                      {type === 'ESSAY' && (
+                        <div className="flex flex-col gap-space-xs border-t border-outline-variant/30 pt-space-sm">
+                          <div className="flex items-center justify-between">
+                            <span className="text-label-md font-semibold text-on-surface">
+                              Kriteria Penilaian Tambahan
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setCriteria((prev) => [...prev, ''])}
+                              disabled={criteria.length >= 10}
+                              className="text-label-sm font-medium text-action hover:underline disabled:text-outline-variant disabled:no-underline"
+                            >
+                              + Kriteria Baru
+                            </button>
+                          </div>
+                          {criteria.map((c, i) => (
+                            <div key={i} className="flex items-center gap-2">
+                              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-pine" aria-hidden="true" />
+                              <input
+                                value={c}
+                                onChange={(e) =>
+                                  setCriteria((prev) => prev.map((x, j) => (j === i ? e.target.value : x)))
+                                }
+                                placeholder="Batang kriteria (kata kunci, syarat skor)…"
+                                maxLength={200}
+                                className="h-9 flex-1 rounded-lg bg-surface-container-low px-2.5 text-body-sm text-on-surface outline-none"
+                              />
+                              <button
+                                type="button"
+                                aria-label="Hapus kriteria"
+                                onClick={() => setCriteria((prev) => prev.filter((_, j) => j !== i))}
+                                className="material-symbols-outlined p-1 text-on-surface-variant transition-colors hover:text-error"
+                              >
+                                close
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </details>

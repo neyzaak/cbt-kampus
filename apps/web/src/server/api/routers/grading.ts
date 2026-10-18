@@ -117,7 +117,7 @@ export const gradingRouter = router({
         const entries = (a.scoreBreakdown as { entries?: BreakdownEntry[] } | null)?.entries ?? []
         const answerByQv = new Map(a.answers.map((ans) => [ans.questionVersionId, ans]))
         for (const e of entries) {
-          if (e.type !== 'ESSAY' || e.status !== 'ungraded') continue
+          if (e.status !== 'ungraded') continue
           const answer = answerByQv.get(e.questionVersionId)
           if (!answer) continue // blank essays are auto-zeroed, never queued
           items.push({
@@ -125,7 +125,11 @@ export const gradingRouter = router({
             stem: answer.questionVersion.stem,
             rubric:
               (answer.questionVersion.answerKey as { rubric?: string } | null)?.rubric ?? '',
-            essayText: typeof answer.value === 'string' ? answer.value : '',
+            essayText: printableAnswer(
+              e.type,
+              answer.value,
+              answer.questionVersion.options,
+            ),
             points: e.points,
             submittedAt: a.submittedAt?.toISOString() ?? null,
           })
@@ -256,3 +260,30 @@ export const gradingRouter = router({
       return null
     }),
 })
+
+/**
+ * printableAnswer - jawaban dalam bentuk terbaca untuk penilai manusia:
+ * teks mentah untuk ESSAY; MATCHING dijabarkan "kiri to kanan" dengan teks
+ * opsi (nilai tersimpan sebagai map id, teks opsi ada di QuestionVersion).
+ */
+function printableAnswer(type: string, value: unknown, options: unknown): string {
+  if (typeof value === 'string') return value
+  if (type === 'MATCHING' && Array.isArray(options) && value && typeof value === 'object') {
+    const byId = new Map(
+      options
+        .map((o) => (o as { id?: unknown; text?: unknown } | null))
+        .filter(
+          (o): o is { id: string; text: string } =>
+            typeof o?.id === 'string' && typeof o?.text === 'string',
+        )
+        .map((o) => [o.id, o.text] as const),
+    )
+    return Object.entries(value as Record<string, unknown>)
+      .map(
+        ([l, r]) =>
+          `* ${byId.get(l) ?? l} -> ${typeof r === 'string' ? (byId.get(r) ?? r) : JSON.stringify(r)}`,
+      )
+      .join('\n')
+  }
+  return value == null ? '' : JSON.stringify(value)
+}

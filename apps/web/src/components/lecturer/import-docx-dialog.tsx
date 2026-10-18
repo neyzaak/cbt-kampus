@@ -224,8 +224,16 @@ export function ImportDocxDialog({ courseId, onImported }: Props) {
                       const hasDraft = !!p.draft
                       const isSel = selected.includes(idx)
                       const d = p.draft
-                      const keys = d && d.type !== 'ESSAY' ? d.answerKey.optionIds : []
-                      const keyText = d?.type === 'ESSAY' ? 'Rubrik' : keys.length > 1 ? `${keys.length} opsi` : keys[0] ?? '-'
+                      const keys =
+                        d && d.type !== 'ESSAY' && d.type !== 'MATCHING'
+                          ? d.answerKey.optionIds
+                          : []
+                      const keyText =
+                        d?.type === 'ESSAY'
+                          ? 'Rubrik'
+                          : keys.length > 1
+                            ? `${keys.length} opsi`
+                            : keys[0] ?? '-'
                       const typeText = d?.type ?? '-'
                       return (
                         <tr
