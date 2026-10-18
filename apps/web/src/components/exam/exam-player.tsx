@@ -129,20 +129,26 @@ export function ExamPlayer({
   // SSE ruang sesi: pengumuman proctor + perpanjangan waktu live.
   useEffect(() => {
     if (!bootstrap.sessionId || submitting) return
-    const es = new EventSource(`/api/rt?sessionId=${encodeURIComponent(bootstrap.sessionId)}`)
+    const es = new EventSource(
+      `/api/rt?sessionId=${encodeURIComponent(bootstrap.sessionId)}` +
+        `&attemptId=${encodeURIComponent(attemptId)}`,
+    )
     es.onmessage = (e) => {
       try {
         const ev = JSON.parse(e.data) as
           | { type: 'BROADCAST'; text: string }
           | { type: 'TIME_EXTENDED'; endsAt: string; extensionMin: number }
-        if (ev.type === 'BROADCAST') setAnnounce(ev.text)
-        else setLiveEndsAt(new Date(ev.endsAt).getTime())
+          | { type: 'WARN'; text: string }
+          | { type: 'PING' }
+        if (ev.type === 'BROADCAST' || ev.type === 'WARN') setAnnounce(ev.text)
+        else if (ev.type === 'TIME_EXTENDED') setLiveEndsAt(new Date(ev.endsAt).getTime())
+        // PING: koneksi hidup di sisi pengawas — tidak perlu tampil.
       } catch {
         // payload rusak - abaikan, jangan matikan stream.
       }
     }
     return () => es.close()
-  }, [bootstrap.sessionId, submitting])
+  }, [bootstrap.sessionId, attemptId, submitting])
 
   // Toast pengumuman hilang sendiri.
   useEffect(() => {

@@ -42,6 +42,8 @@ export function ProctorDashboard({ courseTitle, room, endsAt, sessionId, initial
     { enabled: !!sessionId, refetchInterval: 5_000 },
   )
   const broadcast = api.proctor.broadcast.useMutation()
+  const warn = api.proctor.warn.useMutation()
+  const ping = api.proctor.ping.useMutation()
   const forceSubmit = api.proctor.forceSubmit.useMutation({
     onSuccess: (d) => {
       setToast(d.alreadySubmitted ? 'Pengerjaan sudah tertutup sebelumnya.' : 'Pengerjaan didorong selesai — dinilai otomatis.')
@@ -376,9 +378,37 @@ export function ProctorDashboard({ courseTitle, room, endsAt, sessionId, initial
             <ParticipantCard
           key={p.attemptId}
           participant={p}
-          onPeek={() => setToast('Intip layar butuh WS gateway streaming (menyusul).')}
-          onWarn={() => setToast('Peringatan personal butuh WS gateway (menyusul).')}
-          onPing={() => setToast('Ping peserta butuh WS gateway (menyusul).')}
+          onPeek={() => setToast('Intip layar butuh streaming layar (menyusul).')}
+          onWarn={
+            sessionId && (p.status === 'ACTIVE' || p.status === 'IDLE')
+              ? () => {
+                  const msg = window.prompt(
+                    `Peringatan personal untuk ${p.studentName}:`,
+                    'Tetap fokus pada lembar ujian.',
+                  )
+                  if (!msg || msg.trim().length < 2) return
+                  warn.mutate(
+                    { attemptId: p.attemptId, message: msg.trim() },
+                    {
+                      onSuccess: () => setToast(`Peringatan terkirim ke ${p.studentName}.`),
+                      onError: (e) => setToast(`Gagal: ${e.message}`),
+                    },
+                  )
+                }
+              : () => setToast('Mode preview - tidak memanggil server.')
+          }
+          onPing={
+            sessionId && (p.status === 'ACTIVE' || p.status === 'IDLE')
+              ? () =>
+                  ping.mutate(
+                    { attemptId: p.attemptId },
+                    {
+                      onSuccess: () => setToast(`Ping terkirim ke ${p.studentName}.`),
+                      onError: (e) => setToast(`Gagal: ${e.message}`),
+                    },
+                  )
+              : () => setToast('Mode preview - tidak memanggil server.')
+          }
           onLock={
             sessionId
               ? () => {

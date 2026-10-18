@@ -300,4 +300,66 @@ export const proctorRouter = router({
       })
       return { ok: true }
     }),
+
+  /**
+   * warn / ping — intervensi personal ke SATU peserta, lewat ruang
+   * attempt (bus rt.ts). Terlihat di player sebagai toast personal.
+   */
+  warn: PROCTOR
+    .input(
+      z.object({
+        attemptId: z.string().cuid(),
+        message: z.string().min(1).max(500),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const attempt = await prisma.examAttempt.findUnique({
+        where: { id: input.attemptId },
+        select: { sessionId: true, status: true },
+      })
+      if (!attempt) throw new TRPCError({ code: 'NOT_FOUND', message: 'Attempt not found' })
+      await requireProctorSession(attempt.sessionId, ctx.user)
+      if (attempt.status === 'SUBMITTED' || attempt.status === 'GRADED') {
+        throw new TRPCError({ code: 'CONFLICT', message: 'Attempt already closed' })
+      }
+      publish(`attempt:${input.attemptId}`, {
+        type: 'WARN',
+        text: input.message,
+        at: new Date().toISOString(),
+      })
+      await prisma.auditLog.create({
+        data: {
+          userId: ctx.user.id,
+          action: 'PROCTOR.WARN',
+          entityType: 'ExamAttempt',
+          entityId: input.attemptId,
+          ip: ctx.ip,
+          diff: { message: input.message },
+        },
+      })
+      return { ok: true }
+    }),
+
+  ping: PROCTOR
+    .input(z.object({ attemptId: z.string().cuid() }))
+    .mutation(async ({ ctx, input }) => {
+      const attempt = await prisma.examAttempt.findUnique({
+        where: { id: input.attemptId },
+        select: { sessionId: true, status: true },
+      })
+      if (!attempt) throw new TRPCError({ code: 'NOT_FOUND', message: 'Attempt not found' })
+      await requireProctorSession(attempt.sessionId, ctx.user)
+      publish(`attempt:${input.attemptId}`, { type: 'PING', at: new Date().toISOString() })
+      await prisma.auditLog.create({
+        data: {
+          userId: ctx.user.id,
+          action: 'PROCTOR.PING',
+          entityType: 'ExamAttempt',
+          entityId: input.attemptId,
+          ip: ctx.ip,
+          diff: {},
+        },
+      })
+      return { ok: true }
+    }),
 })

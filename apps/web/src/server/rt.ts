@@ -8,6 +8,9 @@
 export type RtEvent =
   | { type: 'BROADCAST'; text: string; at: string }
   | { type: 'TIME_EXTENDED'; endsAt: string; extensionMin: number }
+  /** Per-satu-peserta (ruang attempt:…). */
+  | { type: 'WARN'; text: string; at: string }
+  | { type: 'PING'; at: string }
 
 type Listener = (event: RtEvent) => void
 
