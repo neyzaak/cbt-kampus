@@ -109,6 +109,45 @@ export const packageRouter = router({
     return { id: packageId }
   }),
 
+  /** Pratinjau isi paket: section + soal terpin (stem/tipe/points). */
+  getContent: LECTURER
+    .input(z.object({ packageId: z.string().cuid() }))
+    .query(async ({ ctx, input }) => {
+      const pkg = await prisma.examPackage.findUnique({
+        where: { id: input.packageId },
+        select: { courseId: true },
+      })
+      if (!pkg) throw new TRPCError({ code: 'NOT_FOUND', message: 'Package not found' })
+      await assertCourseAccess(pkg.courseId, ctx.user)
+      const withSections = await prisma.examPackage.findUnique({
+        where: { id: input.packageId },
+        include: {
+          sections: {
+            orderBy: { order: 'asc' },
+            include: {
+              questions: {
+                orderBy: { order: 'asc' },
+                select: {
+                  points: true,
+                  questionVersion: { select: { type: true, stem: true } },
+                },
+              },
+            },
+          },
+        },
+      })
+      if (!withSections) throw new TRPCError({ code: 'NOT_FOUND', message: 'Package not found' })
+      return withSections.sections.map((s) => ({
+        title: s.title,
+        durationMin: s.durationMin,
+        items: s.questions.map((q) => ({
+          type: q.questionVersion.type as string,
+          stem: q.questionVersion.stem,
+          points: q.points.toNumber(),
+        })),
+      }))
+    }),
+
   update: LECTURER
     .input(packageCreateInput.partial().extend({ packageId: z.string().cuid() }))
     .mutation(async ({ input }) => {

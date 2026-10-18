@@ -57,6 +57,11 @@ export function PackageManager({
 }) {
   const [tab, setTab] = useState<'buat' | 'sesi'>('buat')
   const courseId = courses[0]?.id ?? ''
+  const [previewId, setPreviewId] = useState<string | null>(null)
+  const preview = api.package.getContent.useQuery(
+    { packageId: previewId ?? '' },
+    { enabled: !!previewId },
+  )
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-space-lg pb-space-xl">
@@ -127,6 +132,55 @@ export function PackageManager({
                   <span className="material-symbols-outlined text-[18px]">rocket_launch</span>
                   Buka Sesi
                 </button>
+              )}
+              <button
+                type="button"
+                title={`Pratinjau isi - ${p.title}`}
+                aria-expanded={previewId === p.id}
+                onClick={() => setPreviewId(previewId === p.id ? null : p.id)}
+                className={cn(
+                  'flex size-9 items-center justify-center rounded-lg transition-colors',
+                  previewId === p.id
+                    ? 'bg-action/10 text-action'
+                    : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface',
+                )}
+              >
+                <span className="material-symbols-outlined text-[18px]">
+                  {previewId === p.id ? 'expand_less' : 'expand_more'}
+                </span>
+              </button>
+              {previewId === p.id && (
+                <div className="w-full rounded-lg bg-surface-container px-space-md py-space-sm">
+                  {preview.isPending ? (
+                    <p className="text-label-sm text-on-surface-variant">Memuat isi…</p>
+                  ) : preview.isError ? (
+                    <p className="text-label-sm text-destructive">{preview.error.message}</p>
+                  ) : (
+                    preview.data!.map((s) => (
+                      <div key={s.title + s.durationMin} className="py-1">
+                        <p className="text-label-md font-semibold text-on-surface">
+                          {s.title}
+                          {s.durationMin != null && (
+                            <span className="ml-1.5 font-normal text-on-surface-variant">
+                              ({s.durationMin} mnt)
+                            </span>
+                          )}
+                        </p>
+                        <ul className="mt-0.5 flex flex-col gap-0.5">
+                          {s.items.map((it, i) => (
+                            <li key={i} className="text-body-sm text-on-surface-variant">
+                              <span className="font-mono text-label-sm text-outline-variant">
+                                {TYPE_LABEL[it.type] ?? it.type}
+                              </span>{' '}
+                              {plain(it.stem)}{' '}
+                              <span className="font-mono text-label-sm">{it.points} poin</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))
+                  )}
+                </div>
               )}
               {p.status === 'DRAFT' && (
                 <PackageActions packageId={p.id} title={p.title} />
