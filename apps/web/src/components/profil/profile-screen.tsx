@@ -281,7 +281,9 @@ export function ProfileScreen(data: ProfileData) {
         <div className="relative h-36 w-full overflow-hidden bg-action">
           <div className="absolute inset-0 bg-[radial-gradient(#ffffff_1px,transparent_1px)] opacity-15 [background-size:16px_16px]" />
           <div className="absolute -right-16 -top-16 size-64 rounded-full bg-white/10 blur-2xl" />
-          <div className="absolute bottom-3 right-5 flex items-center gap-2 text-label-sm text-white">
+          {/* Chip di pojok kiri-ATAS banner: kanan-bawah bertabrakan dengan
+              blok identitas yang ditarik -mt-14 ke atas banner. */}
+          <div className="absolute top-3 right-5 flex items-center gap-2 text-label-sm text-white">
             <span className="material-symbols-outlined text-[16px]">admin_panel_settings</span>
             {data.bannerChip}
           </div>
@@ -293,7 +295,9 @@ export function ProfileScreen(data: ProfileData) {
                 {initials(data.name)}
               </span>
             </div>
-            <div className="flex flex-col gap-0.5">
+            {/* min-w-0 flex-1: kolom teks bisa menyusut sehingga baris
+                NIP/prodi wrap, tidak jalan di bawah kartu Otoritas. */}
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <div className="flex flex-wrap items-center gap-space-xs">
                 <h2 className="text-title-lg font-semibold text-on-surface">{data.name}</h2>
                 {data.roleTag && (
