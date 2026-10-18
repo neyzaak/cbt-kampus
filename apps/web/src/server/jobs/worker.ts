@@ -12,16 +12,23 @@
  * BullMQ — never shared with the web app's cache client).
  */
 import '../env' // must run first: loads apps/web/.env for standalone tsx runs
-import { Worker } from 'bullmq'
+import { Worker, type Job } from 'bullmq'
 import Redis from 'ioredis'
-import { WEBHOOK_QUEUE } from './queue'
+import { WEBHOOK_QUEUE, getWebhookQueue } from './queue'
 import { processSiakadWebhook } from './processors/webhook-siakad'
+import { runSweep } from '../sweep'
+
+/** Satu antrian, dua concern — pemisah cukup nama job masing-masing. */
+async function processor(job: Job) {
+  if (job.name === 'sweep') return runSweep()
+  return processSiakadWebhook(job)
+}
 
 const connection = new Redis(process.env.REDIS_URL ?? 'redis://localhost:6379', {
   maxRetriesPerRequest: null,
 })
 
-const worker = new Worker(WEBHOOK_QUEUE, processSiakadWebhook, {
+const worker = new Worker(WEBHOOK_QUEUE, processor, {
   connection,
   concurrency: 5,
 })
@@ -37,6 +44,16 @@ worker.on('failed', (job, err) =>
 )
 worker.on('error', (err) => console.error('[worker] error:', err.message))
 
+// Daftarkan sweep berulang (30 detik) sekali di startup — konfigurasi
+// repeatable yang sama bersifat idempotent di BullMQ, jadi satu pun
+// konfigurasi duplikat tidak menghasilkan pekerjaan ganda.
+const sweepQueue = getWebhookQueue()
+await sweepQueue
+  .add('sweep', {}, { repeat: { every: 30_000 }, jobId: 'sweep' })
+  .catch((err: unknown) =>
+    console.error('[worker] gagal daftarkan sweep:', (err as Error).message),
+  )
+
 /** Graceful shutdown — finish in-flight jobs, then quit (K8s SIGTERM). */
 async function shutdown() {
   console.log('[worker] shutting down…')
@@ -47,4 +64,4 @@ async function shutdown() {
 process.on('SIGTERM', () => void shutdown())
 process.on('SIGINT', () => void shutdown())
 
-console.log(`[worker] ${WEBHOOK_QUEUE} listening (concurrency 5)`)
+console.log(`[worker] ${WEBHOOK_QUEUE} listening (concurrency 5, sweep 30s)`)
