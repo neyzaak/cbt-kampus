@@ -21,6 +21,7 @@ import { z } from 'zod'
 import { TRPCError } from '@trpc/server'
 import { AttemptEventType, prisma } from '@cbt/db'
 import { keys, redis } from '@/server/redis'
+import { publish } from '@/server/rt'
 import { gradeAttempt } from '@/server/grading'
 import { dispatchSiakadWebhook } from '@/server/jobs/queue'
 import { roleProcedure, router } from '../trpc'
@@ -214,6 +215,12 @@ export const proctorRouter = router({
       })
       // Hash refill unchanged elsewhere — status/lastSeen are kept as-is.
       await redis.hset(keys.attempt(attempt.id), { endsAt: endsAt.toISOString() })
+      // Dorong langsung ke player yang terbuka (SSE) — tanpa menunggu beat.
+      publish(attempt.sessionId, {
+        type: 'TIME_EXTENDED',
+        endsAt: endsAt.toISOString(),
+        extensionMin: attempt.extensionMin + input.minutes,
+      })
       return { endsAt: endsAt.toISOString(), extensionMin: attempt.extensionMin + input.minutes }
     }),
 
@@ -275,10 +282,22 @@ export const proctorRouter = router({
         message: z.string().min(1).max(1_000),
       }),
     )
-    .mutation(async ({ input }) => {
-      // TODO(sprint-8): publish on the session's WS room (gateway,
-      // Sprint 5) + persist for late joiners.
-      void input
-      return null
+    .mutation(async ({ ctx, input }) => {
+      await requireProctorSession(input.sessionId, ctx.user)
+      // SSE bus in-process (rt.ts). Ceiling: pesan tidak dipersist —
+      // tab yang dibuka setelahnya tidak melihat pengumuman lampau;
+      // persist ke Heartbeat/PRISMA bila pengampu minta riwayat.
+      publish(input.sessionId, { type: 'BROADCAST', text: input.message, at: new Date().toISOString() })
+      await prisma.auditLog.create({
+        data: {
+          userId: ctx.user.id,
+          action: 'PROCTOR.BROADCAST',
+          entityType: 'ExamSession',
+          entityId: input.sessionId,
+          ip: ctx.ip,
+          diff: { message: input.message },
+        },
+      })
+      return { ok: true }
     }),
 })

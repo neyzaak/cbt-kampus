@@ -115,7 +115,11 @@ export function ProctorDashboard({ courseTitle, room, endsAt, sessionId, initial
       else await new Promise((r) => setTimeout(r, 700)) // simulasi mode preview
       setShowModal(false)
       setMessage('')
-      setToast('Pengumuman terkirim. (Mode live butuh WS gateway — Sprint 5; di preview ini masih simulasi.)')
+      setToast(
+        sessionId
+          ? 'Pengumuman terkirim — tampil di terminal peserta yang sedang mengerjakan.'
+          : 'Pengumuman terkirim. (Mode preview — tidak memanggil server.)',
+      )
     } catch {
       setToast('Gagal mengirim pengumuman. Coba lagi.')
     } finally {

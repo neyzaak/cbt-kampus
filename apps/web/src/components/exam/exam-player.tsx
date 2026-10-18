@@ -30,6 +30,8 @@ export type ExamPlayerBootstrap = {
   nim?: string
   studentName?: string
   endsAt: string | number | Date
+  /** SSE ruang sesi (/api/rt) — broadcast proctor + TIME_EXTENDED live. */
+  sessionId?: string
   config: {
     allowBackNav: boolean
     requireFullscreen: boolean
@@ -82,6 +84,9 @@ export function ExamPlayer({
 }: ExamPlayerProps) {
   const { attemptId, config, layout } = bootstrap
   const endsAtMs = useMemo(() => new Date(bootstrap.endsAt).getTime(), [bootstrap.endsAt])
+  /** Override dari event TIME_EXTENDED (proctor extend) — hilang saat reload. */
+  const [liveEndsAt, setLiveEndsAt] = useState<number | null>(null)
+  const [announce, setAnnounce] = useState<string | null>(null)
 
   const [submitting, setSubmitting] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
@@ -121,6 +126,30 @@ export function ExamPlayer({
     enabled: !submitting,
   })
 
+  // SSE ruang sesi: pengumuman proctor + perpanjangan waktu live.
+  useEffect(() => {
+    if (!bootstrap.sessionId || submitting) return
+    const es = new EventSource(`/api/rt?sessionId=${encodeURIComponent(bootstrap.sessionId)}`)
+    es.onmessage = (e) => {
+      try {
+        const ev = JSON.parse(e.data) as
+          | { type: 'BROADCAST'; text: string }
+          | { type: 'TIME_EXTENDED'; endsAt: string; extensionMin: number }
+        if (ev.type === 'BROADCAST') setAnnounce(ev.text)
+        else setLiveEndsAt(new Date(ev.endsAt).getTime())
+      } catch {
+        // payload rusak - abaikan, jangan matikan stream.
+      }
+    }
+    return () => es.close()
+  }, [bootstrap.sessionId, submitting])
+
+  // Toast pengumuman hilang sendiri.
+  useEffect(() => {
+    if (!announce) return
+    const id = setTimeout(() => setAnnounce(null), 8000)
+    return () => clearTimeout(id)
+  }, [announce])
   // ── Heartbeat 5 dtk + reconnect (PRD §4.5) — sync jam server ───────────
   const [serverNow, setServerNow] = useState<number | null>(null)
   const { mutate: sendBeat } = api.exam.heartbeat.useMutation({
@@ -146,7 +175,7 @@ export function ExamPlayer({
     }
   }, [submitting, attemptId, currentIndex, sendBeat])
 
-  const remainingSec = useCountdown(endsAtMs, serverNow)
+  const remainingSec = useCountdown(liveEndsAt ?? endsAtMs, serverNow)
   const timerText = formatClock(remainingSec)
 
   // ── Anti-cheat (PRD §4.5) ───────────────────────────────────────────────
@@ -247,6 +276,17 @@ export function ExamPlayer({
 
   return (
     <div className="min-h-dvh bg-panel-dim">
+      {announce && (
+        <div
+          role="status"
+          className="fixed bottom-6 left-1/2 z-50 max-w-md -translate-x-1/2 rounded-xl bg-inverse-surface px-space-lg py-space-sm text-label-lg text-inverse-on-surface shadow-elev-3"
+        >
+          <span className="material-symbols-outlined mr-1.5 inline-block align-middle text-[18px]">
+            campaign
+          </span>
+          {announce}
+        </div>
+      )}
       <PlayerHeader
         courseCode={bootstrap.courseCode}
         courseTitle={bootstrap.examTitle}

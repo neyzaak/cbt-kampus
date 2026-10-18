@@ -78,6 +78,8 @@ function ExamEntry() {
     nim: d.nim ?? undefined,
     studentName: d.studentName ?? undefined,
     endsAt: d.endsAt,
+    // Ruang SSE (/api/rt) — broadcast proctor + TIME_EXTENDED live.
+    sessionId,
     config: {
       allowBackNav: d.config.allowBackNav,
       requireFullscreen: d.config.requireFullscreen,

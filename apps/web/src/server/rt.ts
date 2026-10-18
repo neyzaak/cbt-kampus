@@ -1,0 +1,42 @@
+/**
+ * Bus real-time in-process (PRD A4.8 terowongan: broadcast proctor ->
+ * mahasiswa + event waktu). Satu web instance dev = Map cukup.
+ * ponytail: in-memory, tidak persist, subscriber yang mati tidak tahu
+ * pesan lampau — kalau web di-scale multi-replica, ganti ke Redis pub/sub
+ * (publish/subscribe via ioredis) tanpa mengubah konsumen.
+ */
+export type RtEvent =
+  | { type: 'BROADCAST'; text: string; at: string }
+  | { type: 'TIME_EXTENDED'; endsAt: string; extensionMin: number }
+
+type Listener = (event: RtEvent) => void
+
+const rooms = new Map<string, Set<Listener>>()
+
+/** Proktor mengumumkan / mengubah waktu — semua SSE mahasiswa sesi ini. */
+export function publish(sessionId: string, event: RtEvent) {
+  for (const fn of rooms.get(sessionId) ?? []) {
+    try {
+      fn(event)
+    } catch {
+      // Subscriber mati di tengah jalan — biarkan stream sendiri yang
+      // membersihkan diri; satu listener bocor tak boleh menggagalkan yang lain.
+    }
+  }
+}
+
+/** Daftar ke ruang sesi; balikan = fungsi batal langganan (idempoten). */
+export function subscribe(sessionId: string, fn: Listener): () => void {
+  let set = rooms.get(sessionId)
+  if (!set) {
+    set = new Set()
+    rooms.set(sessionId, set)
+  }
+  set.add(fn)
+  return () => {
+    const cur = rooms.get(sessionId)
+    if (!cur) return
+    cur.delete(fn)
+    if (cur.size === 0) rooms.delete(sessionId)
+  }
+}
