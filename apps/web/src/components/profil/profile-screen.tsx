@@ -278,8 +278,10 @@ export function ProfileScreen(data: ProfileData) {
 
       {/* Banner + identitas */}
       <div className="mb-space-lg overflow-hidden rounded-xl bg-surface-container-lowest shadow-elev-1">
-        <div className="relative h-36 w-full overflow-hidden bg-action">
-          <div className="absolute inset-0 bg-[radial-gradient(#ffffff_1px,transparent_1px)] opacity-15 [background-size:16px_16px]" />
+        {/* Banner lebih tinggi (h-36 -> h-52) agar lebih megah, sementara
+            komposisi selanjutnya didominasi putih. */}
+        <div className="relative h-52 w-full overflow-hidden bg-action">
+          <div className="absolute inset-0 bg-[radial-gradient(#ffffff_1px,transparent_1px)] opacity-10 [background-size:18px_18px]" />
           <div className="absolute -right-16 -top-16 size-64 rounded-full bg-white/10 blur-2xl" />
           {/* Chip di pojok kiri-ATAS banner: kanan-bawah bertabrakan dengan
               blok identitas yang ditarik -mt-14 ke atas banner. */}
@@ -291,10 +293,12 @@ export function ProfileScreen(data: ProfileData) {
         {/* Baris identitas TIDAK ditarik ke banner lagi: dulu -mt-14 membuat
             nama/badge hitam masuk banner biru (tak terbaca). Hanya avatar
             yang menjorok (-mt-16), teks tetap di bawah garis banner. */}
+        {/* Putih dominan: avatar kini kartu putih (ring biru), teks putih
+            hanya di banner. Avatar tetap menjorok -mt-16 ke banner. */}
         <div className="relative flex flex-col items-start justify-between gap-space-md px-space-xl pb-space-lg pt-space-md md:flex-row md:items-end">
           <div className="flex flex-col items-start gap-space-md sm:flex-row sm:items-end">
-            <div className="-mt-16 flex size-28 items-center justify-center rounded-xl bg-action text-white shadow-elev-2">
-              <span className="flex size-[104px] items-center justify-center rounded-lg bg-primary-fixed text-headline-lg text-action">
+            <div className="-mt-16 flex size-28 items-center justify-center rounded-xl bg-surface-container-lowest text-action shadow-elev-2 ring-4 ring-action">
+              <span className="flex size-24 items-center justify-center rounded-lg text-headline-lg">
                 {initials(data.name)}
               </span>
             </div>
