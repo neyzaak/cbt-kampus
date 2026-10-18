@@ -61,7 +61,8 @@ export function getWebhookQueue(): Queue {
  * best-effort — a Redis outage must never fail a grade. Errors are logged
  * and surface in the admin panel instead.
  *
- * jobId = `siakad:{attemptId}` dedupes per attempt:
+ * jobId = `siakad-<attemptId>` dedupes per attempt (BullMQ forbids ':' in
+ * custom ids):
  *  - double-submits / re-runs within the retention window: no-op,
  *  - a failed job keeps its id, so re-dispatch after failure is ignored —
  *    the admin panel's manual retry is the recovery path (by design),
@@ -70,7 +71,7 @@ export function getWebhookQueue(): Queue {
  */
 export async function dispatchSiakadWebhook(attemptId: string): Promise<void> {
   try {
-    await getWebhookQueue().add(SIAKAD_EVENT, { attemptId }, { jobId: `siakad:${attemptId}` })
+    await getWebhookQueue().add(SIAKAD_EVENT, { attemptId }, { jobId: `siakad-${attemptId}` })
   } catch (err) {
     console.error('[siakad] enqueue failed — grade saved, webhook undelivered:', err)
   }

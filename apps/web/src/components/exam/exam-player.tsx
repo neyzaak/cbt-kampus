@@ -57,11 +57,13 @@ export type QuestionSlotContext = {
   onFlag: (flagged: boolean) => void
 }
 
+export type SubmitResult = { score: number | null; breakdown: unknown[] }
 type ExamPlayerProps = {
   bootstrap: ExamPlayerBootstrap
   /** Renderer per tipe soal (PG/B-S/Essay) — Sprint konten soal. */
   renderQuestion?: (ctx: QuestionSlotContext) => ReactNode
-  onSubmitted?: () => void
+  /** Hasil submit (skor + breakdown) — sprint hasil. */
+  onSubmitted?: (result: SubmitResult) => void
   /** Kartu lembar acuan di palet (referensi: "Tabel Kompleksitas"). */
   referenceTitle?: string
   referenceSubtitle?: string
@@ -183,9 +185,10 @@ export function ExamPlayer({
     setConfirmOpen(false)
     try {
       await flush() // tiriskan antrean offline dulu — PRD §5
-      await submitAttempt({ attemptId })
+      const result = await submitAttempt({ attemptId })
       clearPersisted()
-      onSubmitted?.()
+      // Hasil { score, breakdown } diteruskan ke pemanggil (sprint hasil).
+      onSubmitted?.(result as SubmitResult)
     } catch {
       setSubmitting(false) // tetap di ujian; antrean terus mencoba
     }

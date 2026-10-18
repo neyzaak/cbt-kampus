@@ -5,12 +5,13 @@
  * ?session=<id> → exam.join → getAttempt (konten soal + jawaban tersimpan)
  * → ExamPlayer dengan renderer soal nyata (sprint konten soal).
  */
-import { Suspense, useMemo, type ReactNode } from 'react'
+import { Suspense, useMemo, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { api } from '@/api/trpc'
-import { ExamPlayer, type ExamPlayerBootstrap, type QuestionSlotContext } from '@/components/exam/exam-player'
+import { ExamPlayer, type ExamPlayerBootstrap, type QuestionSlotContext, type SubmitResult } from '@/components/exam/exam-player'
 import { QuestionBody, type SlimQuestion } from '@/components/exam/question-body'
+import { ExamResult } from '@/components/exam/exam-result'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
 function Shell({ children }: { children: ReactNode }) {
@@ -81,7 +82,7 @@ function ExamEntry() {
     layout: d.layout as unknown as ExamPlayerBootstrap['layout'],
   }
 
-  return <LiveAttempt bootstrap={bootstrap} layout={d.layout as ExamPlayerBootstrap['layout']} />
+  return <LiveAttempt bootstrap={bootstrap} layout={d.layout as ExamPlayerBootstrap['layout']} showScore={d.config.showScore} />
 }
 
 /**
@@ -91,10 +92,13 @@ function ExamEntry() {
 function LiveAttempt({
   bootstrap,
   layout,
+  showScore,
 }: {
   bootstrap: ExamPlayerBootstrap
   layout: ExamPlayerBootstrap['layout'] | undefined
+  showScore: boolean
 }) {
+  const [result, setResult] = useState<SubmitResult | null>(null)
   const attempt = api.exam.getAttempt.useQuery(
     { attemptId: bootstrap.attemptId },
     { refetchOnWindowFocus: false, retry: 1 },
@@ -130,6 +134,10 @@ function LiveAttempt({
     )
   }
 
+  if (result) {
+    return <ExamResult title={bootstrap.examTitle} score={result.score} breakdown={result.breakdown} showScore={showScore} />
+  }
+
   return (
     <ExamPlayer
       bootstrap={{ ...bootstrap, initialAnswers: attempt.data.answers }}
@@ -153,10 +161,7 @@ function LiveAttempt({
           />
         )
       }}
-      onSubmitted={() => {
-        // TODO(sprint hasil): arahkan ke halaman hasil ujian.
-        window.location.href = '/'
-      }}
+      onSubmitted={(r) => setResult(r)}
     />
   )
 }
