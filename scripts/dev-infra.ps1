@@ -66,8 +66,29 @@ function Start-Redis {
   "Redis jalan (port $redisPort)"
 }
 
+function Start-MinIO {
+  # Docker Desktop harus hidup (engine). Kalau belum, pesan saja - media
+  # soal opsional untuk alur non-media.
+  docker info *> $null
+  if ($LASTEXITCODE -ne 0) { "MinIO: Docker engine belum jalan - skip (media soal tidak tersedia)"; return }
+  $running = docker ps --filter "name=cbt-minio" --format "{{.Names}}"
+  if ($running -eq 'cbt-minio') { "MinIO sudah jalan (port 9000)"; return }
+  $exists = docker ps -a --filter "name=cbt-minio" --format "{{.Names}}"
+  if ($exists -eq 'cbt-minio') {
+    docker start cbt-minio | Out-Null
+  } else {
+    # Namespace minio/minio diblok dari beberapa jaringan; elestio/minio
+    # adalah repack MinIO yang bisa ditarik. Kredensial = .env web.
+    docker run -d --name cbt-minio -p 9000:9000 -p 9001:9001 -e MINIO_ROOT_USER=cbtminio -e "MINIO_ROOT_PASSWORD=cbtminio_dev_password" -v cbt-minio-data:/data elestio/minio:latest server /data --console-address ":9001" | Out-Null
+  }
+  for ($i = 0; $i -lt 20; $i++) {
+    try { Invoke-WebRequest "http://localhost:9000/minio/health/live" -UseBasicParsing -TimeoutSec 2 | Out-Null; break } catch { Start-Sleep -Seconds 1 }
+  }
+  "MinIO jalan (port 9000, konsol 9001)"
+}
+
 switch ($Action) {
-  'start' { Start-Postgres; Start-Redis }
+  'start' { Start-Postgres; Start-Redis; Start-MinIO }
   'stop' {
     if (Test-Port $port) {
       $pgArgs = @('-D', "`"$pgData`"", '-m', 'fast', '-w', 'stop')
@@ -81,5 +102,7 @@ switch ($Action) {
   'status' {
     "PostgreSQL ($port): {0}" -f $(if (Test-Port $port) { 'jalan' } else { 'mati' })
     "Redis ($redisPort): {0}" -f $(if (Test-Port $redisPort) { 'jalan' } else { 'mati' })
+    $minio = docker ps --filter "name=cbt-minio" --format "{{.Names}} {{.Status}}" 2>$null
+    "MinIO (9000): {0}" -f $(if ($minio) { $minio } else { 'mati' })
   }
 }

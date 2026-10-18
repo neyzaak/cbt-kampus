@@ -14,6 +14,8 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { api } from '@/api/trpc'
 import { cn } from '@/lib/utils'
+
+type MediaRef = { kind: 'IMAGE' | 'AUDIO' | 'VIDEO'; url: string; alt?: string }
 import {
   BLOOM_LEVELS,
   questionDraftSchema,
@@ -130,7 +132,9 @@ export function QuestionForm({ courseId, questionId, courseName = 'IF202 - Struk
   const [correctIds, setCorrectIds] = useState<string[]>(isDemo ? ['demo-opt-c'] : [])
   const [pairs, setPairs] = useState<Pair[]>([])
   const [criteria, setCriteria] = useState<string[]>([])
-  const [attachment, setAttachment] = useState(isDemo ? 'bst_unbalanced_traversal.svg' : null)
+  /** Media soal (PRD A4.1): diunggah ke MinIO via /api/media. */
+  const [media, setMedia] = useState<MediaRef[]>([])
+  const [uploading, setUploading] = useState(false)
   const [dragIndex, setDragIndex] = useState<number | null>(null)
   const [issues, setIssues] = useState<Issue[]>([])
   const [toast, setToast] = useState<string | null>(null)
@@ -213,6 +217,29 @@ export function QuestionForm({ courseId, questionId, courseName = 'IF202 - Struk
 
   // ── Simpan / publikasi ───────────────────────────────────────────────────
 
+  async function uploadMedia(file: File) {
+    if (media.length >= 10) {
+      setIssues([{ path: 'media', message: 'Maksimal 10 berkas media per soal.' }])
+      return
+    }
+    setUploading(true)
+    setIssues([])
+    try {
+      const body = new FormData()
+      body.append('file', file)
+      const res = await fetch('/api/media', { method: 'POST', body })
+      if (!res.ok) {
+        setIssues([{ path: 'media', message: (await res.text()) || 'Gagal mengunggah.' }])
+        return
+      }
+      const saved = (await res.json()) as { kind: MediaRef['kind']; url: string }
+      setMedia((prev) => [...prev, saved])
+      setToast('Media terunggah.')
+    } finally {
+      setUploading(false)
+    }
+  }
+
   function buildDraft() {
     const base = {
       stem: stem.trim(),
@@ -220,6 +247,7 @@ export function QuestionForm({ courseId, questionId, courseName = 'IF202 - Struk
       difficulty,
       ...(bloom ? { bloom } : {}),
       tags,
+      ...(media.length > 0 ? { media } : {}),
     }
     if (type === 'ESSAY') {
       // Kriteria "+ Kriteria Baru" digabung satu kriteria per baris.
@@ -478,60 +506,64 @@ export function QuestionForm({ courseId, questionId, courseName = 'IF202 - Struk
                   )}
                 />
 
-                {/* Lampiran media — kontrak draft belum punya media (Sprint 3b) */}
-                <div className="flex flex-col items-start justify-between gap-space-sm rounded-lg bg-surface-container p-space-md sm:flex-row sm:items-center">
-                  {attachment ? (
-                    <>
+                {/* Lampiran media (PRD A4.1) - unggah ke MinIO via /api/media */}
+                <div className="flex flex-col gap-space-sm rounded-lg bg-surface-container p-space-md">
+                  {media.map((m, i) => (
+                    <div
+                      key={m.url}
+                      className="flex items-center justify-between gap-space-sm rounded-lg bg-surface-container-lowest p-space-sm"
+                    >
                       <div className="flex min-w-0 items-center gap-space-sm">
                         <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-container-highest text-action">
-                          <span className="material-symbols-outlined text-[20px]">attachment</span>
+                          <span className="material-symbols-outlined text-[20px]">
+                            {m.kind === 'IMAGE' ? 'image' : m.kind === 'AUDIO' ? 'music_note' : 'movie'}
+                          </span>
                         </div>
                         <div className="flex min-w-0 flex-col">
-                          <span className="truncate text-label-md font-semibold text-on-surface">
-                            {attachment}
+                          <span className="truncate text-label-md font-medium text-on-surface">
+                            {m.kind} #{i + 1}
                           </span>
-                          <span className="text-label-sm text-on-surface-variant">
-                            Lampiran contoh • belum disimpan (media: Sprint 3b)
+                          <span className="truncate font-mono text-label-sm text-on-surface-variant">
+                            {m.url}
                           </span>
                         </div>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-2 self-end sm:self-auto">
-                        <button
-                          type="button"
-                          className="rounded-md bg-surface-container-lowest px-2.5 py-1 text-label-sm text-on-surface shadow-elev-1 transition-all hover:bg-surface-container-high"
-                        >
-                          Lihat Media
-                        </button>
-                        <button
-                          type="button"
-                          title="Hapus Lampiran"
-                          onClick={() => setAttachment(null)}
-                          className="rounded-md p-1 text-error transition-all hover:bg-error-container"
-                        >
-                          <span className="material-symbols-outlined text-[18px]">close</span>
-                        </button>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <div className="flex items-center gap-space-sm">
-                        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-container-highest text-on-surface-variant">
-                          <span className="material-symbols-outlined text-[20px]">attachment</span>
-                        </div>
-                        <span className="text-label-md text-on-surface-variant">
-                          Belum ada lampiran media
-                        </span>
                       </div>
                       <button
                         type="button"
-                        disabled
-                        title="Unggah media menyusul (Sprint 3b)"
-                        className="cursor-not-allowed rounded-md bg-surface-container-lowest px-2.5 py-1 text-label-sm text-outline-variant shadow-elev-1"
+                        title="Hapus lampiran"
+                        onClick={() => setMedia((prev) => prev.filter((x) => x.url !== m.url))}
+                        className="rounded-md p-1 text-error transition-all hover:bg-error-container"
                       >
-                        Tambah Media
+                        <span className="material-symbols-outlined text-[18px]">close</span>
                       </button>
-                    </>
-                  )}
+                    </div>
+                  ))}
+                  <div className="flex items-center justify-between gap-space-sm">
+                    <span className="text-label-md text-on-surface-variant">
+                      {media.length === 0
+                        ? 'Belum ada lampiran media (gambar/audio, maks 10 x 5 MB)'
+                        : `${media.length} lampiran terpasang`}
+                    </span>
+                    <label
+                      className={cn(
+                        'cursor-pointer rounded-md bg-surface-container-lowest px-2.5 py-1.5 text-label-sm text-action shadow-elev-1 transition-all hover:bg-surface-container-high',
+                        uploading && 'pointer-events-none opacity-60',
+                      )}
+                    >
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/gif,audio/mpeg,audio/mp4,audio/wav,audio/ogg,video/mp4"
+                        className="hidden"
+                        disabled={uploading}
+                        onChange={(e) => {
+                          const f = e.target.files?.[0]
+                          e.target.value = ''
+                          if (f) void uploadMedia(f)
+                        }}
+                      />
+                      {uploading ? 'Mengunggah...' : 'Tambah Media'}
+                    </label>
+                  </div>
                 </div>
               </div>
 

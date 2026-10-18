@@ -111,6 +111,7 @@ export const questionRouter = router({
           difficulty: input.draft.difficulty,
           bloom: input.draft.bloom,
           tags: input.draft.tags,
+          media: (input.draft.media ?? []) as Prisma.InputJsonValue,
         },
       })
       await tx.question.update({
@@ -163,6 +164,7 @@ export const questionRouter = router({
           difficulty: input.draft.difficulty,
           bloom: input.draft.bloom,
           tags: input.draft.tags,
+          media: (input.draft.media ?? []) as Prisma.InputJsonValue,
         },
       })
       await tx.question.update({
@@ -231,6 +233,7 @@ export const questionRouter = router({
               difficulty: draft.difficulty,
               bloom: draft.bloom,
               tags: draft.tags,
+              media: (draft.media ?? []) as Prisma.InputJsonValue,
             },
           })
           await tx.question.update({

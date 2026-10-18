@@ -17,6 +17,43 @@ export type SlimQuestion = {
   stem: string
   options: unknown
   points: unknown
+  media?: unknown
+}
+
+type MediaRef = { kind: 'IMAGE' | 'AUDIO' | 'VIDEO'; url: string; alt?: string }
+
+function mediaOf(q: SlimQuestion): MediaRef[] {
+  return Array.isArray(q.media)
+    ? (q.media as Partial<MediaRef>[]).filter(
+        (m): m is MediaRef =>
+          (m?.kind === 'IMAGE' || m?.kind === 'AUDIO' || m?.kind === 'VIDEO') &&
+          typeof m?.url === 'string' &&
+          m.url.length > 0,
+      )
+    : []
+}
+
+/** Media di bawah stem — semua tipe soal (PRD A4.1). */
+function MediaBlock({ q }: { q: SlimQuestion }) {
+  const media = mediaOf(q)
+  if (media.length === 0) return null
+  return (
+    <div className="flex flex-col gap-space-sm">
+      {media.map((m, i) =>
+        m.kind === 'IMAGE' ? (
+          // eslint-disable-next-line @next/next/no-img-element -- objek MinIO eksternal, tanpa optimasi Next.
+          <img
+            key={i}
+            src={m.url}
+            alt={m.alt ?? 'Gambar soal'}
+            className="max-h-72 rounded-xl bg-surface-container-low object-contain"
+          />
+        ) : (
+          <audio key={i} controls src={m.url} className="w-full max-w-md" />
+        ),
+      )}
+    </div>
+  )
 }
 
 type ChoiceOption = { id: string; text: string }
@@ -343,13 +380,28 @@ export function QuestionBody({
       : []
 
   if (question.type === 'MATCHING') {
-    return <MatchingBody question={question} optionOrder={optionOrder} value={value} onAnswer={onAnswer} onFlag={onFlag} flagged={flagged} />
+    return (
+      <div className="flex flex-col gap-space-md">
+        <MediaBlock q={question} />
+        <MatchingBody question={question} optionOrder={optionOrder} value={value} onAnswer={onAnswer} onFlag={onFlag} flagged={flagged} />
+      </div>
+    )
   }
   if (question.type === 'ORDERING') {
-    return <OrderingBody question={question} optionOrder={optionOrder} value={value} onAnswer={onAnswer} onFlag={onFlag} flagged={flagged} />
+    return (
+      <div className="flex flex-col gap-space-md">
+        <MediaBlock q={question} />
+        <OrderingBody question={question} optionOrder={optionOrder} value={value} onAnswer={onAnswer} onFlag={onFlag} flagged={flagged} />
+      </div>
+    )
   }
   if (question.type === 'FILL_BLANK') {
-    return <FillBlankBody question={question} value={value} onAnswer={onAnswer} onFlag={onFlag} flagged={flagged} />
+    return (
+      <div className="flex flex-col gap-space-md">
+        <MediaBlock q={question} />
+        <FillBlankBody question={question} value={value} onAnswer={onAnswer} onFlag={onFlag} flagged={flagged} />
+      </div>
+    )
   }
   const opts = ordered(question, optionOrder)
 
@@ -364,6 +416,7 @@ export function QuestionBody({
 
   return (
     <div className="flex flex-col gap-space-md">
+      <MediaBlock q={question} />
       <div className="flex items-start justify-between gap-space-md">
         <div className="flex flex-col gap-space-xs">
           <p className="text-body-md leading-relaxed">

@@ -39,11 +39,17 @@ const baseQuestionFields = {
   difficulty: z.number().int().min(1).max(5),
   bloom: z.enum(BLOOM_LEVELS).optional(),
   tags: z.array(z.string().min(1).max(50)).max(10).default([]),
-  /**
-   * TODO(sprint-3b): media refs (PRD §4.1) + MATCHING/ORDERING/FILL_BLANK
-   * branches — the union extends without breaking existing consumers.
-   */
-}
+  /** Media refs (PRD A4.1): URL dari /api/media (bucket MinIO sendiri). */
+  media: z
+    .array(
+      z.object({
+        kind: z.enum(['IMAGE', 'AUDIO', 'VIDEO']),
+        url: z.string().url(),
+        alt: z.string().max(300).optional(),
+      }),
+    )
+    .max(10)
+    .optional(),}
 
 /**
  * Wire contract: one branch per question type. ESSAY carries no options;
