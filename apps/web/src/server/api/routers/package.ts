@@ -120,22 +120,89 @@ export const packageRouter = router({
 
   delete: LECTURER
     .input(z.object({ packageId: z.string().cuid() }))
-    .mutation(async ({ input }) => {
-      // TODO(sprint-4): only DRAFT packages deletable (FK Restrict backs it
-      // once schedules exist); audit PACKAGE.DELETED.
-      void input
-      return null
+    .mutation(async ({ ctx, input }) => {
+      // FK Restrict pada Schedule.packageId membatalkan delete yang masih
+      // dipakai sesi; cek eksplisit untuk pesan yang jelas.
+      const hasSchedule = await prisma.schedule.count({ where: { packageId: input.packageId } })
+      if (hasSchedule > 0) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Paket masih dipakai jadwal ujian - tidak bisa dihapus',
+        })
+      }
+      const pkg = await prisma.examPackage.delete({ where: { id: input.packageId } })
+      await prisma.auditLog.create({
+        data: {
+          userId: ctx.user.id,
+          action: 'PACKAGE.DELETED',
+          entityType: 'ExamPackage',
+          entityId: input.packageId,
+          diff: { title: pkg.title },
+        },
+      })
+      return { id: input.packageId }
     }),
-
   clone: LECTURER
     .input(z.object({ packageId: z.string().cuid() }))
-    .mutation(async ({ input }) => {
-      // TODO(sprint-4): deep-copy sections + version pins as a new DRAFT
-      // package (versions are immutable — sharing pins is safe).
-      void input
-      return null
-    }),
+    .mutation(async ({ ctx, input }) => {
+      // Pin versi immutable - salin sectionQuestion apa adanya (pin versi
+      // bisa dishare); paket hasil = DRAFT baru (setting ikut asalnya).
+      const src = await prisma.examPackage.findUnique({
+        where: { id: input.packageId },
+        include: { sections: { include: { questions: true } } },
+      })
+      if (!src) throw new TRPCError({ code: 'NOT_FOUND', message: 'Package not found' })
+      await assertCourseAccess(src.courseId, ctx.user)
 
+      const newId = await prisma.$transaction(async (tx) => {
+        const created = await tx.examPackage.create({
+          data: {
+            courseId: src.courseId,
+            title: src.title + ' (Salinan)',
+            description: src.description,
+            settings: src.settings as Prisma.InputJsonValue,
+            status: 'DRAFT',
+            version: 1,
+          },
+        })
+        for (const s of src.sections) {
+          const section = await tx.section.create({
+            data: {
+              packageId: created.id,
+              title: s.title,
+              order: s.order,
+              durationMin: s.durationMin,
+              shuffleQuestions: s.shuffleQuestions,
+              shuffleOptions: s.shuffleOptions,
+              randomPick: s.randomPick,
+            },
+          })
+          if (s.questions.length > 0) {
+            await tx.sectionQuestion.createMany({
+              data: s.questions.map((q) => ({
+                sectionId: section.id,
+                questionVersionId: q.questionVersionId,
+                order: q.order,
+                points: q.points,
+              })),
+            })
+          }
+        }
+        return created.id
+      })
+
+      await prisma.auditLog.create({
+        data: {
+          userId: ctx.user.id,
+          action: 'PACKAGE.CLONED',
+          entityType: 'ExamPackage',
+          entityId: newId,
+          diff: { from: input.packageId, title: src.title },
+        },
+      })
+
+      return { id: newId }
+    }),
   generateConfig: LECTURER
     .input(z.object({ packageId: z.string().cuid(), seb: z.boolean().default(true) }))
     .mutation(async ({ input }) => {

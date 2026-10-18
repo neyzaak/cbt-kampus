@@ -128,6 +128,9 @@ export function PackageManager({
                   Buka Sesi
                 </button>
               )}
+              {p.status === 'DRAFT' && (
+                <PackageActions packageId={p.id} title={p.title} />
+              )}
             </div>
           ))
         )}
@@ -445,6 +448,42 @@ function SessionForm({
       >
         {mutate.isPending ? 'Membuka…' : 'Publikasikan & Buka Sesi'}
       </button>
+    </div>
+  )
+}
+
+function PackageActions({ packageId, title }: { packageId: string; title: string }) {
+  const router = useRouter()
+  const clone = api.package.clone.useMutation({
+    onSuccess: () => router.refresh(),
+  })
+  const del = api.package.delete.useMutation({
+    onSuccess: () => router.refresh(),
+  })
+  return (
+    <div className="flex items-center gap-1">
+      <button
+        type="button"
+        title={`Klon paket - ${title}`}
+        disabled={clone.isPending}
+        onClick={() => clone.mutate({ packageId })}
+        className="flex size-9 items-center justify-center rounded-lg bg-surface-container text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface disabled:opacity-50"
+      >
+        <span className="material-symbols-outlined text-[18px]">content_copy</span>
+      </button>
+      <button
+        type="button"
+        title={`Hapus paket DRAFT - ${title}`}
+        disabled={del.isPending}
+        onClick={() => {
+          if (confirm(`Hapus paket "${title}"? Aksi permanen.`)) del.mutate({ packageId })
+        }}
+        className="flex size-9 items-center justify-center rounded-lg bg-surface-container text-on-surface-variant transition-colors hover:bg-error-container hover:text-on-error-container disabled:opacity-50"
+      >
+        <span className="material-symbols-outlined text-[18px]">delete</span>
+      </button>
+      {clone.isError && <span className="text-label-sm text-destructive">{clone.error.message}</span>}
+      {del.isError && <span className="text-label-sm text-destructive">{del.error.message}</span>}
     </div>
   )
 }
