@@ -215,6 +215,7 @@ function CreatePackage({
   const [password, setPassword] = useState('')
   const [allowBackNav, setAllowBackNav] = useState(true)
   const [requireFullscreen, setRequireFullscreen] = useState(true)
+  const [showScore, setShowScore] = useState(false)
   const [picked, setPicked] = useState<Set<string>>(new Set())
 
   const create = api.package.create.useMutation({
@@ -240,7 +241,7 @@ function CreatePackage({
   function submit() {
     if (!courseId) return
     const settings: ExamSettings = {
-      showScore: false,
+      showScore,
       allowReview: false,
       allowBackNav,
       requireFullscreen,
@@ -322,6 +323,15 @@ function CreatePackage({
             className="size-4 accent-[#0037b0]"
           />
           Wajib layar penuh
+        </label>
+        <label className="flex items-center gap-2 text-body-sm text-on-surface">
+          <input
+            type="checkbox"
+            checked={showScore}
+            onChange={(e) => setShowScore(e.target.checked)}
+            className="size-4 accent-[#0037b0]"
+          />
+          Tampilkan skor (setelah dirilis)
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-label-md text-on-surface-variant">Kata sandi masuk (opsional)</span>

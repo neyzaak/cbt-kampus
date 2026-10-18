@@ -110,9 +110,9 @@ export function ExamResult({
           </>
         ) : (
           <p className="mt-space-lg rounded-xl bg-surface-container-low p-space-md text-body-md text-on-surface-variant">
-            Skor disembunyikan pengampu untuk ujian ini. Jawaban Anda tersimpan dan
-            dikumpulkan — pengumuman skor mengikuti ketentuan pengampu (menunggu
-            pengurusan penilaian).
+            Skor belum ditampilkan untuk ujian ini. Jawaban Anda tersimpan dan
+            dikumpulkan — pengumuman skor mengikuti ketentuan pengampu (rilis
+            hasil & penilaian).
           </p>
         )}
 

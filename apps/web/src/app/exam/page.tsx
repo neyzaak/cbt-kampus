@@ -5,7 +5,7 @@
  * ?session=<id> → exam.join → getAttempt (konten soal + jawaban tersimpan)
  * → ExamPlayer dengan renderer soal nyata (sprint konten soal).
  */
-import { Suspense, useMemo, useState, type ReactNode } from 'react'
+import { Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { api } from '@/api/trpc'
@@ -38,6 +38,13 @@ function ExamEntry() {
   const sessionId = params.get('session')
   const join = api.exam.join.useMutation()
 
+  // Join sekali per ?session=… (idempoten: reconnect/resume pakai attempt
+  // yang sama). Tanpa ini mutation tak pernah dipanggil → data! crash.
+  useEffect(() => {
+    if (sessionId && !join.data) join.mutate({ sessionId }, { onError: () => undefined })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionId])
+
   // ?result=1 — layar hasil pasca-submit (join menolak attempt selesai).
   if (sessionId && params.get('result') === '1') {
     return <StudentResult sessionId={sessionId} />
@@ -68,6 +75,15 @@ function ExamEntry() {
           jaringan yang diizinkan.
         </p>
       </div>
+    )
+  }
+
+  // Render pertama sebelum useEffect menembakkan join — jangan sentuh data.
+  if (!join.data) {
+    return (
+      <p className="text-center text-body-md text-on-surface-variant" role="status">
+        Memasuki ruang ujian…
+      </p>
     )
   }
 
@@ -202,6 +218,30 @@ function StudentResult({ sessionId }: { sessionId: string }) {
 
   const d = result.data
   if (!d.released) {
+    // showScore=false = pengampu memang menyembunyikan skor (config),
+    // bukan "belum dirilis" — pesan jangan menyesatkan.
+    if (!d.showScore) {
+      return (
+        <Shell>
+          <div className="flex flex-col items-center gap-2 text-center">
+            <span className="material-symbols-outlined text-[36px] text-on-surface-variant">
+              lock
+            </span>
+            <p className="text-title-md text-on-surface">Jawaban terkirim</p>
+            <p className="text-body-sm text-on-surface-variant">
+              {d.title} — skor disembunyikan pengampu untuk ujian ini. Jawaban
+              Anda tersimpan dan sudah dikumpulkan.
+            </p>
+            <Link
+              href="/exam"
+              className="mt-2 inline-flex w-full items-center justify-center rounded-lg bg-action py-2.5 text-label-lg text-white shadow-sm transition-colors hover:bg-primary-container"
+            >
+              Kembali ke Daftar Sesi
+            </Link>
+          </div>
+        </Shell>
+      )
+    }
     return (
       <Shell>
         <div className="flex flex-col items-center gap-2 text-center">
@@ -228,7 +268,9 @@ function StudentResult({ sessionId }: { sessionId: string }) {
     <ExamResult
       title={d.title}
       score={d.score}
-      breakdown={(d.breakdown as unknown[] | null) ?? []}
+      breakdown={
+        (Array.isArray(d.breakdown) ? d.breakdown : (d.breakdown as { entries?: unknown[] } | null)?.entries) ?? []
+      }
       showScore
     />
   )

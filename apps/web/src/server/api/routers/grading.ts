@@ -316,13 +316,14 @@ export const gradingRouter = router({
           package: { select: { title: true, settings: true } },
         },
       })
-      const show =
-        ses.resultsReleasedAt != null && examSettingsSchema.parse(ses.package.settings).showScore
+      const settings = examSettingsSchema.parse(ses.package.settings)
+      const show = ses.resultsReleasedAt != null && settings.showScore
       return {
         title: ses.package.title,
         status: attempt.status,
         submittedAt: attempt.submittedAt?.toISOString() ?? null,
         released: show,
+        showScore: settings.showScore,
         score: show ? attempt.score : null,
         breakdown: show ? attempt.scoreBreakdown : null,
       }
