@@ -47,12 +47,15 @@ worker.on('error', (err) => console.error('[worker] error:', err.message))
 // Daftarkan sweep berulang (30 detik) sekali di startup — konfigurasi
 // repeatable yang sama bersifat idempotent di BullMQ, jadi satu pun
 // konfigurasi duplikat tidak menghasilkan pekerjaan ganda.
-const sweepQueue = getWebhookQueue()
-await sweepQueue
-  .add('sweep', {}, { repeat: { every: 30_000 }, jobId: 'sweep' })
-  .catch((err: unknown) =>
-    console.error('[worker] gagal daftarkan sweep:', (err as Error).message),
-  )
+// tsx berformat CJS: top-level await tak boleh; IIFE cukup.
+void (async () => {
+  try {
+    const sweepQueue = getWebhookQueue()
+    await sweepQueue.add('sweep', {}, { repeat: { every: 30_000 }, jobId: 'sweep' })
+  } catch (err) {
+    console.error('[worker] gagal daftarkan sweep:', (err as Error).message)
+  }
+})()
 
 /** Graceful shutdown — finish in-flight jobs, then quit (K8s SIGTERM). */
 async function shutdown() {
