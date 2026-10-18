@@ -42,6 +42,20 @@ export function ProctorDashboard({ courseTitle, room, endsAt, sessionId, initial
     { enabled: !!sessionId, refetchInterval: 5_000 },
   )
   const broadcast = api.proctor.broadcast.useMutation()
+  const forceSubmit = api.proctor.forceSubmit.useMutation({
+    onSuccess: (d) => {
+      setToast(d.alreadySubmitted ? 'Pengerjaan sudah tertutup sebelumnya.' : 'Pengerjaan didorong selesai — dinilai otomatis.')
+      void live.refetch()
+    },
+    onError: (e) => setToast(`Gagal: ${e.message}`),
+  })
+  const extendTime = api.proctor.extendTime.useMutation({
+    onSuccess: (d) => {
+      setToast(`Waktu diperpanjang 5 menit — sekarang berakhir pukul ${new Date(d.endsAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}.`)
+      void live.refetch()
+    },
+    onError: (e) => setToast(`Gagal: ${e.message}`),
+  })
   const participants = sessionId ? (live.data ?? []) : (initialParticipants ?? [])
 
   const [filter, setFilter] = useState<Filter>('semua')
@@ -355,7 +369,29 @@ export function ProctorDashboard({ courseTitle, room, endsAt, sessionId, initial
       ) : (
         <div className="grid grid-cols-1 gap-space-md md:grid-cols-2 xl:grid-cols-4">
           {shown.map((p) => (
-            <ParticipantCard key={p.attemptId} participant={p} />
+            <ParticipantCard
+          key={p.attemptId}
+          participant={p}
+          onPeek={() => setToast('Intip layar butuh WS gateway streaming (menyusul).')}
+          onWarn={() => setToast('Peringatan personal butuh WS gateway (menyusul).')}
+          onPing={() => setToast('Ping peserta butuh WS gateway (menyusul).')}
+          onLock={
+            sessionId
+              ? () => {
+                  const reason = window.prompt(
+                    `Dorong ${p.studentName} selesai? Tulis alasan (tercatat di audit):`,
+                  )
+                  if (!reason || reason.trim().length < 2) return
+                  forceSubmit.mutate({ attemptId: p.attemptId, reason: reason.trim() })
+                }
+              : () => setToast('Mode preview - tidak memanggil server.')
+          }
+          onExtend={
+            sessionId && (p.status === 'ACTIVE' || p.status === 'IDLE')
+              ? () => extendTime.mutate({ attemptId: p.attemptId, minutes: 5 })
+              : undefined
+          }
+        />
           ))}
           {shown.length === 0 && (
             <p className="col-span-full py-space-lg text-center font-body-sm text-body-sm text-ink-soft">

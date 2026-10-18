@@ -7,7 +7,7 @@
  *    pipeline round trip regardless of room size.
  *  - getTimeline: Heartbeat rows for the detail sheet (replay view).
  *
- * STUBS (Sprint 8 actions): extendTime, broadcast. forceSubmit is real.
+ * STUBS (menunggu WS gateway): broadcast. extendTime & forceSubmit are real.
  *
  * SCOPE (PRD §3 "Ruang ujian yg diamanahkan"): every procedure passes
  * through requireProctorSession — a proctor only ever sees sessions
@@ -19,7 +19,7 @@
  */
 import { z } from 'zod'
 import { TRPCError } from '@trpc/server'
-import { prisma } from '@cbt/db'
+import { AttemptEventType, prisma } from '@cbt/db'
 import { keys, redis } from '@/server/redis'
 import { gradeAttempt } from '@/server/grading'
 import { dispatchSiakadWebhook } from '@/server/jobs/queue'
@@ -180,11 +180,41 @@ export const proctorRouter = router({
         reason: z.string().max(500).optional(),
       }),
     )
-    .mutation(async ({ input }) => {
-      // TODO(sprint-8): endsAt += minutes on the attempt row (source of
-      // truth) AND the Redis hash (hot path); audit + TIME_EXTENDED event.
-      void input
-      return null
+    .mutation(async ({ ctx, input }) => {
+      const attempt = await prisma.examAttempt.findUnique({ where: { id: input.attemptId } })
+      if (!attempt) throw new TRPCError({ code: 'NOT_FOUND', message: 'Attempt not found' })
+      await requireProctorSession(attempt.sessionId, ctx.user)
+      if (attempt.status === 'SUBMITTED' || attempt.status === 'GRADED') {
+        throw new TRPCError({ code: 'CONFLICT', message: 'Attempt already closed' })
+      }
+
+      // endsAt = source of truth (header note 3); the Redis hash follows —
+      // the hot path (heartbeat) reads the hash, PG stays authoritative.
+      const endsAt = new Date(attempt.endsAt.getTime() + input.minutes * 60_000)
+      await prisma.examAttempt.update({
+        where: { id: input.attemptId },
+        data: { endsAt, extensionMin: { increment: input.minutes } },
+      })
+      await prisma.heartbeat.create({
+        data: {
+          attemptId: attempt.id,
+          eventType: AttemptEventType.TIME_EXTENDED,
+          metadata: { minutes: input.minutes, reason: input.reason ?? null },
+        },
+      })
+      await prisma.auditLog.create({
+        data: {
+          userId: ctx.user.id,
+          action: 'EXAM.TIME_EXTENDED',
+          entityType: 'ExamAttempt',
+          entityId: attempt.id,
+          ip: ctx.ip,
+          diff: { minutes: input.minutes, reason: input.reason ?? null },
+        },
+      })
+      // Hash refill unchanged elsewhere — status/lastSeen are kept as-is.
+      await redis.hset(keys.attempt(attempt.id), { endsAt: endsAt.toISOString() })
+      return { endsAt: endsAt.toISOString(), extensionMin: attempt.extensionMin + input.minutes }
     }),
 
   /**

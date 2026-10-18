@@ -15,6 +15,8 @@ type Props = {
   onWarn?: () => void
   onPing?: () => void
   onLock?: () => void
+  /** Aksi hidup: perpanjang waktu attempt +5 menit (live mode saja). */
+  onExtend?: () => void
 }
 
 const STATUS_CHIP: Record<
@@ -44,7 +46,14 @@ function initials(name: string) {
     .toUpperCase()
 }
 
-export function ParticipantCard({ participant: p, onPeek, onWarn, onPing, onLock }: Props) {
+export function ParticipantCard({
+  participant: p,
+  onPeek,
+  onWarn,
+  onPing,
+  onLock,
+  onExtend,
+}: Props) {
   const anomaly = p.tabSwitches > 0 || p.fullscreenExits > 0
   const pct = p.totalQuestions > 0 ? Math.round((p.answeredCount / p.totalQuestions) * 100) : 0
   const chip = anomaly
@@ -168,6 +177,17 @@ export function ParticipantCard({ participant: p, onPeek, onWarn, onPing, onLock
           <span className="material-symbols-outlined text-[16px]">visibility</span>
           <span>Intip Layar</span>
         </button>
+        {onExtend && (
+          <button
+            type="button"
+            onClick={onExtend}
+            title="Perpanjang 5 menit"
+            aria-label={`Perpanjang waktu ujian 5 menit untuk ${p.studentName}`}
+            className="flex items-center justify-center rounded-lg bg-panel-soft p-1.5 text-ink-soft transition-colors hover:bg-panel-raised hover:text-ink"
+          >
+            <span className="material-symbols-outlined text-[18px]">more_time</span>
+          </button>
+        )}
         {anomaly ? (
           <button
             type="button"
