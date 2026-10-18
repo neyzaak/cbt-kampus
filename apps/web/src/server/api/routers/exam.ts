@@ -318,10 +318,45 @@ export const examRouter = router({
    * be able to query anyone else's schedule.
    */
   getSchedule: roleProcedure(['STUDENT']).query(async ({ ctx }) => {
-    // TODO(sprint-2): published schedules for enrolled courses, grouped
-    // upcoming/active/past (PRD §4.3). Needs seed data to be meaningful.
-    void ctx
-    return [] as Array<{ id: string; title: string; startAt: Date; endAt: Date }>
+    // Sesi yang relevan: terpublikasi, mahasiswa terdaftar pada mata
+    // kuliahnya. Riwayat ujian lewat = sprint hasil, bukan di sini.
+    const now = new Date()
+    const sessions = await prisma.examSession.findMany({
+      where: {
+        status: 'ACTIVE',
+        schedule: { isPublished: true },
+        package: { course: { students: { some: { id: ctx.user.id } } } },
+      },
+      include: {
+        schedule: true,
+        package: { include: { course: true } },
+        room: true,
+      },
+      orderBy: { schedule: { startAt: 'asc' } },
+    })
+
+    // Attempt milik sendiri (join idempotence = 1 attempt per sesi).
+    const attempts = await prisma.examAttempt.findMany({
+      where: { studentId: ctx.user.id, sessionId: { in: sessions.map((s) => s.id) } },
+      select: { sessionId: true, status: true, score: true },
+    })
+    const bySession = new Map(attempts.map((a) => [a.sessionId, a]))
+
+    return sessions.map((s) => {
+      const attempt = bySession.get(s.id)
+      return {
+        id: s.id,
+        title: `${s.package.course.code} · ${s.package.title}`,
+        room: s.room.name,
+        startAt: s.schedule.startAt,
+        windowUntil: s.schedule.endAt,
+        durationMin: s.schedule.durationMin,
+        /** Window join terbuka? join tetap menolak sebelum/lewat window. */
+        isOpen: s.schedule.startAt <= now && now <= s.schedule.endAt,
+        attemptStatus: attempt?.status ?? null,
+        score: attempt?.score ?? null,
+      }
+    })
   }),
 
   /**

@@ -44,6 +44,13 @@ async function main() {
     },
   })
 
+  // Ruang lab fisik — infrastruktur bersih yang dipakai tempat sesi dibuka.
+  await prisma.room.upsert({
+    where: { code: 'LAB-1' },
+    update: {},
+    create: { code: 'LAB-1', name: 'Lab Komputer Terpadu 1', capacity: 40 },
+  })
+
   console.log(`Seeded. Login with mhs@cbt.dev / dosen@cbt.dev / proktor@cbt.dev / admin@cbt.dev (password123)`)
   void admin
 }

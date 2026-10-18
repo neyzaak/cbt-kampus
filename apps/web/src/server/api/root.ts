@@ -11,6 +11,7 @@ import { packageRouter } from './routers/package'
 import { proctorRouter } from './routers/proctor'
 import { gradingRouter } from './routers/grading'
 import { adminRouter } from './routers/admin'
+import { scheduleRouter } from './routers/schedule'
 
 export const appRouter = router({
   exam: examRouter,
@@ -19,6 +20,7 @@ export const appRouter = router({
   proctor: proctorRouter,
   grading: gradingRouter,
   admin: adminRouter,
+  schedule: scheduleRouter,
 })
 
 export type AppRouter = typeof appRouter

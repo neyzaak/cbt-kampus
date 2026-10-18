@@ -38,20 +38,9 @@ function ExamEntry() {
   const join = api.exam.join.useMutation()
 
   if (!sessionId) {
-    return (
-      <div className="space-y-3 text-center">
-        <CardDescription>
-          Sesi ujian tidak ditentukan. Buka sesi dari dashboard, atau tambahkan{' '}
-          <code className="rounded bg-surface-container px-1.5 py-0.5 font-mono text-[12px]">
-            {'?session=<id>'}
-          </code>{' '}
-          pada URL.
-        </CardDescription>
-        <Link href="/" className="inline-block text-label-lg text-primary underline">
-          Kembali ke beranda
-        </Link>
-      </div>
-    )
+    // Tanpa ?session — daftar sesi nyata dari getSchedule (terpublikasi,
+    // mahasiswa terdaftar). Klik = mulai dari sini, tanpa URL manual.
+    return <SessionList />
   }
 
   if (join.isPending) {
@@ -169,6 +158,119 @@ function LiveAttempt({
         window.location.href = '/'
       }}
     />
+  )
+}
+
+/**
+ * Daftar sesi nyata (getSchedule). Kartu jujur: window belum terbuka = tombol
+ * mati dengan alasan; window tertutup tidak ditawarkan; ada attempt = status.
+ */
+function SessionList() {
+  const schedule = api.exam.getSchedule.useQuery(undefined, { refetchInterval: 30_000 })
+
+  if (schedule.isPending) {
+    return (
+      <Shell>
+        <p className="text-center text-body-md text-on-surface-variant" role="status">
+          Memuat jadwal ujian…
+        </p>
+      </Shell>
+    )
+  }
+  if (schedule.isError) {
+    return (
+      <Shell>
+        <p className="text-body-sm text-destructive" role="alert">
+          {schedule.error.message}
+        </p>
+      </Shell>
+    )
+  }
+
+  const rows = schedule.data
+  const wib = (d: Date | string) => new Date(d).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+
+  return (
+    <main className="min-h-dvh bg-surface-container-low py-space-lg">
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-space-md px-space-md">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-title-lg text-on-surface">Ruang Ujian</h1>
+            <p className="text-body-sm text-on-surface-variant">
+              Daftar muncul otomatis setelah pengampu memublikasikan sesi ({wib(new Date())} waktu klien)
+            </p>
+          </div>
+          <Link href="/profil" className="text-label-md text-on-surface-variant underline hover:text-on-surface">
+            Profil
+          </Link>
+        </div>
+
+        {rows.length === 0 && (
+          <Card className="shadow-elev-1">
+            <CardContent className="flex flex-col items-center gap-2 p-space-lg text-center">
+              <span className="material-symbols-outlined text-[36px] text-on-surface-variant">
+                event_busy
+              </span>
+              <p className="text-body-md text-on-surface">Belum ada sesi ujian</p>
+              <p className="text-body-sm text-on-surface-variant">
+                Pengampu mata kuliah Anda belum membuka sesi ujian hari ini.
+              </p>
+            </CardContent>
+          </Card>
+        )}
+
+        {rows.map((s) => {
+          const resume = s.attemptStatus === 'ACTIVE' || s.attemptStatus === 'PAUSED'
+          const canStart = resume || (s.isOpen && s.attemptStatus === null)
+          const style = canStart
+            ? 'bg-action text-white hover:bg-primary-container shadow-sm'
+            : 'bg-surface-container text-on-surface-variant pointer-events-none'
+          return (
+            <Card key={s.id} className="shadow-elev-1">
+              <CardContent className="flex flex-col gap-space-sm p-space-md">
+                <div className="flex items-start justify-between gap-space-sm">
+                  <div className="min-w-0">
+                    <p className="text-title-md text-on-surface">{s.title}</p>
+                    <p className="text-body-sm text-on-surface-variant">
+                      {s.room} · {wib(s.startAt)}–{wib(s.windowUntil)} · {s.durationMin} menit
+                    </p>
+                  </div>
+                  <span
+                    style={
+                      s.isOpen
+                        ? { backgroundColor: '#dce1ff', color: '#0037b0' }
+                        : undefined
+                    }
+                    className="shrink-0 rounded-full bg-surface-container px-2.5 py-1 text-label-sm font-semibold text-on-surface-variant"
+                  >
+                    {s.isOpen ? 'Berlangsung' : 'Belum dibuka'}
+                  </span>
+                </div>
+                {s.attemptStatus && (
+                  <p className="text-label-md text-on-surface-variant">
+                    Status pengerjaan Anda:{' '}
+                    <strong className="text-on-surface">
+                      {s.attemptStatus === 'SUBMITTED' || s.attemptStatus === 'GRADED'
+                        ? `Selesai${s.score != null ? ` (skor ${s.score})` : ''}`
+                        : resume
+                          ? 'Belum submit'
+                          : s.attemptStatus}
+                    </strong>
+                  </p>
+                )}
+                <Link
+                  href={`/exam?session=${s.id}`}
+                  aria-disabled={!canStart}
+                  className={`inline-flex w-full items-center justify-center rounded-lg py-2.5 text-label-lg transition-colors ${style}`}
+                >
+                  {resume ? 'Lanjutkan Pengerjaan' : canStart ? 'Mulai Pengerjaan' : 'Menunggu Window'}
+                </Link>
+              </CardContent>
+            </Card>
+          )
+        })}
+      </div>
+    </main>
   )
 }
 
