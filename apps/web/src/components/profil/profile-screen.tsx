@@ -146,14 +146,14 @@ export function ProfileScreen(data: ProfileData) {
               </label>
               {f.ring ? (
                 <div className="flex h-11 items-center rounded-lg bg-surface-container-lowest text-on-surface ring-1 ring-outline-variant/40">
-                  {f.prefix && <span className="mr-2 text-outline">{f.prefix}</span>}
+                  {f.prefix && <span className="mr-2 text-on-surface-variant">{f.prefix}</span>}
                   <span className="px-space-md text-body-md">{f.value}</span>
                 </div>
               ) : (
                 <div className="flex h-11 items-center justify-between rounded-lg bg-surface-container-low px-space-md text-on-surface">
                   <span className={cn('text-body-md', f.mono && 'font-mono')}>{f.value}</span>
                   {f.verified && (
-                    <span className="material-symbols-outlined text-[18px] text-outline">
+                    <span className="material-symbols-outlined text-[18px] text-on-surface-variant">
                       verified
                     </span>
                   )}
@@ -163,7 +163,7 @@ export function ProfileScreen(data: ProfileData) {
           ))}
         </div>
         <div className="mt-1 flex items-start gap-space-sm rounded-lg bg-surface-container-low p-space-sm">
-          <span className="material-symbols-outlined mt-0.5 text-[18px] text-outline">info</span>
+          <span className="material-symbols-outlined mt-0.5 text-[18px] text-on-surface-variant">info</span>
           <p className="text-label-sm leading-relaxed text-on-surface-variant">
             {data.biodataNote}
           </p>
@@ -229,7 +229,7 @@ export function ProfileScreen(data: ProfileData) {
   const laterPanels = (
     <div className="rounded-xl bg-surface-container-lowest p-space-lg shadow-elev-1 lg:col-span-7">
       <div className="flex items-center gap-space-sm">
-        <span className="material-symbols-outlined text-[24px] text-outline">
+        <span className="material-symbols-outlined text-[24px] text-on-surface-variant">
           {TABS[tab].icon}
         </span>
         <div>
@@ -249,7 +249,7 @@ export function ProfileScreen(data: ProfileData) {
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-space-xs text-label-md text-on-surface-variant">
             <span>Pengaturan Akun</span>
-            <span className="material-symbols-outlined text-[14px] text-outline">
+            <span className="material-symbols-outlined text-[14px] text-on-surface-variant">
               chevron_right
             </span>
             <span className="font-medium text-action">{data.breadcrumbLabel}</span>
@@ -309,7 +309,7 @@ export function ProfileScreen(data: ProfileData) {
               </p>
               <div className="mt-1 flex flex-wrap items-center gap-space-md text-body-sm text-on-surface-variant">
                 <span className="inline-flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[16px] text-outline">mail</span>
+                  <span className="material-symbols-outlined text-[16px] text-on-surface-variant">mail</span>
                   {data.email}
                 </span>
                 <span className="inline-flex items-center gap-1">
@@ -354,7 +354,7 @@ export function ProfileScreen(data: ProfileData) {
             <span className="material-symbols-outlined text-[18px]">{t.icon}</span>
             {t.label}
             {i === 2 && (
-              <span className="rounded-full bg-surface-container-high px-1.5 py-0.2 text-label-sm text-action">
+              <span className="rounded-full bg-surface-container-high px-1.5 py-0.5 text-label-sm text-action">
                 {data.historyCount}
               </span>
             )}
@@ -378,7 +378,7 @@ export function ProfileScreen(data: ProfileData) {
                 </div>
                 <h3 className="text-title-md text-on-surface">Peran &amp; Hak Akses CBT</h3>
               </div>
-              <span className="material-symbols-outlined text-[18px] text-outline">lock_open</span>
+              <span className="material-symbols-outlined text-[18px] text-on-surface-variant">lock_open</span>
             </div>
             <div className="flex flex-col gap-2">
               {data.permissions.map((p) => (
@@ -470,7 +470,7 @@ export function ProfileScreen(data: ProfileData) {
                     <span className="text-label-md font-semibold text-on-surface">
                       {data.device.title}
                     </span>
-                    <span className="rounded bg-pine px-1.5 py-0.2 text-[10px] font-bold text-white">
+                    <span className="rounded bg-pine px-1.5 py-0.5 text-[10px] font-bold text-white">
                       SESI INI
                     </span>
                   </div>
@@ -486,7 +486,7 @@ export function ProfileScreen(data: ProfileData) {
             {data.authenticator ? (
               <div className="flex items-center justify-between rounded-lg bg-surface-container p-2">
                 <div className="flex items-center gap-space-sm">
-                  <span className="material-symbols-outlined text-[20px] text-outline">
+                  <span className="material-symbols-outlined text-[20px] text-on-surface-variant">
                     phonelink_lock
                   </span>
                   <div className="flex flex-col">
@@ -508,7 +508,7 @@ export function ProfileScreen(data: ProfileData) {
               </div>
             ) : (
               <div className="flex items-center gap-space-sm rounded-lg bg-surface-container p-2">
-                <span className="material-symbols-outlined text-[20px] text-outline">
+                <span className="material-symbols-outlined text-[20px] text-on-surface-variant">
                   phonelink_lock
                 </span>
                 <span className="text-label-sm text-on-surface-variant">
@@ -543,7 +543,7 @@ export function ProfileScreen(data: ProfileData) {
       {/* Bar bawah */}
       <div className="flex flex-col items-center justify-between gap-space-md rounded-xl bg-surface-container-lowest px-space-lg py-space-md shadow-elev-1 sm:flex-row">
         <div className="flex items-center gap-space-sm text-body-sm text-on-surface-variant">
-          <span className="material-symbols-outlined text-[18px] text-outline">history</span>
+          <span className="material-symbols-outlined text-[18px] text-on-surface-variant">history</span>
           <span>{data.updatedNote}</span>
         </div>
         {preview ? (
