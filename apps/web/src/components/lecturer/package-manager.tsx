@@ -419,6 +419,7 @@ function SessionForm({
   const [packageId, setPackageId] = useState(packages[0]?.id ?? '')
   const [durationMin, setDurationMin] = useState(60)
   const [gracePeriodMin, setGracePeriodMin] = useState(5)
+  const [repeatWeeks, setRepeatWeeks] = useState(0)
   const [roomCode, setRoomCode] = useState(rooms[0]?.code ?? 'LAB-1')
   const [roomName, setRoomName] = useState(rooms[0]?.name ?? 'Lab Komputer')
   const [note, setNote] = useState<string | null>(null)
@@ -483,6 +484,18 @@ function SessionForm({
             className="h-10 rounded-lg bg-surface-container-low px-3 text-body-md text-on-surface outline-none"
           />
         </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-label-md text-on-surface-variant">Ulangi tiap minggu (0–11)</span>
+          <input
+            type="number"
+            min={0}
+            max={11}
+            value={repeatWeeks}
+            onChange={(e) => setRepeatWeeks(Math.max(0, Math.min(11, Number(e.target.value))))}
+            title="1 = sekali saja; N = jadwal sama tiap minggu selama N minggu"
+            className="h-10 rounded-lg bg-surface-container-low px-3 text-body-md text-on-surface outline-none"
+          />
+        </label>
         <div className="flex gap-2">
           <label className="flex flex-1 flex-col gap-1">
             <span className="text-label-md text-on-surface-variant">Kode Ruang</span>
@@ -506,7 +519,9 @@ function SessionForm({
       {note && <p className="text-body-sm text-pine">{note}</p>}
       <button
         type="button"
-        onClick={() => mutate.mutate({ packageId, durationMin, gracePeriodMin, roomCode, roomName })}
+        onClick={() =>
+          mutate.mutate({ packageId, durationMin, gracePeriodMin, roomCode, roomName, repeatWeeks })
+        }
         disabled={mutate.isPending}
         className="self-start rounded-lg bg-action px-space-lg py-2 text-label-lg text-white shadow-sm transition-colors hover:bg-primary-container disabled:opacity-60"
       >

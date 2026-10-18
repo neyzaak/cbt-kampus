@@ -23,14 +23,24 @@ import { dispatchSiakadWebhook } from './jobs/queue'
 const SWEEP_LIMIT = 300
 
 export type SweepCounts = {
+  activated: number
   paused: number
   autoSubmitted: number
   sessionsEnded: number
 }
 
 export async function runSweep(): Promise<SweepCounts> {
-  const counts: SweepCounts = { paused: 0, autoSubmitted: 0, sessionsEnded: 0 }
+  const counts: SweepCounts = { activated: 0, paused: 0, autoSubmitted: 0, sessionsEnded: 0 }
   const now = new Date()
+
+  // 0. Aktivasi sesi berulang: SCHEDULED yang window-nya mulai -> ACTIVE.
+  //    (Jadwal berulang lahir SCHEDULED; tanpa ini mahasiswa tak bisa join.)
+  const act = await prisma.examSession.updateMany({
+    where: { status: 'SCHEDULED', schedule: { startAt: { lte: now } } },
+    data: { status: 'ACTIVE', startedAt: now },
+  })
+  counts.activated = act.count
+
 
   // ── 1. Auto-pause attempt yanghilang tanpa kabar ─────────────────────────
   const actives = await prisma.examAttempt.findMany({

@@ -26,6 +26,13 @@ export const scheduleRouter = router({
         gracePeriodMin: z.number().int().min(0).max(120).default(5),
         roomCode: z.string().trim().min(1).max(32),
         roomName: z.string().trim().min(1).max(120).optional(),
+        /**
+         * Pengulangan mingguan (PRD 4.3, fase 2): 0 = sekali; N = jadwal
+         * sama tiap minggu selama N minggu (termasuk minggu pertama).
+         * ponytail: ekspansi langsung saat create (tanpa parser RRULE) —
+         * sesi mendatang lahir SCHEDULED dan diaktifkan sweep tepat waktu.
+         */
+        repeatWeeks: z.number().int().min(0).max(11).default(0),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -50,25 +57,57 @@ export const scheduleRouter = router({
         },
       })
 
-      const schedule = await prisma.schedule.create({
-        data: {
-          packageId: pkg.id,
-          title: pkg.title,
-          startAt,
-          endAt,
-          durationMin: input.durationMin,
-          gracePeriodMin: input.gracePeriodMin,
-          isPublished: true,
-        },
-      })
-      const session = await prisma.examSession.create({
-        data: {
-          scheduleId: schedule.id,
-          packageId: pkg.id,
-          roomId: room.id,
-          status: 'ACTIVE',
-          startedAt: new Date(),
-        },
+      const WEEK = 7 * 24 * 60 * 60_000
+      const recurrenceRule =
+        input.repeatWeeks > 1 ? `WEEKLY;COUNT=${input.repeatWeeks}` : null
+
+      const { schedule, session } = await prisma.$transaction(async (tx) => {
+        const first = await tx.schedule.create({
+          data: {
+            packageId: pkg.id,
+            title: pkg.title,
+            startAt,
+            endAt,
+            durationMin: input.durationMin,
+            gracePeriodMin: input.gracePeriodMin,
+            recurrenceRule,
+            isPublished: true,
+          },
+        })
+        const active = await tx.examSession.create({
+          data: {
+            scheduleId: first.id,
+            packageId: pkg.id,
+            roomId: room.id,
+            status: 'ACTIVE',
+            startedAt: new Date(),
+          },
+        })
+        // Minggu-minggu berikutnya: jadwal terpublikasi + sesi SCHEDULED
+        // (sweep mengaktifkannya tepat saat window mulai).
+        for (let i = 1; i < input.repeatWeeks; i++) {
+          const s = await tx.schedule.create({
+            data: {
+              packageId: pkg.id,
+              title: pkg.title,
+              startAt: new Date(startAt.getTime() + i * WEEK),
+              endAt: new Date(endAt.getTime() + i * WEEK),
+              durationMin: input.durationMin,
+              gracePeriodMin: input.gracePeriodMin,
+              recurrenceRule,
+              isPublished: true,
+            },
+          })
+          await tx.examSession.create({
+            data: {
+              scheduleId: s.id,
+              packageId: pkg.id,
+              roomId: room.id,
+              status: 'SCHEDULED',
+            },
+          })
+        }
+        return { schedule: first, session: active }
       })
 
       await prisma.auditLog.create({
@@ -77,7 +116,7 @@ export const scheduleRouter = router({
           action: 'SCHEDULE.CREATED',
           entityType: 'ExamSession',
           entityId: session.id,
-          diff: { packageId: pkg.id, roomCode: input.roomCode, durationMin: input.durationMin },
+          diff: { packageId: pkg.id, roomCode: input.roomCode, durationMin: input.durationMin, repeatWeeks: input.repeatWeeks },
         },
       })
 
