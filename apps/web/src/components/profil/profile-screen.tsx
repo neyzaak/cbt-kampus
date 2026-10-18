@@ -77,6 +77,8 @@ export type ProfileData = {
   statYear: string
   integrity?: { title: string; sub: string }
   historyCount: number
+  /** Baris tab "Riwayat Ujian" (mahasiswa); null = tab tetap stub. */
+  history?: Array<{ title: string; when: string; status: string; score: string }> | null
   device: LoginSession
   authenticator: LoginSession | null
   securityBadge: string
@@ -86,7 +88,7 @@ export type ProfileData = {
 const TABS = [
   { icon: 'account_box', label: 'Biodata & Akademik' },
   { icon: 'security', label: 'Keamanan & Autentikasi 2FA' },
-  { icon: 'history_edu', label: 'Riwayat Pengawasan Ujian' },
+  { icon: 'history_edu', label: 'Riwayat Ujian' },
   { icon: 'tune', label: 'Notifikasi & Preferensi Sistem' },
 ]
 
@@ -226,14 +228,15 @@ export function ProfileScreen(data: ProfileData) {
     </>
   )
 
+  const { icon, label } = TABS[tab]
   const laterPanels = (
     <div className="rounded-xl bg-surface-container-lowest p-space-lg shadow-elev-1 lg:col-span-7">
       <div className="flex items-center gap-space-sm">
         <span className="material-symbols-outlined text-[24px] text-on-surface-variant">
-          {TABS[tab].icon}
+          {icon}
         </span>
         <div>
-          <h3 className="text-title-md text-on-surface">{TABS[tab].label}</h3>
+          <h3 className="text-title-md text-on-surface">{label}</h3>
           <p className="text-body-sm text-on-surface-variant">
             Belum diimplementasikan pada MVP ini — struktur tampilan mengikuti Fase berikutnya.
           </p>
@@ -241,6 +244,43 @@ export function ProfileScreen(data: ProfileData) {
       </div>
     </div>
   )
+
+  const historyPanel = data.history ? (
+    <div className="rounded-xl bg-surface-container-lowest p-space-lg shadow-elev-1 lg:col-span-7">
+      <div className="flex items-center gap-space-sm">
+        <span className="material-symbols-outlined text-[24px] text-action">history_edu</span>
+        <div>
+          <h3 className="text-title-md text-on-surface">Riwayat Ujian</h3>
+          <p className="text-body-sm text-on-surface-variant">
+            Percobaan dari semua sesi terpublikasi yang Anda ikuti.
+          </p>
+        </div>
+      </div>
+      {data.history.length === 0 ? (
+        <div className="mt-space-md rounded-lg bg-surface-container-low p-space-md text-body-sm text-on-surface-variant">
+          Belum ada riwayat — bergabung ke sesi lewat Ruang Ujian untuk mulai.
+        </div>
+      ) : (
+        <div className="mt-space-md flex flex-col gap-2">
+          {data.history.map((h) => (
+            <div
+              key={h.title + h.when}
+              className="flex items-center justify-between gap-space-md rounded-lg bg-surface-container-low p-space-sm"
+            >
+              <div className="flex min-w-0 flex-col">
+                <span className="text-label-md font-semibold text-on-surface">{h.title}</span>
+                <span className="text-label-sm text-on-surface-variant">{h.when}</span>
+              </div>
+              <div className="flex shrink-0 items-center gap-space-sm">
+                <span className="text-label-sm text-on-surface-variant">{h.status}</span>
+                <span className="text-headline-sm font-bold text-action">{h.score}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  ) : null
 
   return (
     <div className="mx-auto w-full max-w-[1200px] px-space-md py-space-lg lg:px-space-xl">
@@ -374,7 +414,7 @@ export function ProfileScreen(data: ProfileData) {
       {/* Konten: kiri detail, kanan hak akses + statistik + sesi */}
       <div className="mb-space-xl grid grid-cols-1 gap-space-lg lg:grid-cols-12">
         <div className="flex flex-col gap-space-lg lg:col-span-7">
-          {tab === 0 ? biodataPanel : TABS[tab] && laterPanels}
+          {tab === 0 ? biodataPanel : tab === 2 && historyPanel ? historyPanel : laterPanels}
         </div>
 
         <div className="flex flex-col gap-space-lg lg:col-span-5">

@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth'
 import { prisma } from '@cbt/db'
 import { authOptions } from '@/server/auth'
 import { AppShell, type NavItem } from '@/components/layout/app-shell'
+import { examSettingsSchema } from '@/lib/exam-settings'
 import {
   ProfileScreen,
   type ProfileData,
@@ -82,6 +83,48 @@ export default async function ProfilPage() {
     prisma.examSession.count({ where: { proctorId: userId } }),
     prisma.examAttempt.count({ where: { studentId: userId } }),
   ])
+
+  // Riwayat ujian (mahasiswa): attempt terbaru + paket/sesi yang diikuti.
+  // Skor hanya tampil bila dikonfigurasi itu + penuh (GRADED) — gating
+  // sama dengan layar hasil.
+  const isStudent2 = user.role === 'STUDENT'
+  const historyRows = isStudent2
+    ? await prisma.examAttempt.findMany({
+        where: { studentId: userId, session: { schedule: { isPublished: true } } },
+        select: {
+          status: true,
+          score: true,
+          startedAt: true,
+          submittedAt: true,
+          session: {
+            select: { package: { select: { title: true, settings: true, course: { select: { code: true } } } } },
+          },
+        },
+        orderBy: { startedAt: 'desc' },
+        take: 20,
+      })
+    : []
+  const history = historyRows.map((a) => {
+    const STATUS: Record<string, string> = {
+      IN_PROGRESS: 'Berlangsung',
+      PAUSED: 'Jeda (pengawas)',
+      SUBMITTED: 'Terkirim — menunggu penilaian',
+      GRADED: 'Selesai',
+    }
+    let score = '—'
+    if (a.score != null) {
+      const settings = examSettingsSchema.parse(a.session.package.settings)
+      if (settings.showScore && a.status === 'GRADED') score = String(a.score)
+    }
+    return {
+      title: `${a.session.package.course.code} — ${a.session.package.title}`,
+      when: a.submittedAt
+        ? `Dikirim ${a.submittedAt.toLocaleString('id-ID')}`
+        : `Mulai ${a.startedAt.toLocaleString('id-ID')}`,
+      status: STATUS[a.status] ?? a.status,
+      score,
+    }
+  })
 
   const courses =
     user.role === 'LECTURER' || user.role === 'ADMIN' || user.role === 'SUPER_ADMIN'
@@ -166,6 +209,7 @@ export default async function ProfilPage() {
     statYear: new Date().getFullYear().toString(),
     integrity: undefined,
     historyCount: isStudent ? attemptsJoined : sessionsProctored,
+    history: isStudent ? history : null,
     device: { title: 'Sesi peramban ini', sub: 'Cookie sesi NextAuth (JWT, httpOnly)' },
     authenticator: null,
     securityBadge: 'Kata Sandi bcrypt',
