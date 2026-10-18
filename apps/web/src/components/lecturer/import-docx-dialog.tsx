@@ -225,9 +225,7 @@ export function ImportDocxDialog({ courseId, onImported }: Props) {
                       const isSel = selected.includes(idx)
                       const d = p.draft
                       const keys =
-                        d && d.type !== 'ESSAY' && d.type !== 'MATCHING'
-                          ? d.answerKey.optionIds
-                          : []
+                        d && 'optionIds' in d.answerKey ? d.answerKey.optionIds : []
                       const keyText =
                         d?.type === 'ESSAY'
                           ? 'Rubrik'

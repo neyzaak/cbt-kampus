@@ -132,11 +132,194 @@ function MatchingBody({
   )
 }
 
+/**
+ * ORDERING — barisan butir bisa digeser (panah atas/bawah, andal tanpa
+ * drag). Nilai = urutan id saat ini; sunartisanlib awal = optionOrder beku
+ * (attempt), jadi mahasiswa belum mulai "sudah benar".
+ */
+function OrderingBody({
+  question,
+  optionOrder,
+  value,
+  onAnswer,
+  onFlag,
+  flagged,
+}: {
+  question: SlimQuestion
+  optionOrder?: string[]
+  value: unknown
+  flagged: boolean
+  onAnswer: (value: unknown) => void
+  onFlag: (flagged: boolean) => void
+}) {
+  const list = optionsOf(question)
+  const initial =
+    Array.isArray(value) && value.length === list.length
+      ? (value as string[])
+      : (optionOrder ?? []).filter((id) => list.some((o) => o.id === id)).length === list.length
+        ? optionOrder!
+        : list.map((o) => o.id)
+  const byId = new Map(list.map((o) => [o.id, o]))
+  const current = initial.map((id) => byId.get(id)).filter((o): o is ChoiceOption => !!o)
+
+  function move(i: number, dir: -1 | 1) {
+    const j = i + dir
+    if (j < 0 || j >= current.length) return
+    const next = [...current]
+    const [moved] = next.splice(i, 1)
+    next.splice(j, 0, moved)
+    onAnswer(next.map((o) => o.id))
+  }
+
+  return (
+    <div className="flex flex-col gap-space-md">
+      <div className="flex items-start justify-between gap-space-md">
+        <div className="flex flex-col gap-space-xs">
+          <p className="text-body-md leading-relaxed">{question.stem}</p>
+          <span className="text-label-sm text-on-surface-variant">
+            Susun butir dalam urutan yang benar
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={() => onFlag(!flagged)}
+          aria-pressed={flagged}
+          title={flagged ? 'Hapus tanda tinjau' : 'Tandai untuk ditinjau'}
+          className={cn(
+            'flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-label-sm transition-colors',
+            flagged
+              ? 'bg-primary-fixed font-semibold text-action'
+              : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container',
+          )}
+        >
+          {flagged ? 'Ditandai' : 'Tandai'}
+        </button>
+      </div>
+      <div className="flex flex-col gap-space-xs">
+        {current.map((o, i) => (
+          <div
+            key={o.id}
+            className="flex items-center gap-space-sm rounded-xl bg-surface-container-low p-space-sm"
+          >
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-container-highest text-label-md font-semibold text-on-surface-variant">
+              {i + 1}
+            </span>
+            <span className="min-w-0 flex-1 text-body-md text-on-surface">{o.text}</span>
+            <div className="flex shrink-0 flex-col gap-0.5">
+              <button
+                type="button"
+                aria-label="Naikkan butir"
+                disabled={i === 0}
+                onClick={() => move(i, -1)}
+                className="material-symbols-outlined text-[18px] text-on-surface-variant transition-colors hover:text-on-surface disabled:opacity-30"
+              >
+                keyboard_arrow_up
+              </button>
+              <button
+                type="button"
+                aria-label="Turunkan butir"
+                disabled={i === current.length - 1}
+                onClick={() => move(i, 1)}
+                className="material-symbols-outlined text-[18px] text-on-surface-variant transition-colors hover:text-on-surface disabled:opacity-30"
+              >
+                keyboard_arrow_down
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * FILL_BLANK — stem berisi cella `___` (3+ garis bawah); tiap cella jadi
+ * input teks. Nilai = array kata urut sepanjang cella.
+ */
+function FillBlankBody({
+  question,
+  value,
+  onAnswer,
+  onFlag,
+  flagged,
+}: {
+  question: SlimQuestion
+  value: unknown
+  flagged: boolean
+  onAnswer: (value: unknown) => void
+  onFlag: (flagged: boolean) => void
+}) {
+  // Kontrak: 3+ garis bawah = satu cella (___ atau lebih).
+  const parts = question.stem.split(/_{3,}/)
+  const words = (Array.isArray(value) ? value : [])
+    .map((w) => (typeof w === 'string' ? w : ''))
+    // Pad hingga jumlah cella (bagian kosong) supaya index selalu pas.
+    .fill('', (Array.isArray(value) ? value : []).length, parts.length - 1) as string[]
+  while (words.length < parts.length - 1) words.push('')
+
+  function setWord(i: number, word: string) {
+    const next = [...words]
+    next[i] = word.trim()
+    while (next.length < parts.length - 1) next.push('')
+    if (parts.length - 1 === 0) {
+      onAnswer(next)
+      return
+    }
+    onAnswer(next)
+  }
+
+  return (
+    <div className="flex flex-col gap-space-md">
+      <div className="flex items-start justify-between gap-space-md">
+        <div className="flex flex-col gap-space-xs">
+          <p className="text-body-md leading-relaxed">Isi bagian kosong pada pernyataan berikut</p>
+          <span className="text-label-sm text-on-surface-variant">
+            {parts.length - 1} bagian kosong
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={() => onFlag(!flagged)}
+          aria-pressed={flagged}
+          title={flagged ? 'Hapus tanda tinjau' : 'Tandai untuk ditinjau'}
+          className={cn(
+            'flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-label-sm transition-colors',
+            flagged
+              ? 'bg-primary-fixed font-semibold text-action'
+              : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container',
+          )}
+        >
+          {flagged ? 'Ditandai' : 'Tandai'}
+        </button>
+      </div>
+      <div className="rounded-xl bg-surface-container-low p-space-md">
+        <p className="text-body-md leading-loose text-on-surface">
+          {parts.map((part, i) => (
+            <span key={i}>
+              {part}
+              {i < parts.length - 1 && (
+                <input
+                  value={words[i] ?? ''}
+                  onChange={(e) => setWord(i, e.target.value)}
+                  aria-label={`Bagian kosong ${i + 1}`}
+                  className="mx-1.5 inline-block w-28 rounded-lg border-b-2 border-primary-container bg-surface-container-lowest px-2 text-body-md text-on-surface outline-none"
+                />
+              )}
+            </span>
+          ))}
+        </p>
+      </div>
+    </div>
+  )
+}
+
 const TYPE_LABEL: Record<string, string> = {
   SINGLE_CHOICE: 'Pilih satu jawaban',
   MULTIPLE_CHOICE: 'Pilih semua yang benar',
   TRUE_FALSE: 'Nilai pernyataan',
   ESSAY: 'Jawab dengan uraian',
+  ORDERING: 'Susun urutan',
+  FILL_BLANK: 'Isi bagian kosong',
 }
 export function QuestionBody({
   question,
@@ -161,6 +344,12 @@ export function QuestionBody({
 
   if (question.type === 'MATCHING') {
     return <MatchingBody question={question} optionOrder={optionOrder} value={value} onAnswer={onAnswer} onFlag={onFlag} flagged={flagged} />
+  }
+  if (question.type === 'ORDERING') {
+    return <OrderingBody question={question} optionOrder={optionOrder} value={value} onAnswer={onAnswer} onFlag={onFlag} flagged={flagged} />
+  }
+  if (question.type === 'FILL_BLANK') {
+    return <FillBlankBody question={question} value={value} onAnswer={onAnswer} onFlag={onFlag} flagged={flagged} />
   }
   const opts = ordered(question, optionOrder)
 

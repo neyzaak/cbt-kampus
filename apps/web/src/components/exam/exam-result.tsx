@@ -32,6 +32,9 @@ const TYPE_LABEL: Record<string, string> = {
   MULTIPLE_CHOICE: 'PG Majemuk',
   TRUE_FALSE: 'B/S',
   ESSAY: 'Esai',
+  MATCHING: 'Menjodohkan',
+  ORDERING: 'Mengurutkan',
+  FILL_BLANK: 'Isian',
 }
 
 export function ExamResult({

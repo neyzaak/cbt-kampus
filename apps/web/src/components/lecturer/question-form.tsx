@@ -27,6 +27,8 @@ type FormType =
   | 'TRUE_FALSE'
   | 'ESSAY'
   | 'MATCHING'
+  | 'ORDERING'
+  | 'FILL_BLANK'
 type Option = { id: string; text: string }
 type Issue = { path: string; message: string }
 
@@ -48,6 +50,8 @@ const TYPE_OPTIONS: Array<{ value: FormType; label: string; icon: string }> = [
   { value: 'ESSAY', label: 'Uraian / Essay Terbuka', icon: 'notes' },
   { value: 'TRUE_FALSE', label: 'Pernyataan Benar / Salah', icon: 'rule' },
   { value: 'MATCHING', label: 'Menjodohkan (Matching Pair)', icon: 'compare_arrows' },
+  { value: 'ORDERING', label: 'Mengurutkan (Ordering)', icon: 'sort' },
+  { value: 'FILL_BLANK', label: 'Isian Singkat (Fill the Blank)', icon: 'edit_note' },
 ]
 
 const BLOOM_LABEL: Record<BloomLevelValue, string> = {
@@ -95,6 +99,8 @@ const MIN_OPTIONS: Record<FormType, number> = {
   TRUE_FALSE: 2,
   ESSAY: 0,
   MATCHING: 4,
+  ORDERING: 3,
+  FILL_BLANK: 1,
 }
 
 const MAX_PAIRS = 8
@@ -145,6 +151,12 @@ export function QuestionForm({ courseId, questionId, courseName = 'IF202 - Struk
       setOptions(isDemo ? DEMO_OPTIONS : emptyOptions(4))
       setCorrectIds([])
       setPairs([])
+    } else if (next === 'ORDERING' || next === 'FILL_BLANK') {
+      setOptions(emptyOptions(next === 'ORDERING' ? 4 : 2))
+      setCorrectIds([])
+    } else if (type === 'ORDERING' || type === 'FILL_BLANK') {
+      setOptions(isDemo ? DEMO_OPTIONS : emptyOptions(4))
+      setCorrectIds([])
     } else if (next === 'TRUE_FALSE') {
       setOptions(TF_OPTIONS)
       setCorrectIds([TF_OPTIONS[0].id])
@@ -165,8 +177,8 @@ export function QuestionForm({ courseId, questionId, courseName = 'IF202 - Struk
     }
   }
 
-  function addOption() {
-    if (options.length >= MAX_OPTIONS) return
+  function addOption(limit: number = MAX_OPTIONS) {
+    if (options.length >= limit) return
     setOptions((prev) => [...prev, newOption()])
   }
 
@@ -232,6 +244,24 @@ export function QuestionForm({ courseId, questionId, courseName = 'IF202 - Struk
         answerKey: { pairs: Object.fromEntries(pairs.map((p) => [p.id, p.rightId])) },
       }
     }
+    if (type === 'ORDERING') {
+      // Urutan tampil (drag) = kunci jawaban.
+      return {
+        type,
+        ...base,
+        options: options.map((o) => ({ id: o.id, text: o.text.trim() })),
+        answerKey: { orderIds: options.map((o) => o.id) },
+      }
+    }
+    if (type === 'FILL_BLANK') {
+      // Teks opsi = daftar jawaban per cella (___), urut.
+      return {
+        type,
+        ...base,
+        options: [],
+        answerKey: { answers: options.map((o) => o.text.trim()) },
+      }
+    }
     return {
       type,
       ...base,
@@ -280,6 +310,7 @@ export function QuestionForm({ courseId, questionId, courseName = 'IF202 - Struk
   }
 
   const lockedOptions = type === 'TRUE_FALSE'
+  const maxOptions = type === 'ORDERING' ? 12 : type === 'FILL_BLANK' ? 20 : MAX_OPTIONS
   const correctLabel = correctIds.length > 1 ? `${correctIds.length} kunci` : 'Kunci Jawaban'
 
   return (
@@ -583,34 +614,43 @@ export function QuestionForm({ courseId, questionId, courseName = 'IF202 - Struk
                 <div className="flex flex-col gap-space-md pt-2">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h3 className="text-title-lg text-on-surface">Pilihan Jawaban</h3>
+                      <h3 className="text-title-lg text-on-surface">
+                        {type === 'FILL_BLANK' ? 'Jawaban Cellas' : 'Pilihan Jawaban'}
+                      </h3>
                       <p className="text-body-sm text-on-surface-variant">
                         {type === 'MULTIPLE_CHOICE'
                           ? 'Centang semua opsi yang benar (skor proporsional).'
                           : type === 'TRUE_FALSE'
                             ? 'Benar / Salah bersifat tetap — pilih satu kunci jawaban.'
-                            : 'Tandai radio button untuk menetapkan opsi yang menjadi kunci jawaban benar.'}
+                            : type === 'ORDERING'
+                              ? 'Susun butir dengan geser (drag) — urutan tampil INI adalah kunci jawaban benar.'
+                              : type === 'FILL_BLANK'
+                                ? 'Satu jawaban per cella "___" di deskripsi soal, berurutan. Saat ini stem punya ' +
+                                  (stem.split(/_{3,}/).length - 1) +
+                                  ' cella.'
+                                : 'Tandai radio button untuk menetapkan opsi yang menjadi kunci jawaban benar.'}
                       </p>
                     </div>
                     <button
                       type="button"
-                      onClick={addOption}
-                      disabled={lockedOptions || options.length >= MAX_OPTIONS}
+                      onClick={() => addOption(maxOptions)}
+                      disabled={lockedOptions || options.length >= maxOptions}
                       className={cn(
                         'flex items-center gap-1 rounded-lg px-space-md py-1.5 text-label-md transition-all',
-                        lockedOptions || options.length >= MAX_OPTIONS
+                        lockedOptions || options.length >= maxOptions
                           ? 'cursor-not-allowed bg-surface-container-low text-outline-variant'
                           : 'bg-action/10 text-action shadow-elev-1 hover:bg-action/[0.15]',
                       )}
                     >
                       <span className="material-symbols-outlined text-[18px]">add</span>
-                      <span>Tambah Opsi</span>
+                      <span>{type === 'FILL_BLANK' ? 'Tambah Jawaban' : 'Tambah Opsi'}</span>
                     </button>
                   </div>
 
                   <div className="flex flex-col gap-space-sm">
                     {options.map((o, i) => {
                       const checked = correctIds.includes(o.id)
+                      const hideCorrect = type === 'ORDERING' || type === 'FILL_BLANK'
                       return (
                         <div
                           key={o.id}
@@ -644,28 +684,29 @@ export function QuestionForm({ courseId, questionId, courseName = 'IF202 - Struk
                             <span className="material-symbols-outlined text-[20px]">drag_indicator</span>
                           </button>
 
-                          <button
-                            type="button"
-                            onClick={() => toggleCorrect(o.id)}
-                            aria-label={`Tandai opsi ${LETTERS[i]} sebagai kunci`}
-                            className={cn(
-                              'flex size-6 shrink-0 items-center justify-center transition-all',
-                              type === 'MULTIPLE_CHOICE' ? 'rounded-md' : 'rounded-full',
-                              checked
-                                ? 'bg-primary-container text-white shadow-elev-1'
-                                : 'bg-surface-container-lowest text-outline-variant shadow-inner',
-                            )}
-                          >
-                            <span
+                          {!hideCorrect && (
+                            <button
+                              type="button"
+                              onClick={() => toggleCorrect(o.id)}
+                              aria-label={`Tandai opsi ${LETTERS[i]} sebagai kunci`}
                               className={cn(
-                                'material-symbols-outlined text-[14px]',
-                                !checked && type !== 'MULTIPLE_CHOICE' && 'opacity-0',
+                                'flex size-6 shrink-0 items-center justify-center transition-all',
+                                type === 'MULTIPLE_CHOICE' ? 'rounded-md' : 'rounded-full',
+                                checked
+                                  ? 'bg-primary-container text-white shadow-elev-1'
+                                  : 'bg-surface-container-lowest text-outline-variant shadow-inner',
                               )}
                             >
-                              check
-                            </span>
-                          </button>
-
+                              <span
+                                className={cn(
+                                  'material-symbols-outlined text-[14px]',
+                                  !checked && type !== 'MULTIPLE_CHOICE' && 'opacity-0',
+                                )}
+                              >
+                                check
+                              </span>
+                            </button>
+                          )}
                           <div
                             className={cn(
                               'flex size-7 shrink-0 items-center justify-center rounded-lg text-label-md font-bold shadow-elev-1',

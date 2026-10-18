@@ -285,5 +285,24 @@ function printableAnswer(type: string, value: unknown, options: unknown): string
       )
       .join('\n')
   }
+  if (type === 'ORDERING' && Array.isArray(value) && Array.isArray(options)) {
+    const byId = new Map(
+      options
+        .map((o) => (o as { id?: unknown; text?: unknown } | null))
+        .filter(
+          (o): o is { id: string; text: string } =>
+            typeof o?.id === 'string' && typeof o?.text === 'string',
+        )
+        .map((o) => [o.id, o.text] as const),
+    )
+    return value
+      .map((id) => (typeof id === 'string' ? (byId.get(id) ?? id) : JSON.stringify(id)))
+      .join(' → ')
+  }
+  if (type === 'FILL_BLANK' && Array.isArray(value)) {
+    return value
+      .map((w, i) => `${i + 1}: ${typeof w === 'string' ? w : JSON.stringify(w)}`)
+      .join(' | ')
+  }
   return value == null ? '' : JSON.stringify(value)
 }

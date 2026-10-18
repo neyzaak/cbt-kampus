@@ -32,6 +32,7 @@ const SHUFFLEABLE = new Set<QuestionType>([
   QuestionType.SINGLE_CHOICE,
   QuestionType.MULTIPLE_CHOICE,
   QuestionType.MATCHING,
+  QuestionType.ORDERING,
 ])
 
 // ── Zod schemas ──────────────────────────────────────────────────────────

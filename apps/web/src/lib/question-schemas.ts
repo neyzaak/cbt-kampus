@@ -90,6 +90,28 @@ export const questionDraftSchema = z
       /** Peta kanonik leftId → rightId; dinilai manusia (sprint-3b). */
       answerKey: z.object({ pairs: z.record(z.string().min(1), z.string().min(1)) }),
     }),
+    z.object({
+      type: z.literal('ORDERING'),
+      ...baseQuestionFields,
+      /**
+       * Butir yang dipaksa tertata; urutan pada penyusunan (index array)
+       * ADALAH jawaban benar — kunci = orderIds, permutasi dari ids ini.
+       * Dinilai manusia sampai kendall-tau (sprint-3b).
+       */
+      options: z.array(optionSchema).min(3).max(12),
+      answerKey: z.object({ orderIds: z.array(z.string().min(1)) }),
+    }),
+    z.object({
+      type: z.literal('FILL_BLANK'),
+      ...baseQuestionFields,
+      /**
+       * Stem berisi cella `___` (3+ garis bawah); jawaban = satu kata/angka
+       * per cella, urut. Tidak ada opsi. Dinilai manusia sampai regex
+       * auto-grading (sprint-3b).
+       */
+      options: z.array(optionSchema).length(0),
+      answerKey: z.object({ answers: z.array(z.string().trim().min(1).max(200)).min(1).max(20) }),
+    }),
   ])
   .superRefine((draft, ctx) => {
     if (draft.type === 'MATCHING') {
@@ -104,6 +126,29 @@ export const questionDraftSchema = z
             message: `Pasangan kiri tanpa jawaban kanan yang sah: ${l.text}`,
           })
         }
+      }
+      return
+    }
+    if (draft.type === 'ORDERING') {
+      const ids = new Set(draft.options.map((o) => o.id))
+      const same = draft.answerKey.orderIds.length === ids.size && draft.answerKey.orderIds.every((id) => ids.has(id))
+      if (!same) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['answerKey'],
+          message: 'Kunci urutan wajib permutasi dari butir yang ada',
+        })
+      }
+      return
+    }
+    if (draft.type === 'FILL_BLANK') {
+      const blanks = draft.stem.split(/_{3,}/).length - 1
+      if (blanks !== draft.answerKey.answers.length) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['answerKey'],
+          message: `Stem punya ${blanks} cella (___) tapi kunci berisi ${draft.answerKey.answers.length} jawaban`,
+        })
       }
       return
     }
