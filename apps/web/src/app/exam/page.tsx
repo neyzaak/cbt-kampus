@@ -38,6 +38,11 @@ function ExamEntry() {
   const sessionId = params.get('session')
   const join = api.exam.join.useMutation()
 
+  // ?result=1 — layar hasil pasca-submit (join menolak attempt selesai).
+  if (sessionId && params.get('result') === '1') {
+    return <StudentResult sessionId={sessionId} />
+  }
+
   if (!sessionId) {
     // Tanpa ?session — daftar sesi nyata dari getSchedule (terpublikasi,
     // mahasiswa terdaftar). Klik = mulai dari sini, tanpa URL manual.
@@ -167,6 +172,67 @@ function LiveAttempt({
 }
 
 /**
+ * Hasil pasca-submit mahasiswa — satu query getMyResult. Sebelum pengampu
+ * merilis: kartu jujur "menunggu rilis", tanpa angka.
+ */
+function StudentResult({ sessionId }: { sessionId: string }) {
+  const result = api.grading.getMyResult.useQuery({ sessionId })
+
+  if (result.isPending) {
+    return (
+      <Shell>
+        <p className="text-center text-body-md text-on-surface-variant" role="status">
+          Memuat hasil…
+        </p>
+      </Shell>
+    )
+  }
+  if (result.isError) {
+    return (
+      <Shell>
+        <p className="text-body-sm text-destructive" role="alert">{result.error.message}</p>
+        <Link href="/exam" className="mt-2 inline-block text-label-md text-action underline">
+          Kembali ke Daftar Sesi
+        </Link>
+      </Shell>
+    )
+  }
+
+  const d = result.data
+  if (!d.released) {
+    return (
+      <Shell>
+        <div className="flex flex-col items-center gap-2 text-center">
+          <span className="material-symbols-outlined text-[36px] text-on-surface-variant">
+            hourglass_top
+          </span>
+          <p className="text-title-md text-on-surface">Jawaban terkirim</p>
+          <p className="text-body-sm text-on-surface-variant">
+            {d.title} — hasil belum dirilis pengampu. Anda akan melihat skor di
+            daftar sesi setelah dosen merilisnya.
+          </p>
+          <Link
+            href="/exam"
+            className="mt-2 inline-flex w-full items-center justify-center rounded-lg bg-action py-2.5 text-label-lg text-white shadow-sm transition-colors hover:bg-primary-container"
+          >
+            Kembali ke Daftar Sesi
+          </Link>
+        </div>
+      </Shell>
+    )
+  }
+
+  return (
+    <ExamResult
+      title={d.title}
+      score={d.score}
+      breakdown={(d.breakdown as unknown[] | null) ?? []}
+      showScore
+    />
+  )
+}
+
+/**
  * Daftar sesi nyata (getSchedule). Kartu jujur: window belum terbuka = tombol
  * mati dengan alasan; window tertutup tidak ditawarkan; ada attempt = status.
  */
@@ -261,8 +327,23 @@ function SessionList() {
                           ? 'Belum submit'
                           : s.attemptStatus}
                     </strong>
+                    {s.attemptStatus === 'SUBMITTED' || s.attemptStatus === 'GRADED'
+                      ? s.score != null
+                        ? ''
+                        : ' — skor menunggu rilis pengampu'
+                      : ''}
                   </p>
                 )}
+                {s.released &&
+                  (s.attemptStatus === 'SUBMITTED' || s.attemptStatus === 'GRADED') && (
+                    <Link
+                      href={`/exam?session=${s.id}&result=1`}
+                      className="inline-flex w-full items-center justify-center gap-1 rounded-lg bg-action/10 py-2.5 text-label-lg text-action shadow-elev-1 transition-colors hover:bg-action/[0.15]"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">grading</span>
+                      Lihat Hasil
+                    </Link>
+                  )}
                 <Link
                   href={`/exam?session=${s.id}`}
                   aria-disabled={!canStart}

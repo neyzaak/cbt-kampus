@@ -3,7 +3,7 @@
  *
  * LIVE: gradeAttempt (engine re-run), getEssayQueue (ANONYMOUS), gradeEssay,
  *       getResults (ResultDashboard rows).
- * STUB: releaseResults (Sprint 9b — gates the student results view).
+ * LIVE: releaseResults (riil — gates the student results view).
  *
  * Anonymity (PRD §4.7): the essay queue exposes opaque ANSWER ids only —
  * no names, no NIMs — so graders can't bias. Identity appears only in
@@ -19,6 +19,7 @@ import { z } from 'zod'
 import { TRPCError } from '@trpc/server'
 import { Prisma, prisma } from '@cbt/db'
 import { assertCourseAccess } from '../guards'
+import { examSettingsSchema } from '@/lib/exam-settings'
 import type { SessionUser } from '../context'
 import { roleProcedure, router } from '../trpc'
 import {
@@ -53,7 +54,7 @@ async function requireCourseIdForAttempt(attemptId: string, user: SessionUser) {
 export async function resultsRows(sessionId: string, user: SessionUser) {
   const session = await prisma.examSession.findUnique({
     where: { id: sessionId },
-    select: { packageId: true },
+    select: { packageId: true, resultsReleasedAt: true },
   })
   if (!session) throw new TRPCError({ code: 'NOT_FOUND', message: 'Session not found' })
   const pkg = await prisma.examPackage.findUnique({
@@ -69,20 +70,23 @@ export async function resultsRows(sessionId: string, user: SessionUser) {
     orderBy: { startedAt: 'asc' },
   })
 
-  return attempts.map((a) => {
-    const entries = (a.scoreBreakdown as { entries?: BreakdownEntry[] } | null)?.entries ?? []
-    const essays = entries.filter((e) => e.type === 'ESSAY')
-    return {
-      attemptId: a.id,
-      nim: a.student.nim,
-      name: a.student.name,
-      status: a.status,
-      score: a.score,
-      essayGraded: essays.filter((e) => e.earned != null).length,
-      essayTotal: essays.length,
-      submittedAt: a.submittedAt?.toISOString() ?? null,
-    }
-  })
+  return {
+    releasedAt: session.resultsReleasedAt?.toISOString() ?? null,
+    rows: attempts.map((a) => {
+      const entries = (a.scoreBreakdown as { entries?: BreakdownEntry[] } | null)?.entries ?? []
+      const essays = entries.filter((e) => e.type === 'ESSAY')
+      return {
+        attemptId: a.id,
+        nim: a.student.nim,
+        name: a.student.name,
+        status: a.status,
+        score: a.score,
+        essayGraded: essays.filter((e) => e.earned != null).length,
+        essayTotal: essays.length,
+        submittedAt: a.submittedAt?.toISOString() ?? null,
+      }
+    }),
+  }
 }
 
 export const gradingRouter = router({
@@ -259,11 +263,69 @@ export const gradingRouter = router({
 
   releaseResults: GRADER
     .input(z.object({ sessionId: z.string().cuid() }))
-    .mutation(async ({ input }) => {
-      // TODO(sprint-9b): flip the session's results-released flag; student
-      // results views + getAttempt respect it (PRD §4.2 showScore config).
-      void input
-      return null
+    .mutation(async ({ ctx, input }) => {
+      const ses = await prisma.examSession.findUnique({
+        where: { id: input.sessionId },
+        select: { resultsReleasedAt: true, package: { select: { courseId: true } } },
+      })
+      if (!ses) throw new TRPCError({ code: 'NOT_FOUND', message: 'Session not found' })
+      await assertCourseAccess(ses.package.courseId, ctx.user)
+      if (!ses.resultsReleasedAt) {
+        await prisma.examSession.update({
+          where: { id: input.sessionId },
+          data: { resultsReleasedAt: new Date() },
+        })
+        await prisma.auditLog.create({
+          data: {
+            userId: ctx.user.id,
+            action: 'RESULTS.RELEASED',
+            entityType: 'ExamSession',
+            entityId: input.sessionId,
+            diff: {},
+          },
+        })
+      }
+      return { released: true }
+    }),
+
+  /**
+   * getMyResult - layar hasil mahasiswa SETELAH submit (join menolak
+   * revisit). Skor + breakdown hanya bila hasil sudah dirilis pengampu;
+   * sebelum rilis: released=false dan skor/breakdown = null (jujur).
+   */
+  getMyResult: roleProcedure(['STUDENT'])
+    .input(z.object({ sessionId: z.string().cuid() }))
+    .query(async ({ ctx, input }) => {
+      const attempt = await prisma.examAttempt.findUnique({
+        where: { sessionId_studentId: { sessionId: input.sessionId, studentId: ctx.user.id } },
+        select: {
+          status: true,
+          score: true,
+          scoreBreakdown: true,
+          submittedAt: true,
+        },
+      })
+      if (!attempt) throw new TRPCError({ code: 'NOT_FOUND', message: 'Attempt not found' })
+      if (!['SUBMITTED', 'GRADED', 'DISQUALIFIED'].includes(attempt.status)) {
+        throw new TRPCError({ code: 'PRECONDITION_FAILED', message: 'Ujian belum selesai' })
+      }
+      const ses = await prisma.examSession.findUniqueOrThrow({
+        where: { id: input.sessionId },
+        select: {
+          resultsReleasedAt: true,
+          package: { select: { title: true, settings: true } },
+        },
+      })
+      const show =
+        ses.resultsReleasedAt != null && examSettingsSchema.parse(ses.package.settings).showScore
+      return {
+        title: ses.package.title,
+        status: attempt.status,
+        submittedAt: attempt.submittedAt?.toISOString() ?? null,
+        released: show,
+        score: show ? attempt.score : null,
+        breakdown: show ? attempt.scoreBreakdown : null,
+      }
     }),
 })
 

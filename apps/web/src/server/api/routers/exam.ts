@@ -346,8 +346,11 @@ export const examRouter = router({
 
     return sessions.map((s) => {
       const attempt = bySession.get(s.id)
-      return {
-        id: s.id,
+      // Bocor-skor gate: skor hanya lewat bila hasil dirilis pengampu
+      // DAN paket dikonfigurasi tampilkan skor.
+      const released = s.resultsReleasedAt != null
+      const showScore = released && examSettingsSchema.parse(s.package.settings).showScore
+      return {        id: s.id,
         title: `${s.package.course.code} · ${s.package.title}`,
         room: s.room.name,
         startAt: s.schedule.startAt,
@@ -356,11 +359,12 @@ export const examRouter = router({
         /** Window join terbuka? join tetap menolak sebelum/lewat window. */
         isOpen: s.schedule.startAt <= now && now <= s.schedule.endAt,
         attemptStatus: attempt?.status ?? null,
-        score: attempt?.score ?? null,
+        /** null = belum dirilis / dikonfigurasi sembunyi (jujur, bukan 0). */
+        score: showScore ? (attempt?.score ?? null) : null,
+        released,
       }
     })
   }),
-
   /**
    * join — PRD §7: join(sessionId, password?) → { attemptId, wsToken, config }
    * The full production path (PRD §8.1):
@@ -498,7 +502,7 @@ export const examRouter = router({
         studentName: ctx.user.name,
         layout: (attempt.layout as Layout | null) ?? undefined,
         config: {
-          showScore: settings.showScore,
+          showScore: settings.showScore && session.resultsReleasedAt != null,
           allowReview: settings.allowReview,
           allowBackNav: settings.allowBackNav,
           requireFullscreen: settings.requireFullscreen,

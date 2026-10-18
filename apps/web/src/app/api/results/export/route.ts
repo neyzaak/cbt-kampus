@@ -49,7 +49,7 @@ export async function GET(req: Request) {
   }
 
   const head = ['NIM', 'Nama', 'Status', 'Skor', 'Esai_ternilai', 'Esai_total', 'Waktu_kirim']
-  const body = rows.map((r) =>
+  const body = rows.rows.map((r) =>
     [
       r.nim,
       r.name,

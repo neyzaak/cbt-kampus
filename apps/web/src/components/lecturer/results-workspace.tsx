@@ -65,6 +65,7 @@ export function ResultsWorkspace({ sessions }: { sessions: SessionLite[] }) {
     { enabled: !!sessionId },
   )
   const queue = api.grading.getEssayQueue.useQuery({ sessionId }, { enabled: !!sessionId })
+  const release = api.grading.releaseResults.useMutation()
   const grade = api.grading.gradeEssay.useMutation({
     onSuccess: () => {
       void results.refetch()
@@ -106,14 +107,46 @@ export function ResultsWorkspace({ sessions }: { sessions: SessionLite[] }) {
         </select>
       </label>
 
-      {sessionId && results.data && results.data.length > 0 && (
-        <a
-          href={`/api/results/export?sessionId=${encodeURIComponent(sessionId)}`}
-          className="inline-flex max-w-md items-center justify-center gap-1 rounded-lg px-space-md py-2 text-label-md bg-action/10 text-action shadow-elev-1 transition-colors hover:bg-action/[0.15]"
-        >
-          <span className="material-symbols-outlined text-[18px]">download</span>
-          Ekspor CSV
-        </a>
+      {/* Rilis + Ekspor: aksi sesi */}
+      {sessionId && results.data && results.data.rows.length > 0 && (
+        <div className="flex flex-wrap items-center gap-space-md">
+          <a
+            href={`/api/results/export?sessionId=${encodeURIComponent(sessionId)}`}
+            className="inline-flex items-center gap-1 rounded-lg px-space-md py-2 text-label-md bg-action/10 text-action shadow-elev-1 transition-colors hover:bg-action/[0.15]"
+          >
+            <span className="material-symbols-outlined text-[18px]">download</span>
+            Ekspor CSV
+          </a>
+          {results.data.releasedAt ? (
+            <span className="inline-flex items-center gap-1 rounded-lg bg-surface-container px-space-md py-2 text-label-md text-pine">
+              <span className="material-symbols-outlined text-[18px]">done_all</span>
+              Skor dirilis ke mahasiswa
+              {new Date(results.data.releasedAt).toLocaleString('id-ID')}
+            </span>
+          ) : (
+            <button
+              type="button"
+              disabled={release.isPending}
+              onClick={() =>
+                release.mutate(
+                  { sessionId },
+                  {
+                    onSuccess: () => results.refetch(),
+                  },
+                )
+              }
+              className="inline-flex items-center gap-1 rounded-lg px-space-md py-2 text-label-md bg-action text-white shadow-elev-1 transition-colors hover:bg-primary-container disabled:opacity-60"
+            >
+              <span className="material-symbols-outlined text-[18px]">campaign</span>
+              {release.isPending ? 'Merilis…' : 'Rilis Skor ke Mahasiswa'}
+            </button>
+          )}
+          {release.isError && (
+            <span className="text-label-sm text-destructive" role="alert">
+              {release.error.message}
+            </span>
+          )}
+        </div>
       )}
 
       {/* Dasbor hasil */}
@@ -127,12 +160,12 @@ export function ResultsWorkspace({ sessions }: { sessions: SessionLite[] }) {
             {results.error.message}
           </p>
         )}
-        {results.data && results.data.length === 0 && (
+        {results.data && results.data.rows.length === 0 && (
           <p className="mt-2 text-body-sm text-on-surface-variant">
             Belum ada peserta yang masuk sesi ini.
           </p>
         )}
-        {results.data && results.data.length > 0 && (
+        {results.data && results.data.rows.length > 0 && (
           <div className="mt-2 overflow-x-auto">
             <table className="w-full text-left text-body-sm">
               <thead>
@@ -146,7 +179,7 @@ export function ResultsWorkspace({ sessions }: { sessions: SessionLite[] }) {
                 </tr>
               </thead>
               <tbody>
-                {results.data.map((r: ResultRow) => (
+                {results.data.rows.map((r: ResultRow) => (
                   <tr key={r.attemptId} className="border-b border-outline-variant/20">
                     <td className="py-2 pr-3 font-mono text-[12px]">{r.nim ?? '—'}</td>
                     <td className="py-2 pr-3">{r.name ?? '—'}</td>

@@ -205,7 +205,7 @@ model QuestionVersion {
   /// Type-specific payload: choices, matching pairs, ordering items, blanks.
   options     Json
   /// Type-specific key: correct ids, regex list, essay rubric. NEVER sent to
-  /// the participant client — grading reads this server-side only.
+  /// the participant client - grading reads this server-side only.
   answerKey   Json
   explanation String?     @db.Text
   difficulty  Int // 1–5 (PRD §4.1 tagging)
@@ -334,11 +334,15 @@ model Schedule {
 model ExamSession {
   id         String        @id @default(cuid())
   scheduleId String
-  /// Denormalized from schedule — the proctor grid and player resolve the
+  /// Denormalized from schedule - the proctor grid and player resolve the
   /// package without a join hop on the hot path.
   packageId  String
   roomId     String
   proctorId  String?
+  /// Release-gate hasil ke mahasiswa (PRD A4.2 + A4.7): null = belum
+  /// dirilis (skor tidak tampil di sisi mahasiswa); diisi oleh
+  /// grading.releaseResults (diaudit).
+  resultsReleasedAt DateTime?
   status     SessionStatus @default(SCHEDULED)
   startedAt  DateTime?
   endedAt    DateTime?
