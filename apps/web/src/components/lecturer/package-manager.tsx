@@ -763,6 +763,13 @@ function PackageActions({ packageId, title }: { packageId: string; title: string
   })
   return (
     <div className="flex items-center gap-1">
+      <a
+        href={`/api/packages/${packageId}/seb`}
+        title={`Unduh konfigurasi Safe Exam Browser (.seb) — ${title}`}
+        className="flex size-9 items-center justify-center rounded-lg bg-surface-container text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface"
+      >
+        <span className="material-symbols-outlined text-[18px]">lock</span>
+      </a>
       <button
         type="button"
         title={`Klon paket - ${title}`}

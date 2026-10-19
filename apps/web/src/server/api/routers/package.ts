@@ -3,9 +3,9 @@
  * LECTURER/ADMIN gated + assertCourseAccess on every write.
  *
  * LIVE NOW: create — package + sections + version pins in ONE transaction
- * (partial packages can never exist).
- * STUB (Sprint 7): generateConfig (pembuat paket otomatis).
- * (list & update stub mati sudah DIHAPUS — tak pernah dipanggil UI.)
+ * (partial packages can never exist); update/addItem/removeItem (DRAFT saja);
+ * clone; delete; getContent. Konfigurasi SEB via GET route terpisah
+ * (/api/packages/[id]/seb) — unduhan file, bukan mutasi.
  *
  * Wire contracts live in @/lib/package-schemas (client-safe, shared with
  * the ExamPackageBuilder form).
@@ -361,12 +361,5 @@ export const packageRouter = router({
       })
 
       return { id: newId }
-    }),
-  generateConfig: LECTURER
-    .input(z.object({ packageId: z.string().cuid(), seb: z.boolean().default(true) }))
-    .mutation(async ({ input }) => {
-      // TODO(sprint-7): emit the .seb config for this exam (PRD §4.5 SEB).
-      void input
-      return null
     }),
 })
