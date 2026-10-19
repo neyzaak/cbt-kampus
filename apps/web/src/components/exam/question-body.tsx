@@ -6,8 +6,8 @@
  *   • semua tipe pilihan → string[] berisi id opsi terpilih;
  *   • ESSAY → string teks mentah.
  * Urutan opsi mengikuti optionOrder beku dari layout attempt (PRD §4.2),
- * bukan urutan penyusunan. Media (IMAGE/AUDIO) belum dirender — menunggu
- * penyimpanan objek MinIO aktif di dev.
+ * bukan urutan penyusunan. Media IMAGE/AUDIO/VIDEO dirender dari objek
+ * MinIO (mediaUrl di attempt layout).
  */
 import { cn } from '@/lib/utils'
 

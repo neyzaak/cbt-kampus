@@ -10,8 +10,8 @@
  *    yang menunggu manusia; skoring 0..points + umpan balik, recompute
  *    komposit terjadi di server.
  *
- * `releaseResults` masih stub di router (sprint-9b) — jadi tidak ada tombol
- * rilis palsu di sini; tombolnya lahir bareng implementasinya.
+ * `releaseResults` hidup (kolom resultsReleasedAt) — tombol Rilis Skor
+ * menotifikasi semua peserta sesi sekaligus.
  */
 import { useState } from 'react'
 import { api } from '@/api/trpc'
