@@ -45,6 +45,33 @@ export function ProctorDashboard({ courseTitle, room, endsAt, sessionId, initial
   const broadcast = api.proctor.broadcast.useMutation()
   const warn = api.proctor.warn.useMutation()
   const ping = api.proctor.ping.useMutation()
+  const lock = api.proctor.lockSession.useMutation({
+    onSuccess: () => {
+      setToast('Semua terminal dikunci')
+      void live.refetch()
+    },
+    onError: (e) => setToast(e.message),
+  })
+  const unlock = api.proctor.unlockSession.useMutation({
+    onSuccess: () => {
+      setToast('Kunci dibuka — peserta dilanjutkan')
+      void live.refetch()
+    },
+    onError: (e) => setToast(e.message),
+  })
+
+  const handleLock = () => {
+    if (!sessionId) return
+    const reason = prompt('Alasan kunci semua terminal (opsional):')
+    if (reason === null) return
+    lock.mutate({ sessionId, reason: reason.trim() || undefined })
+  }
+
+  const handleUnlock = () => {
+    if (!sessionId) return
+    if (!confirm('Buka kunci semua terminal? Peserta yang sempat dijeda akan dilanjutkan kembali.')) return
+    unlock.mutate({ sessionId })
+  }
   const forceSubmit = api.proctor.forceSubmit.useMutation({
     onSuccess: (d) => {
       setToast(d.alreadySubmitted ? 'Pengerjaan sudah tertutup sebelumnya.' : 'Pengerjaan didorong selesai — dinilai otomatis.')
@@ -259,10 +286,21 @@ export function ProctorDashboard({ courseTitle, room, endsAt, sessionId, initial
           </button>
           <button
             type="button"
-            title="Kunci Semua Terminal (stub — butuh WS gateway)"
-            className="flex items-center justify-center rounded-xl bg-panel-soft p-2.5 text-ink transition-colors hover:bg-panel-raised"
+            onClick={handleLock}
+            disabled={lock.isPending}
+            title="Kunci Semua Terminal (bekukan semua peserta yang aktif)"
+            className="flex items-center justify-center rounded-xl bg-panel-soft p-2.5 text-ink transition-colors hover:bg-panel-raised disabled:opacity-60"
           >
             <span className="material-symbols-outlined text-[20px]">lock_clock</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleUnlock}
+            disabled={unlock.isPending}
+            title="Buka Kunci Semua Terminal"
+            className="flex items-center justify-center rounded-xl bg-panel-soft p-2.5 text-ink transition-colors hover:bg-panel-raised disabled:opacity-60"
+          >
+            <span className="material-symbols-outlined text-[20px]">lock_open</span>
           </button>
         </div>
       </div>
