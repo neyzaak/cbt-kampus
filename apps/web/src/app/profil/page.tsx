@@ -137,12 +137,9 @@ export default async function ProfilPage() {
 
   const role = user.role as keyof typeof NAV_BY_ROLE
   const isStudent = role === 'STUDENT'
-  const nav: NavItem[] =
-    NAV_BY_ROLE[role] ??
-    [...ADMIN_NAV, { href: '/profil', label: 'Profil & Pengaturan', icon: 'account_circle' }]
-  if (!nav.some((n) => n.href === '/profil')) {
-    nav.push({ href: '/profil', label: 'Profil & Pengaturan', icon: 'account_circle' })
-  }
+  // Semua nav per-peran (dan fallback admin) sudah menyertakan /profil -
+  // tambahan kedua sebelumnya memunculkan link ganda "Profil & Pengaturan".
+  const nav: NavItem[] = NAV_BY_ROLE[role] ?? [...ADMIN_NAV]
 
   const stats = isStudent
     ? [
