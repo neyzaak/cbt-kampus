@@ -7,9 +7,10 @@
  * Sidebar (desktop) + topbar + slot konten. Ikon memakai Material Symbols
  * (dimuat via layout). Status server dicek berkala lewat /api/auth/providers.
  */
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
+import { api } from '@/api/trpc'
 import { cn } from '@/lib/utils'
 
 export type NavItem = {
@@ -150,33 +151,10 @@ export function AppShell({
             <span className="material-symbols-outlined text-[20px]">school</span>
           </div>
 
-          {/* Pencarian global */}
-          <label className="relative min-w-0 flex-1">
-            <span className="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-on-surface-variant" aria-hidden="true">
-              search
-            </span>
-            <input
-              type="search"
-              placeholder="Cari ruang ujian, paket soal, NIM mahasiswa, atau jadwal CBT..."
-              className="h-10 w-full rounded-full border border-transparent bg-surface-container pl-10 pr-4 text-body-md text-on-surface placeholder:text-outline focus:border-action focus:bg-surface-container-lowest focus:outline-none"
-            />
-          </label>
+          {/* Pencarian global — hasil lompat (sesi aktif / paket) */}
+          <HeaderQuickSearch />
 
-          <button
-            type="button"
-            title="Bantuan"
-            className="hidden size-10 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface sm:flex"
-          >
-            <span className="material-symbols-outlined text-[22px]" aria-hidden="true">help</span>
-          </button>
-          <button
-            type="button"
-            title="Notifikasi"
-            className="relative hidden size-10 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface sm:flex"
-          >
-            <span className="material-symbols-outlined text-[22px]" aria-hidden="true">notifications</span>
-            <span className="absolute right-2 top-2 size-2 rounded-full bg-error" aria-hidden="true" />
-          </button>
+          <NotificationsButton />
 
           <div className="hidden text-right sm:block">
             <p className="text-label-lg text-on-surface">{userName}</p>
@@ -192,6 +170,135 @@ export function AppShell({
 
         <main className="mx-auto w-full max-w-[1400px] p-space-md lg:p-space-lg">{children}</main>
       </div>
+    </div>
+  )
+}
+
+/**
+ * Pencarian global header: hasil lompatan dari search.quick (tRPC), aktif
+ * mulai 2 karakter. Chrome, bukan indeks penuh — cukup untuk per role.
+ */
+function HeaderQuickSearch() {
+  const [q, setQ] = useState('')
+  const [open, setOpen] = useState(false)
+  const boxRef = useRef<HTMLDivElement>(null)
+  const router = useRouter()
+  const debounced = useDebounce(q, 200)
+  const results = api.search.quick.useQuery({ q: debounced }, {
+    enabled: debounced.trim().length >= 2,
+  })
+
+  useEffect(() => {
+    const close = (e: MouseEvent) => {
+      if (!boxRef.current?.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('mousedown', close)
+    return () => document.removeEventListener('mousedown', close)
+  }, [])
+
+  return (
+    <div ref={boxRef} className="relative min-w-0 flex-1 sm:max-w-md">
+      <span
+        className="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-on-surface-variant"
+        aria-hidden="true"
+      >
+        search
+      </span>
+      <input
+        type="search"
+        value={q}
+        onChange={(e) => {
+          setQ(e.target.value)
+          setOpen(true)
+        }}
+        onFocus={() => setOpen(true)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            const first = results.data?.[0]
+            if (first) {
+              router.push(first.href)
+              setOpen(false)
+            }
+          }
+          if (e.key === 'Escape') setOpen(false)
+        }}
+        aria-label="Cari sesi aktif atau paket soal"
+        placeholder="Cari sesi aktif / paket soal…"
+        className="h-10 w-full rounded-full border border-transparent bg-surface-container pl-10 pr-4 text-body-md text-on-surface placeholder:text-outline focus:border-action focus:bg-surface-container-lowest focus:outline-none"
+      />
+      {open && q.trim().length >= 2 && (
+        <div className="absolute inset-x-0 top-12 z-50 overflow-hidden rounded-xl bg-panel shadow-elev-2">
+          {results.isPending && (
+            <p className="px-4 py-3 text-body-sm text-on-surface-variant">Mencari…</p>
+          )}
+          {results.isError ? (
+            <p className="px-4 py-3 text-body-sm text-error">{results.error.message}</p>
+          ) : results.data && results.data.length > 0 ? (
+            <ul>
+              {results.data.map((r) => (
+                <li key={r.href + r.label}>
+                  <Link
+                    href={r.href}
+                    onClick={() => setOpen(false)}
+                    className="block px-4 py-2.5 transition-colors hover:bg-surface-container"
+                  >
+                    <span className="block truncate text-label-lg font-medium text-on-surface">
+                      {r.label}
+                    </span>
+                    <span className="text-label-sm text-on-surface-variant">{r.sub}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="px-4 py-3 text-body-sm text-on-surface-variant">
+              Tidak ada hasil untuk “{q.trim()}”.
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function useDebounce<T>(value: T, ms: number): T {
+  const [debounced, setDebounced] = useState(value)
+  useEffect(() => {
+    const id = setTimeout(() => setDebounced(value), ms)
+    return () => clearTimeout(id)
+  }, [value, ms])
+  return debounced
+}
+
+/**
+ * Bantuan + Notifikasi: popover jujur (bukan titik merah palsu). Tidak ada
+ * tabel notifikasi di schema — bell menampilkan keadaan kosong nyata.
+ */
+function NotificationsButton() {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="relative hidden sm:block">
+      <button
+        type="button"
+        title="Notifikasi"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="flex size-10 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"
+      >
+        <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
+          notifications
+        </span>
+      </button>
+      {open && (
+        <div className="absolute right-0 top-12 z-50 w-64 overflow-hidden rounded-xl bg-panel shadow-elev-2">
+          <p className="border-b border-line px-3 py-2 text-label-lg font-semibold text-on-surface">
+            Notifikasi
+          </p>
+          <p className="px-3 py-3 text-body-sm text-on-surface-variant">
+            Belum ada notifikasi. Pengumuman proktor muncul langsung dalam ujian.
+          </p>
+        </div>
+      )}
     </div>
   )
 }

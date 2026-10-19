@@ -19,6 +19,8 @@ export const examSettingsSchema = z.object({
   /** 0 = unlimited; force-submit after N fullscreen exits (PRD §4.5). */
   fullscreenExitLimit: z.number().int().min(0).default(3),
   ipWhitelist: z.array(z.string().min(1)).default([]),
+  /** Lembar acuan (tab "Reference" di player) — teks datar, maks 5000. */
+  referenceText: z.string().trim().max(5000).optional(),
 })
 
 export type ExamSettings = z.infer<typeof examSettingsSchema>

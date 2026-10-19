@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Root router — the app-wide contract, NAMESPACED per feature.
  * router({ ... }) — NOT mergeRouters: mergeRouters flattens procedure names
  * and breaks client paths like api.exam.join. The inferred `AppRouter` type
@@ -12,6 +12,7 @@ import { proctorRouter } from './routers/proctor'
 import { gradingRouter } from './routers/grading'
 import { adminRouter } from './routers/admin'
 import { scheduleRouter } from './routers/schedule'
+import { searchRouter } from './routers/search'
 
 export const appRouter = router({
   exam: examRouter,
@@ -21,6 +22,7 @@ export const appRouter = router({
   grading: gradingRouter,
   admin: adminRouter,
   schedule: scheduleRouter,
+  search: searchRouter,
 })
 
 export type AppRouter = typeof appRouter

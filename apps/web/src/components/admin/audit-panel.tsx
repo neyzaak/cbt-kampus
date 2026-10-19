@@ -58,7 +58,7 @@ export function AuditPanel() {
 
       {jobs.length === 0 ? (
         <p className="rounded-lg bg-surface-container-low p-space-md text-body-sm text-on-surface-variant">
-          Tidak ada pengiriman SIAKAD yang gagal �?" antrean sehat.
+          Tidak ada pengiriman SIAKAD yang gagal &mdash; antrean sehat.
         </p>
       ) : (
         <div className="flex flex-col gap-2">

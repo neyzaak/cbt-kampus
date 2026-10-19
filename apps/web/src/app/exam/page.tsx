@@ -100,6 +100,8 @@ function ExamEntry() {
       allowBackNav: d.config.allowBackNav,
       requireFullscreen: d.config.requireFullscreen,
       fullscreenExitLimit: d.config.fullscreenExitLimit,
+      allowReview: d.config.allowReview,
+      referenceText: d.config.referenceText ?? undefined,
     },
     // Layout beku dibentuk saat join; cast dari JsonValue.
     layout: d.layout as unknown as ExamPlayerBootstrap['layout'],
@@ -184,6 +186,17 @@ function LiveAttempt({
           />
         )
       }}
+      // Tab Reference: hanya muncul bila pengampu mengisi lembar acuan.
+      referenceTitle={bootstrap.config.referenceText ? 'Lembar Acuan Ujian' : undefined}
+      // Tab Review: konten soal (stem/tipe/points) untuk daftar tinjauan.
+      reviewContent={
+        new Map(
+          [...contentBy.entries()].map(([id, q]) => [
+            id,
+            { type: String(q.type), stem: q.stem, points: Number(q.points ?? 0) },
+          ]),
+        )
+      }
       onSubmitted={(r) => setResult(r)}
     />
   )

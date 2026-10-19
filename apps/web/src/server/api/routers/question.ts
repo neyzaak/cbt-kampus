@@ -187,13 +187,75 @@ export const questionRouter = router({
     return { id: input.questionId, versionId, version: nextVersionNumber }
   }),
 
-  delete: LECTURER
+  /**
+   * get — satu soal (versi saat ini) untuk prafill editor mode edit.
+   * answerKey dikembalikan karena ini endpoint pengarang (bukan peserta).
+   */
+  get: LECTURER
     .input(z.object({ questionId: z.string().cuid() }))
-    .mutation(async ({ input }) => {
-      // TODO(sprint-4): refuse when pinned in any package (FK Restrict
-      // already backs this at the DB level); audit QUESTION.DELETED.
-      void input
-      return null
+    .query(async ({ ctx, input }) => {
+      const q = await prisma.question.findUnique({
+        where: { id: input.questionId },
+        select: {
+          id: true,
+          courseId: true,
+          currentVersion: {
+            select: {
+              version: true,
+              type: true,
+              stem: true,
+              options: true,
+              answerKey: true,
+              explanation: true,
+              media: true,
+              difficulty: true,
+              bloom: true,
+              tags: true,
+            },
+          },
+        },
+      })
+      if (!q?.currentVersion) throw new TRPCError({ code: 'NOT_FOUND', message: 'Question not found' })
+      await assertCourseAccess(q.courseId, ctx.user)
+      const v = q.currentVersion
+      return {
+        id: q.id,
+        version: v.version,
+        type: v.type as string,
+        stem: v.stem,
+        optionsJson: v.options as unknown,
+        answerKeyJson: v.answerKey as unknown,
+        explanation: v.explanation,
+        media: (v.media ?? []) as unknown[],
+        difficulty: v.difficulty,
+        bloom: v.bloom as string | null,
+        tags: v.tags,
+      }
+    }),
+
+  /**
+   * versions — riwayat versi satu soal untuk dropdown editor (PRD 4.1:
+   * versi terkunci; paket mem-pin id versi, jadi riwayat tak pernah hilang).
+   */
+  versions: LECTURER
+    .input(z.object({ questionId: z.string().cuid() }))
+    .query(async ({ ctx, input }) => {
+      const q = await prisma.question.findUnique({
+        where: { id: input.questionId },
+        select: { courseId: true, versions: {
+          orderBy: { version: 'desc' },
+          select: { id: true, version: true, type: true, createdAt: true, stem: true },
+        } },
+      })
+      if (!q) throw new TRPCError({ code: 'NOT_FOUND', message: 'Question not found' })
+      await assertCourseAccess(q.courseId, ctx.user)
+      return q.versions.map((v) => ({
+        id: v.id,
+        version: v.version,
+        type: v.type as string,
+        createdAt: v.createdAt.toISOString(),
+        stem: v.stem.slice(0, 140),
+      }))
     }),
 
   /**

@@ -4,7 +4,8 @@
  *
  * LIVE NOW: create — package + sections + version pins in ONE transaction
  * (partial packages can never exist).
- * STUBS (Sprint 4): list, update, delete, clone; generateConfig (Sprint 7).
+ * STUB (Sprint 7): generateConfig (pembuat paket otomatis).
+ * (list & update stub mati sudah DIHAPUS — tak pernah dipanggil UI.)
  *
  * Wire contracts live in @/lib/package-schemas (client-safe, shared with
  * the ExamPackageBuilder form).
@@ -20,14 +21,6 @@ import { roleProcedure, router } from '../trpc'
 const LECTURER = roleProcedure(['LECTURER', 'ADMIN', 'SUPER_ADMIN'])
 
 export const packageRouter = router({
-  list: LECTURER
-    .input(z.object({ courseId: z.string().cuid() }))
-    .query(async ({ input }) => {
-      // TODO(sprint-4): packages with section/question counts + status filter.
-      void input
-      return [] as unknown[]
-    }),
-
   /**
    * create — PRD §4.2: sections with per-section config (timer, shuffle
    * questions/options, pick-N) + EXACT question-version pins.
@@ -146,15 +139,6 @@ export const packageRouter = router({
           points: q.points.toNumber(),
         })),
       }))
-    }),
-
-  update: LECTURER
-    .input(packageCreateInput.partial().extend({ packageId: z.string().cuid() }))
-    .mutation(async ({ input }) => {
-      // TODO(sprint-4): bump package.version on republish; PUBLISHED
-      // packages may only change settings, never pinned sections.
-      void input
-      return null
     }),
 
   delete: LECTURER

@@ -6,12 +6,12 @@
  * heartbeat) ke komponen presentational baru.
  *
  * Belum termasuk (sprint berikutnya): gate layar penuh saat requireFullscreen,
- * konten soal nyata (getAttempt), Review/Reference panel.
+ * konten soal nyata (getAttempt) — Review/Reference panel sudah live.
  */
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { api } from '@/api/trpc'
 import { formatClock } from '@/lib/clock'
-import { Card, CardContent } from '@/components/ui/card'
+import { cn } from '@/lib/utils'
 import { useAntiCheat, type AntiCheatViolation } from './hooks/use-anti-cheat'
 import { useAutoSave, type AnswerMap, type DraftAnswer } from './hooks/use-auto-save'
 import { useCountdown } from './hooks/use-countdown'
@@ -36,6 +36,10 @@ export type ExamPlayerBootstrap = {
     allowBackNav: boolean
     requireFullscreen: boolean
     fullscreenExitLimit: number
+    /** Tab Review dinonaktifkan pengampu (PRD 4.2). */
+    allowReview?: boolean
+    /** Lembar acuan — Reference tab disembunyikan bila kosong. */
+    referenceText?: string
   }
   layout: {
     sections: Array<{
@@ -69,6 +73,8 @@ type ExamPlayerProps = {
   /** Kartu lembar acuan di palet (referensi: "Tabel Kompleksitas"). */
   referenceTitle?: string
   referenceSubtitle?: string
+  /** Konten soal (dari getAttempt) untuk tab Review — stem + tipe + points. */
+  reviewContent?: Map<string, { type: string; stem: string; points: number }>
 }
 
 function isAnswered(value: unknown): boolean {
@@ -81,6 +87,7 @@ export function ExamPlayer({
   onSubmitted,
   referenceTitle,
   referenceSubtitle,
+  reviewContent,
 }: ExamPlayerProps) {
   const { attemptId, config, layout } = bootstrap
   const endsAtMs = useMemo(() => new Date(bootstrap.endsAt).getTime(), [bootstrap.endsAt])
@@ -304,6 +311,8 @@ export function ExamPlayer({
         userId={bootstrap.nim}
         onSubmit={() => setConfirmOpen(true)}
         submitDisabled={submitting}
+        showReference={!!bootstrap.config.referenceText}
+        showReview={bootstrap.config.allowReview ?? false}
       />
 
       <SessionBar
@@ -361,14 +370,21 @@ export function ExamPlayer({
         </div>
       ) : (
         <div className="mx-auto w-full max-w-[1440px] px-gutter py-space-lg">
-          <Card>
-            <CardContent className="p-space-xl">
-              <p className="text-body-md text-ink-soft">
-                Tab {activeTab === 'reference' ? 'Reference (lembar acuan)' : 'Review (tinjau jawaban)'} —
-                tersedia pada sprint berikutnya.
-              </p>
-            </CardContent>
-          </Card>
+          <div className="mx-auto max-w-3xl">
+            {activeTab === 'reference' ? (
+              <ReferencePanel text={bootstrap.config.referenceText ?? ''} />
+            ) : (
+              <ReviewPanel
+                sections={sections}
+                content={reviewContent}
+                onJump={(id) => {
+                  setActiveTab('exam')
+                  jumpTo(id)
+                }}
+                disabled={submitting}
+              />
+            )}
+          </div>
         </div>
       )}
 
@@ -421,6 +437,107 @@ export function ExamPlayer({
           <span>© 2026 Kampus CBT Platform. University Assessment Division.</span>
         </div>
       </footer>
+    </div>
+  )
+}
+
+/** Tab Reference: lembar acuan pengampu (settings.referenceText, beku saat join). */
+function ReferencePanel({ text }: { text: string }) {
+  return (
+    <div className="rounded-xl bg-panel p-space-lg shadow-elev-1">
+      <h2 className="flex items-center gap-2 text-title-lg font-semibold text-ink">
+        <span className="material-symbols-outlined text-[22px] text-action">menu_book</span>
+        Lembar Acuan
+      </h2>
+      {text ? (
+        <p className="mt-3 whitespace-pre-wrap font-body-md text-[15px] leading-relaxed text-ink">
+          {text}
+        </p>
+      ) : (
+        <p className="mt-3 font-body-md text-body-md text-ink-soft">
+          Belum ada lembar acuan untuk ujian ini.
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** Tab Review: tinjau semua soal & status jawaban; klik untuk lompat. */
+function ReviewPanel({
+  sections,
+  content,
+  onJump,
+  disabled,
+}: {
+  sections: Array<{ id: string; title: string; questions: Array<{ questionVersionId: string; answered: boolean; flagged: boolean }> }>
+  content: ExamPlayerProps['reviewContent']
+  onJump: (questionVersionId: string) => void
+  disabled: boolean
+}) {
+  let n = 0
+  return (
+    <div className="overflow-hidden rounded-xl bg-panel shadow-elev-1">
+      <div className="flex items-center gap-2 border-b border-line p-space-md">
+        <span className="material-symbols-outlined text-[20px] text-action">fact_check</span>
+        <h2 className="text-title-md font-semibold text-ink">Tinjau Jawaban</h2>
+      </div>
+      <div className="flex flex-col">
+        {sections.map((s) => (
+          <div key={s.id} className="border-b border-line last:border-b-0">
+            <p className="bg-panel-dim px-space-md py-1.5 text-label-md font-semibold uppercase tracking-wide text-ink-soft">
+              {s.title}
+            </p>
+            {s.questions.map((q) => {
+              const meta = content?.get(q.questionVersionId)
+              n += 1
+              return (
+                <button
+                  key={q.questionVersionId}
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => onJump(q.questionVersionId)}
+                  className={cn(
+                    'flex w-full items-center gap-3 px-space-md py-2.5 text-left transition-colors hover:bg-panel-dim disabled:opacity-50',
+                  )}
+                >
+                  <span className="w-7 shrink-0 text-right text-label-md font-semibold text-ink-soft">
+                    #{n}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-body-sm text-[15px] text-ink">
+                      {meta?.stem ?? '(konten soal dimuat…)'}
+                    </span>
+                    <span className="text-label-sm text-ink-soft">
+                      {meta ? `Bobot ${meta.points}` : ''}
+                    </span>
+                  </span>
+                  {q.flagged && (
+                    <span
+                      className="shrink-0 rounded-full bg-primary-fixed px-2 py-0.5 text-label-sm font-semibold text-action"
+                      title="Ditandai tinjau"
+                    >
+                      <span className="material-symbols-outlined align-middle text-[14px]">
+                        flag
+                      </span>{' '}
+                      Ditandai
+                    </span>
+                  )}
+                  <span
+                    className={cn(
+                      'shrink-0 rounded-full px-2 py-0.5 text-label-sm font-semibold',
+                      q.answered
+                        ? 'bg-secondary-container text-on-secondary-container'
+                        : 'bg-surface-container text-ink-soft',
+                    )}
+                  >
+                    {q.answered ? 'Terjawab' : 'Kosong'}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

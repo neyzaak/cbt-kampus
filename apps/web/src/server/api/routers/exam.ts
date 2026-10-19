@@ -508,6 +508,8 @@ export const examRouter = router({
           requireFullscreen: settings.requireFullscreen,
           fullscreenExitLimit: settings.fullscreenExitLimit,
           photoVerification: settings.photoVerification,
+          /** Lembar acuan (tab Reference) - dibekukan ikut config saat join. */
+          referenceText: settings.referenceText,
           sections: ((attempt.layout as Layout | null)?.sections ?? []).map((s) => ({
             id: s.sectionId,
             title: s.title,

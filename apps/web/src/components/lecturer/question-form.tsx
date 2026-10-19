@@ -10,7 +10,7 @@
  * Mode preview (tanpa courseId): konten contoh terisi, aksi simpan hanya
  * memvalidasi (tidak ada keberhasilan palsu). Mode live: create/update nyata.
  */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { api } from '@/api/trpc'
 import { cn } from '@/lib/utils'
@@ -142,6 +142,68 @@ export function QuestionForm({ courseId, questionId, courseName = 'IF202 - Struk
   const create = api.question.create.useMutation()
   const update = api.question.update.useMutation()
   const saving = create.isPending || update.isPending
+
+  // ── Mode edit: prafill dari versi saat ini (question.get) ────────────────
+  const utils = api.useUtils()
+  const loaded = api.question.get.useQuery(
+    { questionId: questionId! },
+    { enabled: !isDemo && !!questionId },
+  )
+  /** Inversi buildDraft() per tipe — versi tersimpan = draft yang sama. */
+  function applyLoaded(d: NonNullable<typeof loaded.data>) {
+    setType(d.type as FormType)
+    setStem(d.stem)
+    setExplanation(d.explanation ?? '')
+    setTags(d.tags)
+    setDifficulty(d.difficulty)
+    setBloom((d.bloom ?? '') as BloomLevelValue | '')
+    setMedia(d.media as MediaRef[])
+    const key = (d.answerKeyJson ?? {}) as Record<string, unknown>
+    const opts = (Array.isArray(d.optionsJson) ? d.optionsJson : []) as Array<{ id?: string; text?: string; side?: string }>
+    if (d.type === 'ESSAY') {
+      setRubric(String(key.rubric ?? ''))
+      setCriteria([])
+      setOptions([])
+      setCorrectIds([])
+      setPairs([])
+    } else if (d.type === 'MATCHING') {
+      const rights = opts.filter((o) => o.side === 'right')
+      setPairs(
+        opts
+          .filter((o) => o.side === 'left')
+          .map((o) => {
+            const rightId = String((key.pairs as Record<string, string>)?.[o.id!] ?? '')
+            return {
+              id: o.id!,
+              left: o.text ?? '',
+              rightId,
+              right: rights.find((r) => r.id === rightId)?.text ?? '',
+            }
+          }),
+      )
+      setOptions([])
+      setCorrectIds([])
+      setRubric('')
+    } else if (d.type === 'ORDERING') {
+      // Urutan simpan = kunci jawaban; tampilkan dalam urutan itu.
+      const byId = new Map(opts.map((o) => [String(o.id), String(o.text ?? '')]))
+      const ids = (key.orderIds as string[] | undefined) ?? opts.map((o) => String(o.id))
+      setOptions(ids.map((id) => ({ id, text: byId.get(id) ?? '' })))
+      setCorrectIds([])
+    } else if (d.type === 'FILL_BLANK') {
+      setOptions(((key.answers as string[] | undefined) ?? []).map((t) => ({ id: crypto.randomUUID(), text: t })))
+      setCorrectIds([])
+    } else {
+      setOptions(opts.map((o) => ({ id: String(o.id), text: String(o.text ?? '') })))
+      setCorrectIds(((key.optionIds as string[] | undefined) ?? []).map(String).filter(Boolean))
+    }
+    setIssues([])
+  }
+  const prefillKey = loaded.data ? `${loaded.data.id}:${loaded.data.version}` : null
+  useEffect(() => {
+    if (loaded.data) applyLoaded(loaded.data)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefillKey])
 
   // ── Interaksi ────────────────────────────────────────────────────────────
 
@@ -320,6 +382,8 @@ export function QuestionForm({ courseId, questionId, courseName = 'IF202 - Struk
       const saved = questionId
         ? await update.mutateAsync({ questionId, draft: parsed.data })
         : await create.mutateAsync({ courseId, draft: parsed.data })
+      // Daftar bank soal (panel kiri) ikut segar — versi baru masuk.
+      void utils.question.list.invalidate()
       setToast(
         questionId ? `Versi baru tersimpan (v${saved.version}).` : `Soal tersimpan (v${saved.version}).`,
       )
@@ -384,20 +448,7 @@ export function QuestionForm({ courseId, questionId, courseName = 'IF202 - Struk
               <span className="material-symbols-outlined text-[18px]">visibility</span>
               <span className="hidden sm:inline">Pratinjau Siswa</span>
             </Link>
-            <button
-              type="button"
-              title="Riwayat Versi Soal (menyusul)"
-              className="rounded-lg bg-surface-container-low p-2 text-on-surface-variant transition-all hover:bg-surface-container hover:text-on-surface"
-            >
-              <span className="material-symbols-outlined text-[20px]">history</span>
-            </button>
-            <button
-              type="button"
-              title="Pengaturan Soal (menyusul)"
-              className="rounded-lg bg-surface-container-low p-2 text-on-surface-variant transition-all hover:bg-surface-container hover:text-on-surface"
-            >
-              <span className="material-symbols-outlined text-[20px]">settings</span>
-            </button>
+            {questionId && <QuestionVersionsButton questionId={questionId} />}
           </div>
         </div>
       </section>
@@ -1099,6 +1150,52 @@ export function QuestionForm({ courseId, questionId, courseName = 'IF202 - Struk
           >
             <span className="material-symbols-outlined text-[16px]">close</span>
           </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Riwayat Versi (mode edit): daftar versi soal — data nyata per pin paket tetap. */
+function QuestionVersionsButton({ questionId }: { questionId: string }) {
+  const [open, setOpen] = useState(false)
+  const versions = api.question.versions.useQuery({ questionId })
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        title="Riwayat Versi Soal"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="rounded-lg bg-surface-container-low p-2 text-on-surface-variant transition-all hover:bg-surface-container hover:text-on-surface"
+      >
+        <span className="material-symbols-outlined text-[20px]">history</span>
+      </button>
+      {open && (
+        <div className="absolute right-0 top-11 z-50 max-h-96 w-80 overflow-y-auto rounded-xl bg-surface-container-lowest p-space-md shadow-elev-3">
+          <p className="mb-2 text-label-md font-semibold text-on-surface">Riwayat Versi</p>
+          {versions.isPending && (
+            <p className="text-body-sm text-on-surface-variant">Memuat…</p>
+          )}
+          {versions.data && versions.data.length > 0 && (
+            <ul className="flex flex-col gap-2">
+              {versions.data.map((v) => (
+                <li
+                  key={v.id}
+                  className="rounded-lg bg-surface-container-low p-2.5 text-label-sm text-on-surface-variant"
+                >
+                  <span className="font-semibold text-on-surface">
+                    v{v.version} - {v.type}
+                  </span>{' '}
+                  <span className="text-[11px]">
+                    {new Date(v.createdAt).toLocaleString('id-ID')}
+                  </span>
+                  <p className="mt-1 line-clamp-2 text-on-surface">{v.stem}</p>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
     </div>

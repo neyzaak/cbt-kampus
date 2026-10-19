@@ -216,6 +216,8 @@ function CreatePackage({
   const [allowBackNav, setAllowBackNav] = useState(true)
   const [requireFullscreen, setRequireFullscreen] = useState(true)
   const [showScore, setShowScore] = useState(false)
+  const [allowReview, setAllowReview] = useState(false)
+  const [referenceText, setReferenceText] = useState('')
   const [picked, setPicked] = useState<Set<string>>(new Set())
 
   const create = api.package.create.useMutation({
@@ -223,6 +225,9 @@ function CreatePackage({
       setTitle('')
       setDescription('')
       setPassword('')
+      setReferenceText('')
+      setShowScore(false)
+      setAllowReview(false)
       setPicked(new Set())
       router.refresh()
     },
@@ -242,13 +247,14 @@ function CreatePackage({
     if (!courseId) return
     const settings: ExamSettings = {
       showScore,
-      allowReview: false,
+      allowReview,
       allowBackNav,
       requireFullscreen,
       sebLockdown: false,
       photoVerification: false,
       fullscreenExitLimit: 3,
       ipWhitelist: [],
+      ...(referenceText.trim() ? { referenceText: referenceText.trim() } : {}),
     }
     create.mutate({
       courseId,
@@ -332,6 +338,28 @@ function CreatePackage({
             className="size-4 accent-[#0037b0]"
           />
           Tampilkan skor (setelah dirilis)
+        </label>
+        <label className="flex items-center gap-2 text-label-md text-on-surface">
+          <input
+            type="checkbox"
+            checked={allowReview}
+            onChange={(e) => setAllowReview(e.target.checked)}
+            className="size-4 accent-[#0037b0]"
+          />
+          Izinkan tab tinjau (Review)
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-label-md text-on-surface-variant">
+            Lembar acuan ujian (opsional — tampil di tab Reference)
+          </span>
+          <textarea
+            rows={3}
+            maxLength={5000}
+            value={referenceText}
+            onChange={(e) => setReferenceText(e.target.value)}
+            placeholder="mis. Rumus kompleksitas: BST O(log n), array terurut O(log n)…"
+            className="rounded-lg bg-surface-container-low px-3 py-2 text-body-md text-on-surface outline-none"
+          />
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-label-md text-on-surface-variant">Kata sandi masuk (opsional)</span>

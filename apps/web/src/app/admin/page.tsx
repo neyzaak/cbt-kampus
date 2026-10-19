@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth'
 import { prisma } from '@cbt/db'
 import { authOptions } from '@/server/auth'
 import { AppShell, type NavItem } from '@/components/layout/app-shell'
-import { QuestionForm } from '@/components/lecturer/question-form'
+import { BankWorkspace } from '@/components/lecturer/bank-workspace'
 
 /**
  * /admin — beranda dosen (dilindungi middleware RBAC).
@@ -39,7 +39,10 @@ export default async function AdminPage() {
       nav={NAV}
     >
       {course ? (
-        <QuestionForm courseId={course.id} courseName={`${course.code} - ${course.name}`} />
+        <BankWorkspace
+          courseId={course.id}
+          courseName={`${course.code} - ${course.name}`}
+        />
       ) : (
         <div className="rounded-2xl bg-surface-container-lowest p-8 text-center shadow-elev-1">
           <span className="material-symbols-outlined text-[40px] text-on-surface-variant">

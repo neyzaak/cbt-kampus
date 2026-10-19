@@ -32,6 +32,10 @@ type PlayerHeaderProps = {
   userId?: string
   onSubmit: () => void
   submitDisabled?: boolean
+  /** Tab Reference hanya bila pengampu mengisi lembar acuan. */
+  showReference: boolean
+  /** Tab Review dinonaktifkan pengampu (PRD 4.2). */
+  showReview: boolean
 }
 
 const TABS: Array<{ id: PlayerTab; label: string }> = [
@@ -51,6 +55,8 @@ export function PlayerHeader({
   userId,
   onSubmit,
   submitDisabled = false,
+  showReference,
+  showReview,
 }: PlayerHeaderProps) {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-panel shadow-sm">
@@ -78,7 +84,7 @@ export function PlayerHeader({
         </div>
 
         <nav className="ml-2 hidden h-full items-center gap-1 md:flex" aria-label="Mode tampilan ujian">
-          {TABS.map((t) => (
+          {TABS.filter((t) => t.id === 'exam' || (t.id === 'reference' ? showReference : showReview)).map((t) => (
             <button
               key={t.id}
               type="button"
