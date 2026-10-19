@@ -10,7 +10,7 @@
  * Mode preview (tanpa courseId): konten contoh terisi, aksi simpan hanya
  * memvalidasi (tidak ada keberhasilan palsu). Mode live: create/update nyata.
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { api } from '@/api/trpc'
 import { cn } from '@/lib/utils'
@@ -205,6 +205,105 @@ export function QuestionForm({ courseId, questionId, courseName = 'IF202 - Struk
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prefillKey])
 
+  // ── Autosave draft WIP ke server (Sprint 4, QuestionDraft) ──────────────
+  const draftSave = api.question.saveDraft.useMutation()
+  const draftDelete = api.question.deleteDraft.useMutation()
+  const draftWip = api.question.getDraft.useQuery(
+    { courseId: courseId!, questionId },
+    { enabled: !isDemo && !!courseId },
+  )
+  /** Kunci WIP terakhir yang tersimpan — mencegah save bolak-balik tiap render. */
+  const lastSavedRef = useRef<string | null>(null)
+
+  function buildWip(): Record<string, unknown> {
+    return {
+      type,
+      stem,
+      explanation,
+      rubric,
+      tags,
+      difficulty,
+      bloom,
+      options,
+      correctIds,
+      pairs,
+      criteria,
+      media,
+    }
+  }
+
+  /** Inversi buildWip — restore state form dari payload tersimpan. */
+  function applyWip(w: Record<string, unknown>) {
+    if (typeof w.type === 'string' && TYPE_OPTIONS.some((o) => o.value === w.type)) {
+      setType(w.type as FormType)
+    }
+    if (typeof w.stem === 'string') setStem(w.stem)
+    if (typeof w.explanation === 'string') setExplanation(w.explanation)
+    if (typeof w.rubric === 'string') setRubric(w.rubric)
+    if (Array.isArray(w.tags)) setTags(w.tags.map(String))
+    if (typeof w.difficulty === 'number') {
+      setDifficulty(Math.min(5, Math.max(1, Math.round(w.difficulty))))
+    }
+    if (typeof w.bloom === 'string') setBloom(w.bloom as BloomLevelValue | '')
+    if (Array.isArray(w.options)) {
+      setOptions(
+        (w.options as Array<{ id?: unknown; text?: unknown }>)
+          .filter((o) => o && typeof o.id === 'string')
+          .map((o) => ({ id: String(o.id), text: String(o.text ?? '') })),
+      )
+    }
+    if (Array.isArray(w.correctIds)) setCorrectIds(w.correctIds.map(String))
+    if (Array.isArray(w.pairs)) {
+      setPairs(
+        (w.pairs as Array<Partial<Pair>>).map((p) => ({
+          id: String(p.id ?? crypto.randomUUID()),
+          left: String(p.left ?? ''),
+          rightId: String(p.rightId ?? crypto.randomUUID()),
+          right: String(p.right ?? ''),
+        })),
+      )
+    }
+    if (Array.isArray(w.criteria)) setCriteria(w.criteria.map(String))
+    if (Array.isArray(w.media)) setMedia(w.media as MediaRef[])
+    setIssues([])
+  }
+
+  // Restore WIP saat menyala ulang (crash/tab tertutup). Untuk soal yang
+  // sudah ada, tunggu prefill versi selesai — draft menimpanya.
+  const restoreKey = loaded.isLoading ? null : 'restore'
+  useEffect(() => {
+    const w = draftWip.data
+    if (!restoreKey || !w) return
+    applyWip(w)
+    lastSavedRef.current = JSON.stringify(buildWip())
+    setToast('Draft WIP dikembalikan dari server — belum dipublikasi.')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [restoreKey, draftWip.dataUpdatedAt])
+
+  // Debounced autosave: kirim tiap idle 2.5s bila WIP berubah.
+  const wipKey = isDemo || !courseId ? '' : JSON.stringify(buildWip())
+  useEffect(() => {
+    if (!wipKey) return
+    if (lastSavedRef.current === null) {
+      lastSavedRef.current = wipKey // baseline mount — jangan save kartu kosong
+      return
+    }
+    if (lastSavedRef.current === wipKey) return
+    const id = setTimeout(() => {
+      lastSavedRef.current = wipKey
+      draftSave.mutate(
+        { courseId: courseId!, questionId, payload: JSON.parse(wipKey) as Record<string, unknown> },
+        {
+          onSuccess: ({ savedAt }) => {
+            setToast(`Draft WIP tersimpan ${new Date(savedAt).toLocaleTimeString('id-ID')}.`)
+          },
+        },
+      )
+    }, 2500)
+    return () => clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wipKey])
+
   // ── Interaksi ────────────────────────────────────────────────────────────
 
   function changeType(next: FormType) {
@@ -384,6 +483,9 @@ export function QuestionForm({ courseId, questionId, courseName = 'IF202 - Struk
         : await create.mutateAsync({ courseId, draft: parsed.data })
       // Daftar bank soal (panel kiri) ikut segar — versi baru masuk.
       void utils.question.list.invalidate()
+      // Versi menggantikan WIP — slot draft tidak perlu disimpan kembali.
+      lastSavedRef.current = null
+      draftDelete.mutate({ courseId, questionId })
       setToast(
         questionId ? `Versi baru tersimpan (v${saved.version}).` : `Soal tersimpan (v${saved.version}).`,
       )
@@ -398,7 +500,19 @@ export function QuestionForm({ courseId, questionId, courseName = 'IF202 - Struk
       return
     }
     setIssues([])
-    setToast('Draft tetap di editor ini — belum ada endpoint draft di server (Sprint 4).')
+    if (isDemo || !courseId) {
+      setToast('Mode preview: draft tidak disimpan ke server.')
+      return
+    }
+    lastSavedRef.current = wipKey
+    draftSave.mutate(
+      { courseId, questionId, payload: JSON.parse(wipKey) as Record<string, unknown> },
+      {
+        onSuccess: ({ savedAt }) => {
+          setToast(`Draft tersimpan ${new Date(savedAt).toLocaleTimeString('id-ID')}.`)
+        },
+      },
+    )
   }
 
   const lockedOptions = type === 'TRUE_FALSE'

@@ -357,8 +357,81 @@ export const questionRouter = router({
       })
 
       return { created: created.length }
-    })
+    }),
     // Catatan: ekspor bank (CSV) lewat route handler /api/export/questions
     // (mutasi tRPC tidak cocok untuk unduhan file; QTI ditunda — langit-
     // langit tertulis di perencanaan fitur).
+
+  /**
+   * Autosave draft editor soal (Sprint 4): payload RAW (dosen sedang
+   * mengetik — skema penuh belum kelulusan), divalidasi ulang di sisi form
+   * saat restore. questionId kosong = soal baru.
+   */
+  saveDraft: LECTURER
+    .input(
+      z.object({
+        courseId: z.string().cuid(),
+        questionId: z.string().cuid().optional(),
+        payload: z.record(z.string(), z.unknown()),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      await assertCourseAccess(input.courseId, ctx.user)
+      const draft = await prisma.questionDraft.upsert({
+        where: {
+          authorId_courseId_questionId: {
+            authorId: ctx.user.id,
+            courseId: input.courseId,
+            questionId: input.questionId ?? '',
+          },
+        },
+        create: {
+          authorId: ctx.user.id,
+          courseId: input.courseId,
+          questionId: input.questionId ?? '',
+          payload: input.payload as Prisma.InputJsonValue,
+        },
+        update: { payload: input.payload as Prisma.InputJsonValue },
+      })
+      return { savedAt: draft.updatedAt }
+    }),
+
+  getDraft: LECTURER
+    .input(
+      z.object({
+        courseId: z.string().cuid(),
+        questionId: z.string().cuid().optional(),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      await assertCourseAccess(input.courseId, ctx.user)
+      const draft = await prisma.questionDraft.findUnique({
+        where: {
+          authorId_courseId_questionId: {
+            authorId: ctx.user.id,
+            courseId: input.courseId,
+            questionId: input.questionId ?? '',
+          },
+        },
+      })
+      return draft ? (draft.payload as Record<string, unknown>) : null
+    }),
+
+  deleteDraft: LECTURER
+    .input(
+      z.object({
+        courseId: z.string().cuid(),
+        questionId: z.string().cuid().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const count = await prisma.questionDraft.deleteMany({
+        where: {
+          authorId: ctx.user.id,
+          courseId: input.courseId,
+          questionId: input.questionId ?? '',
+        },
+      })
+      return { deleted: count.count }
+    }),
 })
