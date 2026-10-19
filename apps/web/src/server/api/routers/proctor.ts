@@ -31,6 +31,36 @@ const PROCTOR = roleProcedure(['PROCTOR', 'ADMIN', 'SUPER_ADMIN'])
 
 /** PRD §8.3: idle = online, but no answer activity for > 2 minutes. */
 const IDLE_MS = 2 * 60_000
+type DashStatus = 'ACTIVE' | 'IDLE' | 'DISCONNECTED' | 'SUBMITTED'
+
+/** Derivasi status + sisa detik - dipakai getDashboard & peek. */
+function deriveStatus(
+  a: { status: string; endsAt: Date },
+  live: boolean,
+  h: Record<string, string>,
+  now: number,
+): { status: DashStatus; remainingSec: number | null } {
+  const terminal =
+    a.status === 'SUBMITTED' || a.status === 'GRADED' || a.status === 'DISQUALIFIED'
+  if (terminal) return { status: 'SUBMITTED', remainingSec: null }
+  if (!live) return { status: 'DISCONNECTED', remainingSec: null }
+  // Anchored at join (writeAttemptCache) and refreshed by every saveAnswers -
+  // a fresh join is never "idle".
+  const lastAnswerMs = h.lastAnswerAt ? new Date(h.lastAnswerAt).getTime() : 0
+  const status: DashStatus =
+    lastAnswerMs && now - lastAnswerMs > IDLE_MS ? 'IDLE' : 'ACTIVE'
+  // Hash endsAt beats the PG row - extensions/pauses recompute it.
+  const endsAtMs = h.endsAt ? new Date(h.endsAt).getTime() : a.endsAt.getTime()
+  return { status, remainingSec: Math.max(0, Math.round((endsAtMs - now) / 1000)) }
+}
+
+/** qvId soal ke-pos (1-based) dari layout beku; null bila di luar rentang. */
+function layoutQuestionAt(layout: unknown, pos: number): string | null {
+  const sections = (layout as { sections?: Array<{ questions?: unknown[] }> } | null)?.sections
+  if (!sections) return null
+  const flat = sections.flatMap((s) => s.questions ?? [])
+  return (flat[pos - 1] as { questionVersionId?: string } | undefined)?.questionVersionId ?? null
+}
 
 /** Scope guard — loads the session and enforces proctor assignment. */
 async function requireProctorSession(sessionId: string, user: SessionUser) {
@@ -98,26 +128,7 @@ export const proctorRouter = router({
         const live = Number(res[i * 2]?.[1]) === 1
         const h = (res[i * 2 + 1]?.[1] ?? {}) as Record<string, string>
 
-        const terminal =
-          a.status === 'SUBMITTED' || a.status === 'GRADED' || a.status === 'DISQUALIFIED'
-        let status: 'ACTIVE' | 'IDLE' | 'DISCONNECTED' | 'SUBMITTED'
-        if (terminal) {
-          status = 'SUBMITTED'
-        } else if (!live) {
-          status = 'DISCONNECTED'
-        } else {
-          // Anchored at join (writeAttemptCache) and refreshed by every
-          // saveAnswers — a fresh join is never "idle".
-          const lastAnswerMs = h.lastAnswerAt ? new Date(h.lastAnswerAt).getTime() : 0
-          status = lastAnswerMs && now - lastAnswerMs > IDLE_MS ? 'IDLE' : 'ACTIVE'
-        }
-
-        // Hash endsAt beats the PG row — extensions/pauses recompute it.
-        const endsAtMs = h.endsAt ? new Date(h.endsAt).getTime() : a.endsAt.getTime()
-        const remainingSec =
-          status === 'ACTIVE' || status === 'IDLE'
-            ? Math.max(0, Math.round((endsAtMs - now) / 1000))
-            : null
+        const { status, remainingSec } = deriveStatus(a, live, h, now)
 
         return {
           attemptId: a.id,
@@ -144,6 +155,78 @@ export const proctorRouter = router({
    * getTimeline — discrete proctoring events for one attempt, newest first
    * (PRD §4.6 replay). Served by the [attemptId, timestamp] index.
    */
+  /**
+   * peek - "Intip Layar" (PRD A4.6, tanpa video streaming): kondisi live
+   * satu attempt dari cache Redis + layout beku, termasuk KONTEN soal yang
+   * sedang dibuka peserta (stem + opsi + media, TANPA answerKey). Polling
+   * 5 dtk dari modal dashboard - murah (1 query PG + 1 pipeline Redis).
+   */
+  peek: PROCTOR
+    .input(z.object({ attemptId: z.string().cuid() }))
+    .query(async ({ ctx, input }) => {
+      const attempt = await prisma.examAttempt.findUnique({
+        where: { id: input.attemptId },
+        include: { student: { select: { name: true, nim: true } } },
+      })
+      if (!attempt) throw new TRPCError({ code: 'NOT_FOUND', message: 'Attempt not found' })
+      await requireProctorSession(attempt.sessionId, ctx.user)
+
+      const res = (await redis
+        .multi()
+        .exists(keys.live(attempt.id))
+        .hgetall(keys.attempt(attempt.id))
+        .exec()) ?? []
+      const live = Number(res[0]?.[1]) === 1
+      const h = (res[1]?.[1] ?? {}) as Record<string, string>
+
+      const now = Date.now()
+      const { status, remainingSec } = deriveStatus(attempt, live, h, now)
+
+      const position = Number(h.position ?? h.page) || null
+      const totalQuestions = layoutQuestionTotal(attempt.layout)
+
+      // Apa yang dilihat peserta sekarang: soal ke-result position dari
+      // layout beku. Select tanpa answerKey/explanation - proktor tidak
+      // lebih tahu dari mahasiswa itu sendiri.
+      let question: {
+        type: string
+        stem: string
+        options: Array<{ text: string }>
+        media: unknown
+      } | null = null
+      if (position) {
+        const qvId = layoutQuestionAt(attempt.layout, position)
+        if (qvId) {
+          const qv = await prisma.questionVersion.findUnique({
+            where: { id: qvId },
+            select: { type: true, stem: true, options: true, media: true },
+          })
+          if (qv) {
+            question = {
+              type: qv.type,
+              stem: qv.stem,
+              options: (Array.isArray(qv.options) ? qv.options : [])
+                .map((o) => o as { text?: unknown })
+                .filter((o) => typeof o.text === 'string')
+                .map((o) => ({ text: o.text as string })),
+              media: qv.media,
+            }
+          }
+        }
+      }
+
+      return {
+        studentName: attempt.student.name,
+        nim: attempt.student.nim ?? '-',
+        status,
+        remainingSec,
+        position,
+        totalQuestions,
+        answeredCount: Number(h.answeredCount ?? 0),
+        lastSeenAt: h.lastSeen ?? null,
+        question,
+      }
+    }),
   getTimeline: PROCTOR
     .input(
       z.object({

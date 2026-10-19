@@ -12,6 +12,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { api } from '@/api/trpc'
 import { cn } from '@/lib/utils'
 import { ParticipantCard } from './participant-card'
+import { timeAgo } from './time-ago'
 import type { DashboardParticipant } from './types'
 
 type Props = {
@@ -66,6 +67,12 @@ export function ProctorDashboard({ courseTitle, room, endsAt, sessionId, initial
   const [message, setMessage] = useState('')
   const [sending, setSending] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
+  /** attemptId yang sedang "diintip" (modal Intip Layar). */
+  const [peekId, setPeekId] = useState<string | null>(null)
+  const peek = api.proctor.peek.useQuery(
+    { attemptId: peekId! },
+    { enabled: !!sessionId && !!peekId, refetchInterval: 5_000 },
+  )
   const [spin, setSpin] = useState(false)
   const [remain, setRemain] = useState(() =>
     endsAt ? Math.max(0, Math.round((endsAt.getTime() - Date.now()) / 1000)) : null,
@@ -378,7 +385,11 @@ export function ProctorDashboard({ courseTitle, room, endsAt, sessionId, initial
             <ParticipantCard
           key={p.attemptId}
           participant={p}
-          onPeek={() => setToast('Intip layar butuh streaming layar (menyusul).')}
+          onPeek={
+            sessionId
+              ? () => setPeekId(p.attemptId)
+              : () => setToast('Mode preview - tidak memanggil server.')
+          }
           onWarn={
             sessionId && (p.status === 'ACTIVE' || p.status === 'IDLE')
               ? () => {
@@ -543,6 +554,96 @@ export function ProctorDashboard({ courseTitle, room, endsAt, sessionId, initial
                   </button>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Modal Intip Layar ────────────────────────────────────────── */}
+      {sessionId && peekId && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Intip Layar Peserta"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-inverse-surface/50 p-space-md backdrop-blur-sm"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setPeekId(null)
+          }}
+        >
+          <div className="flex max-h-dvh w-full max-w-2xl animate-in fade-in zoom-in-95 flex-col overflow-hidden rounded-xl bg-panel shadow-elev-3 duration-150">
+            <div className="flex items-center justify-between border-b border-line p-space-md">
+              <div className="flex min-w-0 items-center gap-space-sm">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-container text-white">
+                  <span className="material-symbols-outlined text-[20px]">visibility</span>
+                </div>
+                <div className="min-w-0">
+                  <span className="block truncate font-title-md text-title-md text-ink">
+                    {peek.data?.studentName ?? '...'}
+                  </span>
+                  <span className="font-label-sm text-label-sm text-ink-soft">
+                    NIM: {peek.data?.nim ?? '-'} · Tampilan akhir diperbarui tiap 5 detik
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                aria-label="Tutup"
+                className="rounded-full p-1 text-ink-soft transition-colors hover:bg-panel-soft hover:text-ink"
+                onClick={() => setPeekId(null)}
+              >
+                <span className="material-symbols-outlined text-[20px]">close</span>
+              </button>
+            </div>
+            <div className="flex flex-col gap-space-md overflow-y-auto p-space-lg">
+              {peek.isLoading && (
+                <p className="font-body-sm text-body-sm text-ink-soft">Memuat tampilan peserta...</p>
+              )}
+              {peek.isError && (
+                <p className="font-body-sm text-body-sm text-error">
+                  Gagal memuat: {String((peek.error as unknown as Error)?.message ?? peek.error)}
+                </p>
+              )}
+              {peek.data && (
+                <>
+                  <div className="flex flex-wrap items-center gap-2 font-label-sm text-label-sm">
+                    <span className="rounded-full bg-primary-fixed px-3 py-1 font-semibold text-action">
+                      Posisi #{peek.data.position ?? '-'} / {peek.data.totalQuestions ?? '-'}
+                    </span>
+                    <span className="rounded-full bg-panel-soft px-3 py-1 text-ink-soft">
+                      Terjawab: {peek.data.answeredCount}/{peek.data.totalQuestions ?? '-'}
+                    </span>
+                    <span className="rounded-full bg-panel-soft px-3 py-1 text-ink-soft">
+                      Last seen: {peek.data.lastSeenAt ? timeAgo(peek.data.lastSeenAt) : '-'}
+                    </span>
+                    <span className="rounded-full bg-secondary-container px-3 py-1 font-semibold text-on-secondary-container">
+                      {peek.data.status}
+                    </span>
+                  </div>
+                  {peek.data.question ? (
+                    <div className="flex flex-col gap-space-sm rounded-lg bg-panel-dim p-space-md">
+                      <span className="font-label-md text-label-md font-semibold text-ink-soft">
+                        Soal yang sedang dibuka
+                      </span>
+                      <p className="font-body-md text-body-md text-ink">
+                        {peek.data.question.stem}
+                      </p>
+                      <ul className="flex flex-col gap-1 font-body-sm text-body-sm text-ink-soft">
+                        {peek.data.question.options.slice(0, 8).map((o, i) => (
+                          <li key={i} className="flex items-start gap-1.5">
+                            <span className="text-outline-variant">·</span>
+                            <span>{o.text}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : (
+                    <p className="font-body-sm text-body-sm text-ink-soft">
+                      Belum ada posisi soal tercatat (peserta belum membuka lembar atau sudah
+                      selesai).
+                    </p>
+                  )}
+                </>
+              )}
             </div>
           </div>
         </div>
