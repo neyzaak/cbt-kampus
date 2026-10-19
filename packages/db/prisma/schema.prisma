@@ -347,6 +347,12 @@ model ExamSession {
   status     SessionStatus @default(SCHEDULED)
   startedAt  DateTime?
   endedAt    DateTime?
+  /// "Kunci Semua Terminal" (PRD §4.6) — saat terisi, attempt ACTIVE
+  /// dibekukan (PAUSED) dan player menampilkan overlay; dibersihkan +
+  /// waktu dikembalikan saat proktor membuka kunci. Otoritatif di PG —
+  /// selamat dari restart Redis.
+  lockedAt     DateTime?
+  lockedReason String?
   createdAt  DateTime      @default(now())
   updatedAt  DateTime      @updatedAt
 
@@ -376,8 +382,7 @@ model ExamAttempt {
   /// extend / pause / resume; client countdowns always read this.
   endsAt            DateTime
   submittedAt        DateTime?
-  submittedVia      SubmitMethod?
-  /// 0–100 scale, set at submit (auto-grade) / release (essay grading).
+  submittedVia      SubmitMethod?  /// 0–100 scale, set at submit (auto-grade) / release (essay grading).
   score             Float?
   /// Per-section/question breakdown snapshot taken at grading time.
   scoreBreakdown    Json?
