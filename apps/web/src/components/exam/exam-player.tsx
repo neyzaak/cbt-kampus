@@ -94,6 +94,8 @@ export function ExamPlayer({
   /** Override dari event TIME_EXTENDED (proctor extend) — hilang saat reload. */
   const [liveEndsAt, setLiveEndsAt] = useState<number | null>(null)
   const [announce, setAnnounce] = useState<string | null>(null)
+  /** Kunci Semua Terminal ( proctor.lockSession) — overlay pembeku. */
+  const [locked, setLocked] = useState<string | null>(null)
 
   const [submitting, setSubmitting] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
@@ -146,9 +148,14 @@ export function ExamPlayer({
           | { type: 'BROADCAST'; text: string }
           | { type: 'TIME_EXTENDED'; endsAt: string; extensionMin: number }
           | { type: 'WARN'; text: string }
+          | { type: 'SESSION_LOCKED'; reason?: string | null }
+          | { type: 'SESSION_UNLOCKED' }
           | { type: 'PING' }
         if (ev.type === 'BROADCAST' || ev.type === 'WARN') setAnnounce(ev.text)
         else if (ev.type === 'TIME_EXTENDED') setLiveEndsAt(new Date(ev.endsAt).getTime())
+        else if (ev.type === 'SESSION_LOCKED')
+          setLocked(ev.reason || 'Pengawas mengunci semua terminal.')
+        else if (ev.type === 'SESSION_UNLOCKED') setLocked(null)
         // PING: koneksi hidup di sisi pengawas — tidak perlu tampil.
       } catch {
         // payload rusak - abaikan, jangan matikan stream.
@@ -289,6 +296,21 @@ export function ExamPlayer({
 
   return (
     <div className="min-h-dvh bg-panel-dim">
+      {locked && (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-live="assertive"
+          className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-surface-container-lowest p-space-lg text-center"
+        >
+          <span className="material-symbols-outlined text-[56px] text-error">lock</span>
+          <h1 className="mt-2 text-title-lg text-on-surface">Ujian Dikunci Pengawas</h1>
+          <p className="mt-1 max-w-md text-body-md text-on-surface-variant">
+            {locked} Jangan tutup halaman ini — waktu ujian dibekukan dan akan
+            dilanjutkan otomatis saat pengawas membuka kunci.
+          </p>
+        </div>
+      )}
       {announce && (
         <div
           role="status"

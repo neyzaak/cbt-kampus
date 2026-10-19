@@ -523,6 +523,21 @@ export const examRouter = router({
         })
       }
 
+      // Join di tengah "Kunci Semua Terminal": bekukan attempt (baru atau
+      // masih ACTIVE) — lockSession hanya membekukan yang ADA saat lock.
+      // Taruh SETELAH rebuild hash agar patch tidak tertimpa.
+      if (session.lockedAt && attempt.status === 'ACTIVE') {
+        const frozen = Math.max(0, Math.round((attempt.endsAt.getTime() - now.getTime()) / 1000))
+        attempt = await prisma.examAttempt.update({
+          where: { id: attempt.id },
+          data: { status: 'PAUSED' },
+        })
+        await redis.hset(keys.attempt(attempt.id), {
+          status: 'PAUSED',
+          pausedRemainingSec: String(frozen),
+        })
+      }
+
       return {
         attemptId: attempt.id,
         status: attempt.status,
@@ -736,7 +751,13 @@ export const examRouter = router({
   saveAnswers: roleProcedure(['STUDENT'])
     .input(saveAnswersInput)
     .mutation(async ({ ctx, input }) => {
-      await requireAttemptSnapshot(input.attemptId, ctx.user.id)
+      const h = await requireAttemptSnapshot(input.attemptId, ctx.user.id)
+      // Terminal terkunci (Kunci Semua Terminal): tolak save agar tidak ada
+      // peserta yang menyusup menulis saat semua dibekukan. Marker `locked`
+      // ditulis lockSession — auto-pause offline TIDAK punya tanda ini.
+      if (h.locked === '1') {
+        throw new TRPCError({ code: 'CONFLICT', message: 'Ujian dikunci pengawas' })
+      }
 
       const stale: string[] = []
       await prisma.$transaction(async (tx) => {

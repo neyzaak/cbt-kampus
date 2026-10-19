@@ -473,6 +473,8 @@ export const proctorRouter = router({
         await redis.hset(keys.attempt(a.id), {
           status: 'PAUSED',
           pausedRemainingSec: String(remainingSec),
+          // Tanda lock — saveAnswers menolak save saat ini (fairness).
+          locked: '1',
         })
       }
       publish(session.id, {
@@ -505,34 +507,47 @@ export const proctorRouter = router({
       })
       const paused = await prisma.examAttempt.findMany({
         where: { sessionId: session.id, status: 'PAUSED' },
-        select: { id: true },
+        select: { id: true, endsAt: true },
       })
       for (const a of paused) {
         const h = await redis.hgetall(keys.attempt(a.id))
+        // Hanya melepas yang dibekukan OLEH LOCK ini. Attempt auto-pause
+        // offline (tanpa tanda) tetap menunggu RECONNECT pemiliknya.
+        // ponytail: hash hilang (Redis restart) = degrade — resume semua,
+        // fallback PG endsAt, pola sama dengan sweep.
+        const hashHilang = !h || Object.keys(h).length === 0
+        if (!hashHilang && h.locked !== '1') continue
         const pausedSec = Number(h.pausedRemainingSec ?? 'NaN')
-        let newEndsAt: Date | null = null
-        if (Number.isFinite(pausedSec) && pausedSec > 0) {
-          newEndsAt = new Date(now.getTime() + pausedSec * 1000)
-        } else {
-          // fallback: jangan compress waktu; tetap lanjut dari now + 0? ambil endsAt saat ini
-          newEndsAt = new Date(now.getTime() + 30 * 1000) // safety, jarang terjadi
-        }
+        // Sisa beku dari hash; fallback (hash hilang — Redis restart):
+        // bekukan pada sisa PG endsAt, pola sama dengan sweep.
+        const frozen = Number.isFinite(pausedSec) && pausedSec > 0
+          ? pausedSec
+          : Math.max(0, Math.round((a.endsAt.getTime() - now.getTime()) / 1000))
+        const newEndsAt = new Date(now.getTime() + frozen * 1000)
         await prisma.examAttempt.update({
           where: { id: a.id },
           data: { status: 'ACTIVE', endsAt: newEndsAt },
         })
-        const pipe = redis
+        await redis
           .multi()
           .hset(keys.attempt(a.id), { status: 'ACTIVE', endsAt: newEndsAt.toISOString() })
           .hdel(keys.attempt(a.id), 'pausedRemainingSec')
+          .hdel(keys.attempt(a.id), 'locked')
           .set(keys.live(a.id), '1', 'EX', 90)
-        await pipe.exec()
+          .exec()
         await prisma.heartbeat.create({
           data: {
             attemptId: a.id,
             eventType: AttemptEventType.RESUMED,
             metadata: { reason: 'proctor-unlock' },
           },
+        })
+        // Player harus tahu deadline BARU — reuse TIME_EXTENDED (event-nya
+        // memang "endsAt bergeser"); ruang attempt:…, isinya per attempt.
+        publish(`attempt:${a.id}`, {
+          type: 'TIME_EXTENDED',
+          endsAt: newEndsAt.toISOString(),
+          extensionMin: Math.round(frozen / 60),
         })
       }
       publish(session.id, { type: 'SESSION_UNLOCKED', at: now.toISOString() })
