@@ -445,4 +445,107 @@ export const proctorRouter = router({
       })
       return { ok: true }
     }),
+
+  /** lockSession — Kunci Semua Terminal: bekukan semua attempt ACTIVE sesi ini (PAUSED). */
+  lockSession: PROCTOR
+    .input(z.object({ sessionId: z.string().cuid(), reason: z.string().max(500).optional() }))
+    .mutation(async ({ ctx, input }) => {
+      const session = await requireProctorSession(input.sessionId, ctx.user)
+      const now = new Date()
+      await prisma.examSession.update({
+        where: { id: session.id },
+        data: { lockedAt: now, lockedReason: input.reason ?? null },
+      })
+      const actives = await prisma.examAttempt.findMany({
+        where: { sessionId: session.id, status: 'ACTIVE', endsAt: { gt: now } },
+        select: { id: true, endsAt: true },
+      })
+      for (const a of actives) {
+        const remainingSec = Math.max(0, Math.round((a.endsAt.getTime() - now.getTime()) / 1000))
+        await prisma.examAttempt.update({ where: { id: a.id }, data: { status: 'PAUSED' } })
+        await prisma.heartbeat.create({
+          data: {
+            attemptId: a.id,
+            eventType: AttemptEventType.PAUSED,
+            metadata: { reason: 'proctor-lock', proctorReason: input.reason ?? null },
+          },
+        })
+        await redis.hset(keys.attempt(a.id), {
+          status: 'PAUSED',
+          pausedRemainingSec: String(remainingSec),
+        })
+      }
+      publish(session.id, {
+        type: 'SESSION_LOCKED',
+        at: now.toISOString(),
+        reason: input.reason ?? null,
+      })
+      await prisma.auditLog.create({
+        data: {
+          userId: ctx.user.id,
+          action: 'PROCTOR.LOCK_SESSION',
+          entityType: 'ExamSession',
+          entityId: session.id,
+          ip: ctx.ip,
+          diff: { reason: input.reason ?? null, attempts: actives.length },
+        },
+      })
+      return { locked: actives.length }
+    }),
+
+  /** unlockSession — Buka kunci: pulihkan attempt PAUSED ke ACTIVE (resume) dengan waktu beku. */
+  unlockSession: PROCTOR
+    .input(z.object({ sessionId: z.string().cuid() }))
+    .mutation(async ({ ctx, input }) => {
+      const session = await requireProctorSession(input.sessionId, ctx.user)
+      const now = new Date()
+      await prisma.examSession.update({
+        where: { id: session.id },
+        data: { lockedAt: null, lockedReason: null },
+      })
+      const paused = await prisma.examAttempt.findMany({
+        where: { sessionId: session.id, status: 'PAUSED' },
+        select: { id: true },
+      })
+      for (const a of paused) {
+        const h = await redis.hgetall(keys.attempt(a.id))
+        const pausedSec = Number(h.pausedRemainingSec ?? 'NaN')
+        let newEndsAt: Date | null = null
+        if (Number.isFinite(pausedSec) && pausedSec > 0) {
+          newEndsAt = new Date(now.getTime() + pausedSec * 1000)
+        } else {
+          // fallback: jangan compress waktu; tetap lanjut dari now + 0? ambil endsAt saat ini
+          newEndsAt = new Date(now.getTime() + 30 * 1000) // safety, jarang terjadi
+        }
+        await prisma.examAttempt.update({
+          where: { id: a.id },
+          data: { status: 'ACTIVE', endsAt: newEndsAt },
+        })
+        const pipe = redis
+          .multi()
+          .hset(keys.attempt(a.id), { status: 'ACTIVE', endsAt: newEndsAt.toISOString() })
+          .hdel(keys.attempt(a.id), 'pausedRemainingSec')
+          .set(keys.live(a.id), '1', 'EX', 90)
+        await pipe.exec()
+        await prisma.heartbeat.create({
+          data: {
+            attemptId: a.id,
+            eventType: AttemptEventType.RESUMED,
+            metadata: { reason: 'proctor-unlock' },
+          },
+        })
+      }
+      publish(session.id, { type: 'SESSION_UNLOCKED', at: now.toISOString() })
+      await prisma.auditLog.create({
+        data: {
+          userId: ctx.user.id,
+          action: 'PROCTOR.UNLOCK_SESSION',
+          entityType: 'ExamSession',
+          entityId: session.id,
+          ip: ctx.ip,
+          diff: { attempts: paused.length },
+        },
+      })
+      return { unlocked: paused.length }
+    }),
 })

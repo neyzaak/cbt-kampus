@@ -11,6 +11,9 @@ export type RtEvent =
   /** Per-satu-peserta (ruang attempt:…). */
   | { type: 'WARN'; text: string; at: string }
   | { type: 'PING'; at: string }
+  /** Kunci/buka kunci seluruh terminal sesi (PRD §4.6). */
+  | { type: 'SESSION_LOCKED'; at: string; reason?: string | null }
+  | { type: 'SESSION_UNLOCKED'; at: string }
 
 type Listener = (event: RtEvent) => void
 
