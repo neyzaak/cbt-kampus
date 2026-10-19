@@ -226,6 +226,23 @@ model QuestionVersion {
   @@unique([questionId, version])
 }
 
+/// WIP editor soal per dosen (Sprint 4 autosave). Payload RAW — tidak
+/// tervalidasi penuh saat save (dosen sedang mengetik); dibalidasi ulang
+/// saat restore. questionId "" = soal baru yang belum pernah dipublikasi,
+/// jadi unique key tak pengaruhi NULL-distinct Postgres.
+model QuestionDraft {
+  id         String   @id @default(cuid())
+  courseId   String
+  authorId   String
+  questionId String   @default("")
+  /// Raw state editor: { questionId, type, stem, options, pairs, … }
+  payload    Json
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([authorId, courseId, questionId])
+}
+
 // ───────────────────────────── Exam Packages ──────────────────────────────
 
 model ExamPackage {
