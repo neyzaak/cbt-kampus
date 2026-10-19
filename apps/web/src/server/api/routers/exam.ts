@@ -14,6 +14,7 @@ import { AttemptEventType, Prisma, QuestionType, prisma } from '@cbt/db'
 import { keys, rateLimit, redis } from '@/server/redis'
 import { roleProcedure, router } from '../trpc'
 import { examSettingsSchema } from '@/lib/exam-settings'
+import { answerValueSchema as answerValueSchemaByType } from '@/lib/answer-shapes'
 import { loadPackageContent } from '@/server/package-content'
 import { gradeAttempt } from '@/server/grading'
 import { dispatchSiakadWebhook } from '@/server/jobs/queue'
@@ -73,8 +74,8 @@ const saveAnswersInput = z.object({
     .array(
       z.object({
         questionVersionId: z.string().cuid(),
-        /** null = viewed but unanswered. Deep per-type JSON validation
-         *  arrives with the Sprint-3 question schemas. */
+        /** Bentuk sebenarnya divalidasi per-tipe di mutation (butuh type soal
+         *  dari DB) — lihat answerValueSchema di bawah. */
         value: z.unknown().nullable(),
         isFlagged: z.boolean().default(false),
         /** Optimistic-concurrency counter (schema header note 4). */
@@ -83,6 +84,9 @@ const saveAnswersInput = z.object({
     )
     .max(200),
 })
+
+/** Bentuk value per tipe — kontrak di lib/answer-shapes (client-safe). */
+const answerValueSchema = answerValueSchemaByType
 
 // ── Layout types (frozen at join, replayed verbatim — schema note on
 //    ExamAttempt.layout) ──────────────────────────────────────────────────
@@ -757,6 +761,30 @@ export const examRouter = router({
       // ditulis lockSession — auto-pause offline TIDAK punya tanda ini.
       if (h.locked === '1') {
         throw new TRPCError({ code: 'CONFLICT', message: 'Ujian dikunci pengawas' })
+      }
+
+      // Validasi bentuk value PER TIPE soal (trust boundary): type diambil
+      // sekali per batch — indeks PK, murah; blob buatan klien ditolak di
+      // sini sebelum menyentuh Answer.value.
+      const types = await prisma.questionVersion.findMany({
+        where: { id: { in: [...new Set(input.answers.map((a) => a.questionVersionId))] } },
+        select: { id: true, type: true },
+      })
+      const typeByQv = new Map(types.map((t) => [t.id, t.type]))
+      for (const a of input.answers) {
+        const type = typeByQv.get(a.questionVersionId)
+        if (!type) {
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: 'Soal tidak dikenal',
+          })
+        }
+        if (!answerValueSchema[type].safeParse(a.value).success) {
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: `Bentuk jawaban salah untuk soal tipe ${type}`,
+          })
+        }
       }
 
       const stale: string[] = []
