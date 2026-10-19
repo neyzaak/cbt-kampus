@@ -78,3 +78,11 @@
       'Helvetica Neue', Arial, sans-serif;
   }
 }
+
+/* --- Kartu pengawas: cetak hanya kartu --- */
+@media print {
+  body * { visibility: hidden; }
+  .kartu-print, .kartu-print * { visibility: visible; }
+  .kartu-print { position: fixed; inset: 0 auto auto 50%; transform: translateX(-50%); box-shadow: none; }
+}
+

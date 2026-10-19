@@ -271,9 +271,10 @@ export const gradingRouter = router({
       if (!ses) throw new TRPCError({ code: 'NOT_FOUND', message: 'Session not found' })
       await assertCourseAccess(ses.package.courseId, ctx.user)
       if (!ses.resultsReleasedAt) {
+        const now = new Date()
         await prisma.examSession.update({
           where: { id: input.sessionId },
-          data: { resultsReleasedAt: new Date() },
+          data: { resultsReleasedAt: now },
         })
         await prisma.auditLog.create({
           data: {
@@ -284,8 +285,74 @@ export const gradingRouter = router({
             diff: {},
           },
         })
+        // Notifikasi ke tiap peserta yang mengikuti (badge bel header).
+        const attempts = await prisma.examAttempt.findMany({
+          where: { sessionId: input.sessionId, status: { not: 'ACTIVE' } },
+          select: { studentId: true },
+        })
+        const pkg = await prisma.examPackage.findFirst({
+          where: { sessions: { some: { id: input.sessionId } } },
+          select: { title: true, course: { select: { code: true } } },
+        })
+        if (attempts.length > 0 && pkg) {
+          await prisma.notification.createMany({
+            data: attempts.map((a) => ({
+              userId: a.studentId,
+              title: `Hasil rilis — ${pkg.course.code} · ${pkg.title}`,
+              body: 'Skor ujianmu sudah dirilis pengampu.',
+              href: '/riwayat',
+            })),
+          })
+        }
       }
       return { released: true }
+    }),
+
+  /**
+   * stats — statistik hasil sesi (#4): jumlah peserta selesai, rata-rata,
+   * median, min/max, dan distribusi 5 lintang (0-39 … 90-100). Sumbernya
+   * attempt selesai; belum-submit tidak dihitung.
+   */
+  stats: GRADER
+    .input(z.object({ sessionId: z.string().cuid() }))
+    .query(async ({ ctx, input }) => {
+      const ses = await prisma.examSession.findUnique({
+        where: { id: input.sessionId },
+        select: { package: { select: { courseId: true } } },
+      })
+      if (!ses) throw new TRPCError({ code: 'NOT_FOUND', message: 'Session not found' })
+      await assertCourseAccess(ses.package.courseId, ctx.user)
+
+      const scores = (
+        await prisma.examAttempt.findMany({
+          where: {
+            sessionId: input.sessionId,
+            status: { in: ['SUBMITTED', 'GRADED', 'DISQUALIFIED'] },
+            score: { not: null },
+          },
+          select: { score: true },
+        })
+      )
+        .map((a) => a.score as number)
+        .sort((a, b) => a - b)
+
+      if (scores.length === 0) {
+        return { count: 0, mean: null, median: null, min: null, max: null, buckets: [0, 0, 0, 0, 0] }
+      }
+      const sum = scores.reduce((n, s) => n + s, 0)
+      const mid = Math.floor(scores.length / 2)
+      const median = scores.length % 2 ? scores[mid] : (scores[mid - 1] + scores[mid]) / 2
+      const idx = (s: number) => Math.min(4, Math.floor(s / 20)) // 0-39
+      const buckets = [0, 0, 0, 0, 0]
+      for (const s of scores) buckets[Math.min(4, Math.max(0, idx(s)))]++
+      return {
+        count: scores.length,
+        mean: sum / scores.length,
+        median,
+        min: scores[0],
+        max: scores[scores.length - 1],
+        buckets,
+      }
     }),
 
   /**

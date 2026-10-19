@@ -10,6 +10,16 @@ import { api } from '@/api/trpc'
 import { cn } from '@/lib/utils'
 import { QuestionForm } from './question-form'
 
+const TYPE_SHORT: Record<string, string> = {
+  SINGLE_CHOICE: 'PG',
+  MULTIPLE_CHOICE: 'PG+',
+  TRUE_FALSE: 'B/S',
+  ESSAY: 'Esai',
+  MATCHING: 'Jodoh',
+  ORDERING: 'Urut',
+  FILL_BLANK: 'Isian',
+}
+
 export function BankWorkspace({
   courseId,
   courseName,
@@ -35,15 +45,6 @@ export function BankWorkspace({
   )
 }
 
-const TYPE_SHORT: Record<string, string> = {
-  SINGLE_CHOICE: 'PG',
-  MULTIPLE_CHOICE: 'PG+',
-  TRUE_FALSE: 'B/S',
-  ESSAY: 'Esai',
-  MATCHING: 'Jodoh',
-  ORDERING: 'Urut',
-  FILL_BLANK: 'Isian',
-}
 
 function BankList({
   courseId,
@@ -55,6 +56,13 @@ function BankList({
   onSelect: (id: string | null) => void
 }) {
   const [search, setSearch] = useState('')
+  const utils = api.useUtils()
+  const deleteQ = api.question.delete.useMutation({
+    onSuccess: () => {
+      if (activeId) onSelect(null) // editor menunjuk soal yang terhapus
+      void utils.question.list.invalidate()
+    },
+  })
   const list = api.question.list.useQuery({
     courseId,
     search: search.trim() || undefined,
@@ -109,13 +117,13 @@ function BankList({
           </li>
         )}
         {list.data?.items.map((q) => (
-          <li key={q.id}>
+          <li key={q.id} className="relative mb-1">
             <button
               type="button"
               onClick={() => onSelect(q.id)}
               aria-pressed={activeId === q.id}
               className={cn(
-                'mb-1 block w-full rounded-lg p-2.5 text-left transition-colors',
+                'block w-full rounded-lg p-2.5 text-left transition-colors',
                 activeId === q.id
                   ? 'bg-primary-container/15 ring-1 ring-primary-container'
                   : 'hover:bg-surface-container',
@@ -131,6 +139,21 @@ function BankList({
                 {q.stem}
               </span>
             </button>
+            <button
+              type="button"
+              title="Hapus soal dari bank"
+              disabled={deleteQ.isPending}
+              onClick={() => {
+                if (!window.confirm('Hapus soal ini permanen dari bank? (soal yang masih dipin paket ditolak otomatis)')) return
+                deleteQ.mutate({ questionId: q.id })
+              }}
+              className="absolute right-1.5 top-1.5 rounded-md p-1 text-outline-variant transition-colors hover:bg-error-container hover:text-error disabled:opacity-40"
+            >
+              <span className="material-symbols-outlined text-[16px]">delete_outline</span>
+            </button>
+            {deleteQ.isError && (
+              <p className="px-2.5 pb-1 text-label-sm text-error">{deleteQ.error.message}</p>
+            )}
           </li>
         ))}
       </ul>

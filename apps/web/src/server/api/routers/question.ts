@@ -267,6 +267,46 @@ export const questionRouter = router({
    * wire schema (trust boundary). All-or-nothing transaction — a
    * half-imported bank is worse than a retried import.
    */
+  /**
+   * delete — hapus soal dari bank hanya bila TIDAK dipin paket mana pun
+   * (SectionQuestion menahan versi; FK Restrict juga menahan di DB level).
+   */
+  delete: LECTURER
+    .input(z.object({ questionId: z.string().cuid() }))
+    .mutation(async ({ ctx, input }) => {
+      const q = await prisma.question.findUnique({
+        where: { id: input.questionId },
+        select: {
+          courseId: true,
+          currentVersion: { select: { stem: true } },
+          versions: { select: { _count: { select: { sectionItems: true } } } },
+        },
+      })
+      if (!q) throw new TRPCError({ code: 'NOT_FOUND', message: 'Question not found' })
+      await assertCourseAccess(q.courseId, ctx.user)
+
+      const pins = q.versions.reduce((n, v) => n + v._count.sectionItems, 0)
+      if (pins > 0) {
+        throw new TRPCError({
+          code: 'CONFLICT',
+          message:
+            'Soal masih dipin ' + pins + ' titik pada paket ujian — hapus dari paket dulu.',
+        })
+      }
+
+      await prisma.question.delete({ where: { id: input.questionId } })
+      await prisma.auditLog.create({
+        data: {
+          userId: ctx.user.id,
+          action: 'QUESTION.DELETED',
+          entityType: 'Question',
+          entityId: input.questionId,
+          diff: { stem: q.currentVersion?.stem.slice(0, 120) ?? '' },
+        },
+      })
+      return { ok: true }
+    }),
+
   import: LECTURER
     .input(
       z.object({
@@ -317,13 +357,8 @@ export const questionRouter = router({
       })
 
       return { created: created.length }
-    }),
-
-  export: LECTURER
-    .input(z.object({ courseId: z.string().cuid(), format: z.enum(['CSV', 'XLSX', 'QTI']) }))
-    .mutation(async ({ input }) => {
-      // TODO(sprint-4): generate file → stream to MinIO → presigned URL.
-      void input
-      return null
-    }),
+    })
+    // Catatan: ekspor bank (CSV) lewat route handler /api/export/questions
+    // (mutasi tRPC tidak cocok untuk unduhan file; QTI ditunda — langit-
+    // langit tertulis di perencanaan fitur).
 })

@@ -271,11 +271,18 @@ function useDebounce<T>(value: T, ms: number): T {
 }
 
 /**
- * Bantuan + Notifikasi: popover jujur (bukan titik merah palsu). Tidak ada
- * tabel notifikasi di schema — bell menampilkan keadaan kosong nyata.
+ * Bantuan + Notifikasi: bell dari tabel Notification sungguhan (badge titik
+ * merah = hitungan belum-dibaca nyata), daftar 20 terbaru + taut tujuan.
  */
 function NotificationsButton() {
   const [open, setOpen] = useState(false)
+  const list = api.notification.list.useQuery(undefined, { refetchOnWindowFocus: false })
+  const readAll = api.notification.readAll.useMutation({
+    onSuccess: () => void list.refetch(),
+  })
+  const utils = api.useUtils()
+  const unread = list.data?.unread ?? 0
+
   return (
     <div className="relative hidden sm:block">
       <button
@@ -283,20 +290,67 @@ function NotificationsButton() {
         title="Notifikasi"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex size-10 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"
+        className="relative flex size-10 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"
       >
         <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
           notifications
         </span>
+        {unread > 0 && (
+          <span
+            className="absolute right-2 top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-error px-1 text-[9px] font-bold text-white"
+            title={`${unread} belum dibaca`}
+          >
+            {unread > 9 ? '9+' : unread}
+          </span>
+        )}
       </button>
       {open && (
-        <div className="absolute right-0 top-12 z-50 w-64 overflow-hidden rounded-xl bg-panel shadow-elev-2">
-          <p className="border-b border-line px-3 py-2 text-label-lg font-semibold text-on-surface">
-            Notifikasi
-          </p>
-          <p className="px-3 py-3 text-body-sm text-on-surface-variant">
-            Belum ada notifikasi. Pengumuman proktor muncul langsung dalam ujian.
-          </p>
+        <div className="absolute right-0 top-12 z-50 w-72 overflow-hidden rounded-xl bg-panel shadow-elev-2">
+          <div className="flex items-center justify-between border-b border-line px-3 py-2">
+            <p className="text-label-lg font-semibold text-on-surface">Notifikasi</p>
+            {unread > 0 && (
+              <button
+                type="button"
+                onClick={() => readAll.mutate()}
+                className="text-label-sm font-semibold text-action hover:underline"
+              >
+                Tandai dibaca
+              </button>
+            )}
+          </div>
+          {list.data?.items.length ? (
+            <ul className="max-h-80 overflow-y-auto">
+              {list.data.items.map((n) => (
+                <li key={n.id} className={cn('border-b border-line/60 last:border-0', !n.readAt && 'bg-primary-container/10')}>
+                  {n.href ? (
+                    <a
+                      href={n.href}
+                      onClick={() => {
+                        if (unread > 0) readAll.mutate()
+                        setOpen(false)
+                      }}
+                      className="block px-3 py-2.5 transition-colors hover:bg-surface-container"
+                    >
+                      <p className="text-label-md font-semibold text-on-surface">{n.title}</p>
+                      <p className="text-label-sm text-on-surface-variant">{n.body}</p>
+                      <p className="text-label-sm text-outline-variant">
+                        {new Date(n.createdAt).toLocaleString('id-ID')}
+                      </p>
+                    </a>
+                  ) : (
+                    <div className="px-3 py-2.5">
+                      <p className="text-label-md font-semibold text-on-surface">{n.title}</p>
+                      <p className="text-label-sm text-on-surface-variant">{n.body}</p>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="px-3 py-3 text-body-sm text-on-surface-variant">
+              Belum ada notifikasi. Pengumuman proktor muncul langsung dalam ujian.
+            </p>
+          )}
         </div>
       )}
     </div>

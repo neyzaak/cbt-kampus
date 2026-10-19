@@ -20,6 +20,7 @@ import { getToken } from 'next-auth/jwt'
 /** Role literals only — no @prisma/client import on the edge. */
 const RULES: Array<{ prefix: string; roles: readonly string[] }> = [
   { prefix: '/exam', roles: ['STUDENT'] },
+  { prefix: '/riwayat', roles: ['STUDENT'] },
   { prefix: '/proctor', roles: ['PROCTOR', 'ADMIN'] },
   { prefix: '/admin', roles: ['LECTURER', 'ADMIN'] },
 ]
@@ -47,5 +48,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/exam/:path*', '/proctor/:path*', '/admin/:path*'],
+  matcher: ['/exam/:path*', '/riwayat/:path*', '/proctor/:path*', '/admin/:path*'],
 }

@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+
+<html lang="id"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      "colors": {
+        "surface": "#faf8ff",
+        "surface-container-lowest": "#ffffff",
+        "secondary-fixed-dim": "#80d5cb",
+        "tertiary-fixed": "#ffdcc3",
+        "on-secondary": "#ffffff",
+        "error": "#ba1a1a",
+        "on-secondary-fixed-variant": "#00504a",
+        "tertiary-container": "#8d4b00",
+        "on-error-container": "#93000a",
+        "outline": "#747686",
+        "background": "#faf8ff",
+        "on-tertiary": "#ffffff",
+        "on-surface": "#131b2e",
+        "primary-container": "#1d4ed8",
+        "on-primary-fixed": "#001551",
+        "inverse-primary": "#b7c4ff",
+        "on-tertiary-container": "#ffcba3",
+        "on-primary-fixed-variant": "#0039b5",
+        "on-surface-variant": "#434655",
+        "error-container": "#ffdad6",
+        "surface-tint": "#2151da",
+        "on-primary": "#ffffff",
+        "surface-dim": "#d2d9f4",
+        "on-tertiary-fixed-variant": "#6e3900",
+        "on-secondary-fixed": "#00201d",
+        "on-secondary-container": "#006f67",
+        "primary-fixed": "#dce1ff",
+        "on-primary-container": "#cad3ff",
+        "tertiary-fixed-dim": "#ffb77d",
+        "inverse-on-surface": "#eef0ff",
+        "outline-variant": "#c4c5d7",
+        "secondary": "#006a63",
+        "surface-container-high": "#e2e7ff",
+        "secondary-fixed": "#9cf2e8",
+        "on-tertiary-fixed": "#2f1500",
+        "primary": "#0037b0",
+        "secondary-container": "#99efe5",
+        "surface-container": "#eaedff",
+        "tertiary": "#6b3700",
+        "surface-variant": "#dae2fd",
+        "inverse-surface": "#283044",
+        "surface-container-highest": "#dae2fd",
+        "primary-fixed-dim": "#b7c4ff",
+        "surface-bright": "#faf8ff",
+        "surface-container-low": "#f2f3ff",
+        "on-error": "#ffffff",
+        "on-background": "#131b2e"
+      },
+      "borderRadius": {
+        "DEFAULT": "0.25rem",
+        "lg": "0.5rem",
+        "xl": "0.75rem",
+        "full": "9999px"
+      },
+      "spacing": {
+        "space-lg": "1.5rem",
+        "space-xs": "0.25rem",
+        "margin-mobile": "1rem",
+        "space-sm": "0.5rem",
+        "gutter": "1.5rem",
+        "margin": "2rem",
+        "space-md": "1rem",
+        "space-xl": "2rem",
+        "gutter-mobile": "1rem"
+      },
+      "fontFamily": {
+        "title-md": ["Inter"],
+        "label-md": ["Inter"],
+        "body-sm": ["Inter"],
+        "body-lg": ["Inter"],
+        "label-lg": ["Inter"],
+        "label-sm": ["Inter"],
+        "display-lg-mobile": ["Inter"],
+        "display-lg": ["Inter"],
+        "headline-md": ["Inter"],
+        "headline-lg-mobile": ["Inter"],
+        "body-md": ["Inter"],
+        "title-lg": ["Inter"],
+        "headline-lg": ["Inter"]
+      },
+      "fontSize": {
+        "title-md": ["16px", {"lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "600"}],
+        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500"}],
+        "body-sm": ["13px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "400"}],
+        "body-lg": ["18px", {"lineHeight": "28px", "letterSpacing": "0em", "fontWeight": "400"}],
+        "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600"}],
+        "label-sm": ["11px", {"lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "600"}],
+        "display-lg-mobile": ["28px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+        "display-lg": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+        "headline-md": ["20px", {"lineHeight": "28px", "letterSpacing": "-0.005em", "fontWeight": "600"}],
+        "headline-lg-mobile": ["22px", {"lineHeight": "30px", "letterSpacing": "0em", "fontWeight": "600"}],
+        "body-md": ["15px", {"lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400"}],
+        "title-lg": ["18px", {"lineHeight": "26px", "letterSpacing": "0em", "fontWeight": "600"}],
+        "headline-lg": ["28px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600"}]
+      }
+    }
+  }
+}</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-low shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between"><div class="flex flex-col"><div class="h-16 px-space-lg flex items-center gap-space-sm bg-surface-container-low"><div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-on-primary shadow-sm"><span class="material-symbols-outlined text-[22px]">school</span></div><div class="flex flex-col"><span class="font-title-md text-title-md text-on-surface leading-tight tracking-tight">CBT Kampus</span><span class="font-label-sm text-label-sm text-on-surface-variant leading-none">Univ. Digital Nusantara</span></div></div><div class="px-space-md py-space-sm"><div class="px-space-sm py-space-xs font-label-sm text-label-sm text-outline uppercase tracking-wider">Menu Akademik</div><nav class="mt-space-xs flex flex-col gap-1" data-active-classes="bg-primary-container text-on-primary font-title-md shadow-sm"><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md text-body-md" data-path="dashboard-akademik" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span>Dashboard</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md text-body-md" data-path="bank-soal" href="#"><span class="material-symbols-outlined text-[20px]">quiz</span><span>Bank Soal</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md text-body-md" data-path="paket-ujian" href="#"><span class="material-symbols-outlined text-[20px]">assignment</span><span>Paket Ujian</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md text-body-md" data-path="hasil-dan-evaluasi" href="#"><span class="material-symbols-outlined text-[20px]">analytics</span><span>Hasil &amp; Evaluasi</span></a><a aria-current="page" class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg transition-all bg-primary-container text-on-primary font-title-md shadow-sm" data-path="profil-dan-pengaturan" href="#"><span class="material-symbols-outlined text-[20px]">manage_accounts</span><span>Profil &amp; Pengaturan</span></a></nav></div></div><div class="p-space-md m-space-md rounded-xl bg-surface-container"><div class="flex items-center gap-space-sm mb-space-xs"><span class="material-symbols-outlined text-secondary text-[20px]">verified_user</span><span class="font-label-lg text-label-lg text-on-surface">Status Proktor</span></div><p class="font-label-sm text-label-sm text-on-surface-variant mb-space-sm">Sistem Terhubung Secure CBT v3.4 Aktif</p><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="font-label-sm text-label-sm text-secondary font-medium">Server Ujian Stabil</span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-xl"><div class="flex items-center gap-space-sm"><span class="font-label-md text-label-md bg-surface-container-high px-space-sm py-space-xs rounded text-primary font-medium">Semester Ganjil 2024/2025</span></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs bg-surface-container-low px-space-sm py-space-xs rounded-lg"><span class="material-symbols-outlined text-outline text-[18px]">schedule</span><span class="font-label-sm text-label-sm text-on-surface">WIB 09:41:20</span></div><div class="w-px h-6 bg-outline-variant"></div><div class="flex items-center gap-space-sm"><div class="flex flex-col text-right"><span class="font-label-lg text-label-lg text-on-surface leading-tight">Dr. Aris Sudarmono</span><span class="font-label-sm text-label-sm text-on-surface-variant leading-none">Dosen Penguji Utama</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="relative w-full pt-16 min-h-screen bg-surface px-space-xl py-space-lg"><div class="flex flex-col w-full">
+<!-- Top Breadcrumb & Title Section -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm mb-space-lg">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-md text-label-md">
+<span class="hover:text-primary cursor-pointer transition-colors">Pengaturan Akun</span>
+<span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+<span class="text-primary font-medium">Profil Pengajar &amp; Proktor</span>
+</div>
+<div class="flex items-center gap-space-sm mt-1">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Profil Pengguna &amp; Hak Akses</h1>
+<span class="inline-flex items-center gap-1.5 px-space-sm py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+          Akun Terverifikasi • Dosen &amp; Proktor Utama
+        </span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="inline-flex items-center gap-space-xs px-space-md py-2 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high transition-all font-label-lg text-label-lg shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">badge</span>
+<span>Unduh Kartu Pengawas</span>
+</button>
+<button class="inline-flex items-center gap-space-xs px-space-md py-2 rounded-lg bg-primary text-on-primary hover:bg-primary-container transition-all font-label-lg text-label-lg shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+<span>Edit Profil</span>
+</button>
+</div>
+</div>
+<!-- Profile Banner & Hero Header Card -->
+<div class="w-full rounded-xl bg-surface-container-lowest shadow-sm overflow-hidden mb-space-lg">
+<!-- Blue Academic Grid Background Pattern Banner -->
+<div class="relative h-36 w-full bg-primary-container overflow-hidden">
+<div class="absolute inset-0 opacity-15 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+<div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-white/10 blur-2xl"></div>
+<div class="absolute left-1/3 -bottom-10 w-48 h-48 rounded-full bg-secondary-container/20 blur-xl"></div>
+<div class="absolute bottom-3 right-5 flex items-center gap-2 text-on-primary-container font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px]">admin_panel_settings</span>
+<span>Sesi Proktor Terautentikasi (CBT-SECURE-NODE-03)</span>
+</div>
+</div>
+<!-- Identity Overview Bar -->
+<div class="px-space-xl pb-space-lg pt-0 relative flex flex-col md:flex-row items-start md:items-end justify-between gap-space-md -mt-14">
+<div class="flex flex-col sm:flex-row items-start sm:items-end gap-space-md">
+<!-- Avatar with Online Status and Change Overlay -->
+<div class="relative group">
+<div class="w-28 h-28 rounded-xl bg-surface-container-lowest p-1 shadow-md">
+<img class="w-full h-full object-cover rounded-lg" data-alt="Portrait photo of Dr. Irwan Setiawan, an Indonesian university senior lecturer in his early 40s wearing smart formal academic batik attire with neat hair and friendly professional demeanor, set against a clean bright architectural university office backdrop with soft natural lighting and calm blue tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC1sNs6zeR0Zs9ME4IIlDd6iZMyTmisUoHBDWBoELOvyHJ_lIvTtSQfme8lxS4v4Wuicbdrxdqpjo9SvNb2_elcj_-PPujfy-yuy2Hxx3DPqQdVI_QV7nvfLYT-N_UHwEaDjwwWlUKS2eAmKO_x8sw3JXGufcLawB-bMyWd1dEJgrr9leoJVgPepAS3pNG-8appQEnrWxxXXVRn6qmq9GfO_JpdSjK8G5iTbsU8vTrVfMxLCpzfIzkqkQ"/>
+</div>
+<span class="absolute bottom-2 right-2 w-4 h-4 rounded-full bg-secondary ring-4 ring-surface-container-lowest shadow-sm" title="Online Aktif"></span>
+<button class="absolute inset-1 rounded-lg bg-inverse-surface/60 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center text-inverse-on-surface transition-opacity text-center cursor-pointer" type="button">
+<span class="material-symbols-outlined text-[20px]">photo_camera</span>
+<span class="font-label-sm text-label-sm">Ubah Foto</span>
+</button>
+</div>
+<!-- Name, Designation, and University Affiliation -->
+<div class="flex flex-col gap-0.5">
+<div class="flex items-center gap-space-xs flex-wrap">
+<h2 class="font-title-lg text-title-lg text-on-surface font-semibold">Dr. Irwan Setiawan, S.Kom., M.T.</h2>
+<span class="px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-semibold">Koordinator Lab 3</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1.5 flex-wrap">
+<span>NIP. 198204152008121002</span>
+<span>•</span>
+<span>Teknik Informatika</span>
+<span>•</span>
+<span>Fakultas Ilmu Komputer</span>
+</p>
+<div class="flex items-center gap-space-md mt-1 text-on-surface-variant font-body-sm text-body-sm">
+<span class="inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-outline">mail</span>
+              irwan.setiawan@kampus.ac.id
+            </span>
+<span class="inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-secondary">verified</span>
+              Status Dosen Aktif
+            </span>
+</div>
+</div>
+</div>
+<!-- Quick Operational Indicators -->
+<div class="flex items-center gap-space-sm bg-surface-container-low px-space-md py-space-sm rounded-lg shadow-sm">
+<div class="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">laptop_mac</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant leading-none">Otoritas CBT</span>
+<span class="font-label-lg text-label-lg text-on-surface font-semibold">Level 1 - Pengawas Inti</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Tabs Navigation (shadcn/ui inspired minimalist pill-container style) -->
+<div class="w-full bg-surface-container-low p-1 rounded-xl flex items-center gap-1 overflow-x-auto shadow-sm mb-space-lg">
+<button class="inline-flex items-center gap-space-xs px-space-md py-2 rounded-lg bg-surface-container-lowest text-primary font-label-lg text-label-lg shadow-sm whitespace-nowrap" type="button">
+<span class="material-symbols-outlined text-[18px]">account_box</span>
+<span>Biodata &amp; Akademik</span>
+</button>
+<button class="inline-flex items-center gap-space-xs px-space-md py-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all font-label-lg text-label-lg whitespace-nowrap" type="button">
+<span class="material-symbols-outlined text-[18px]">security</span>
+<span>Keamanan &amp; Autentikasi 2FA</span>
+</button>
+<button class="inline-flex items-center gap-space-xs px-space-md py-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all font-label-lg text-label-lg whitespace-nowrap" type="button">
+<span class="material-symbols-outlined text-[18px]">history_edu</span>
+<span>Riwayat Pengawasan Ujian</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm">34</span>
+</button>
+<button class="inline-flex items-center gap-space-xs px-space-md py-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all font-label-lg text-label-lg whitespace-nowrap" type="button">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+<span>Notifikasi &amp; Preferensi Sistem</span>
+</button>
+</div>
+<!-- Active Tab Content: 2 Columns Asymmetrical Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg mb-space-xl">
+<!-- Left Column (Detail Akun & Info Akademik Form) - 7 Columns -->
+<div class="lg:col-span-7 flex flex-col gap-space-lg">
+<!-- Academic Bio Card -->
+<div class="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">person_outline</span>
+</div>
+<div>
+<h3 class="font-title-md text-title-md text-on-surface">Informasi Data Pengajar</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Sinkronisasi resmi Pangkalan Data Pendidikan Tinggi (PDDikti)</p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-secondary bg-secondary-container/30 px-2 py-0.5 rounded">
+<span class="material-symbols-outlined text-[14px]">cloud_done</span> Terhubung PDDikti
+          </span>
+</div>
+<!-- Form Fields Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+<div class="flex flex-col gap-1 sm:col-span-2">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-medium">Nama Lengkap &amp; Gelar</label>
+<div class="flex items-center px-space-md h-11 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md">
+<span>Dr. Irwan Setiawan, S.Kom., M.T.</span>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-medium">NIP (Nomor Induk Pegawai)</label>
+<div class="flex items-center px-space-md h-11 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md font-mono">
+<span>198204152008121002</span>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-medium">NIDN (Nasional)</label>
+<div class="flex items-center px-space-md h-11 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md font-mono">
+<span>0015048201</span>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-medium">Jabatan Akademik / Fungsional</label>
+<div class="flex items-center justify-between px-space-md h-11 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md">
+<span>Lektor Kepala (700 AK)</span>
+<span class="material-symbols-outlined text-outline text-[18px]">verified</span>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-medium">Program Studi</label>
+<div class="flex items-center px-space-md h-11 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md">
+<span>S1 Teknik Informatika</span>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-medium">Nomor WhatsApp / Kontak Cepat</label>
+<div class="flex items-center px-space-md h-11 rounded-lg bg-surface-container-lowest shadow-inner ring-1 ring-outline-variant/40 focus-within:ring-2 focus-within:ring-primary text-on-surface font-body-md text-body-md">
+<span class="text-outline mr-2">+62</span>
+<input class="w-full bg-transparent outline-none text-on-surface font-body-md text-body-md" type="text" value="812-9843-2210"/>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-medium">Ruang Kerja Dosen / Lab</label>
+<div class="flex items-center px-space-md h-11 rounded-lg bg-surface-container-lowest ring-1 ring-outline-variant/40 focus-within:ring-2 focus-within:ring-primary text-on-surface font-body-md text-body-md">
+<input class="w-full bg-transparent outline-none text-on-surface font-body-md text-body-md" type="text" value="Gedung Lab Komputer Lt. 3, R. 304"/>
+</div>
+</div>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low flex items-start gap-space-sm mt-1">
+<span class="material-symbols-outlined text-outline text-[18px] mt-0.5">info</span>
+<p class="font-label-sm text-label-sm text-on-surface-variant leading-relaxed">
+            Perubahan gelar akademik dan NIDN memerlukan persetujuan Bagian Administrasi Akademik (BAA). Nomor WhatsApp digunakan untuk konfirmasi darurat saat token CBT kedaluwarsa.
+          </p>
+</div>
+</div>
+<!-- Campus Proctored Duty Assignment Card -->
+<div class="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-secondary-container/40 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]">co_present</span>
+</div>
+<div>
+<h3 class="font-title-md text-title-md text-on-surface">Penugasan Pengawas CBT Aktif</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Ujian Tengah Semester (UTS) Ganjil 2024/2025</p>
+</div>
+</div>
+<span class="font-label-sm text-label-sm px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-medium">Jadwal Terbit</span>
+</div>
+<div class="flex flex-col gap-space-xs">
+<div class="p-space-sm rounded-lg bg-surface-container flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-primary-container text-on-primary flex items-center justify-center font-title-md text-title-md">
+                L3
+              </div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface">Laboratorium Rekayasa Perangkat Lunak</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Kapasitas: 45 Mahasiswa • 45 Unit Workstation</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-label-md text-label-md text-primary block">Koordinator Pengawas</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">4 Sesi Terjadwal</span>
+</div>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high text-on-surface-variant flex items-center justify-center font-title-md text-title-md">
+                L1
+              </div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface">Laboratorium Jaringan Komputer &amp; Cloud</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Kapasitas: 40 Mahasiswa • Server Cadangan #02</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-label-md text-label-md text-on-surface-variant block">Pengawas Pendamping</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">2 Sesi Terjadwal</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column (Statistik, Hak Akses & Sesi Login) - 5 Columns -->
+<div class="lg:col-span-5 flex flex-col gap-space-lg">
+<!-- Card 1: Peran & Hak Akses CBT -->
+<div class="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+</div>
+<h3 class="font-title-md text-title-md text-on-surface">Peran &amp; Hak Akses CBT</h3>
+</div>
+<span class="material-symbols-outlined text-outline text-[18px]">lock_open</span>
+</div>
+<div class="flex flex-col gap-2">
+<div class="flex items-start gap-space-sm p-2 rounded-lg bg-surface-container-low">
+<span class="material-symbols-outlined text-secondary text-[20px] mt-0.5">check_circle</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Koordinator Pengawas Lab 3</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Otorisasi reset password peserta dan izin force-submit di ruang lab utama.</span>
+</div>
+</div>
+<div class="flex items-start gap-space-sm p-2 rounded-lg bg-surface-container-low">
+<span class="material-symbols-outlined text-secondary text-[20px] mt-0.5">check_circle</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Verifikator Bank Soal Fakultas</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Hak validasi taksonomi Bloom, tingkat kesulitan, dan approval butir soal.</span>
+</div>
+</div>
+<div class="flex items-start gap-space-sm p-2 rounded-lg bg-surface-container-low">
+<span class="material-symbols-outlined text-secondary text-[20px] mt-0.5">check_circle</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Akses Kunci Ujian &amp; Live Monitoring</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Menghasilkan token dinamis per 15 menit dan memantau status heartbeat proctoring.</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 2: Statistik Aktivitas Dosen & Proktor (Inline SVG Spark Visuals) -->
+<div class="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">query_stats</span>
+</div>
+<h3 class="font-title-md text-title-md text-on-surface">Statistik Aktivitas CBT</h3>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Tahun 2024</span>
+</div>
+<div class="grid grid-cols-3 gap-space-xs">
+<div class="p-3 rounded-lg bg-surface-container-low flex flex-col">
+<span class="font-headline-md text-headline-md text-primary font-bold">248</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant leading-tight mt-1">Soal Dibuat &amp; Tervalidasi</span>
+<div class="w-full h-1 bg-primary/20 rounded-full mt-2 overflow-hidden">
+<div class="bg-primary h-full w-[85%]"></div>
+</div>
+</div>
+<div class="p-3 rounded-lg bg-surface-container-low flex flex-col">
+<span class="font-headline-md text-headline-md text-secondary font-bold">34</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant leading-tight mt-1">Sesi Ujian Diawasi</span>
+<div class="w-full h-1 bg-secondary/20 rounded-full mt-2 overflow-hidden">
+<div class="bg-secondary h-full w-[94%]"></div>
+</div>
+</div>
+<div class="p-3 rounded-lg bg-surface-container-low flex flex-col">
+<span class="font-headline-md text-headline-md text-on-surface font-bold">100%</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant leading-tight mt-1">Kehadiran Pengawas</span>
+<div class="w-full h-1 bg-secondary rounded-full mt-2"></div>
+</div>
+</div>
+<!-- Inline SVG Performance Sparkline Bar -->
+<div class="p-3 rounded-lg bg-surface-container flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-medium">Integritas Pengawasan</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Zero incident flag pada sesi lab semester ini</span>
+</div>
+<svg class="w-20 h-6 text-secondary" fill="none" viewbox="0 0 80 24">
+<path d="M2 18L18 14L32 16L46 8L60 11L78 3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+</svg>
+</div>
+</div>
+<!-- Card 3: Sesi Login Aktif & Keamanan -->
+<div class="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">devices</span>
+</div>
+<h3 class="font-title-md text-title-md text-on-surface">Sesi Login &amp; Keamanan</h3>
+</div>
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm px-2 py-0.5 rounded bg-secondary-container text-on-secondary-container font-medium">
+            2FA Aktif
+          </span>
+</div>
+<!-- Current Active Device -->
+<div class="p-space-sm rounded-lg bg-surface-container-low flex items-start justify-between">
+<div class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[24px]">desktop_mac</span>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Chrome di macOS Sonoma</span>
+<span class="px-1.5 py-0.2 bg-secondary text-on-secondary text-[10px] font-bold rounded">SESI INI</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-mono">IP: 192.168.1.10 • Kampus Intranet</span>
+<span class="font-label-sm text-label-sm text-secondary font-medium">Aktif sekarang</span>
+</div>
+</div>
+</div>
+<!-- Authenticator Method Info -->
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-outline text-[20px]">phonelink_lock</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">Google Authenticator</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Terhubung ke iPhone 15 Pro</span>
+</div>
+</div>
+<button class="text-primary hover:underline font-label-sm text-label-sm font-semibold" type="button">Konfigurasi</button>
+</div>
+<!-- Terminate other sessions action -->
+<button class="w-full py-2 px-space-md rounded-lg bg-error-container/40 text-on-error-container hover:bg-error-container transition-colors font-label-md text-label-md font-semibold flex items-center justify-center gap-space-xs" type="button">
+<span class="material-symbols-outlined text-[18px]">logout</span>
+<span>Keluar dari Semua Sesi Lain</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Bottom Save Action Bar & Timestamp Indicator -->
+<div class="w-full py-space-md px-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col sm:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-sm text-on-surface-variant font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[18px] text-outline">history</span>
+<span>Terakhir diperbarui: <strong class="text-on-surface font-medium">24 Oktober 2024, 15:42 WIB</strong> oleh Administrator Akademik</span>
+</div>
+<div class="flex items-center gap-space-sm w-full sm:w-auto justify-end">
+<button class="px-space-md py-2 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors font-label-lg text-label-lg" type="button">
+        Batalkan
+      </button>
+<button class="px-space-lg py-2 rounded-lg bg-primary text-on-primary hover:bg-primary-container transition-colors font-label-lg text-label-lg shadow-sm flex items-center gap-1.5" id="save-profile-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">save</span>
+<span>Simpan Perubahan</span>
+</button>
+</div>
+</div>
+</div>
+<script>
+  // Simple micro-interaction for user feedback
+  const saveBtn = document.getElementById('save-profile-btn');
+  if (saveBtn) {
+    saveBtn.addEventListener('click', function() {
+      const originalContent = this.innerHTML;
+      this.innerHTML = '<span class="material-symbols-outlined text-[18px]">check</span><span>Berhasil Disimpan!</span>';
+      this.classList.remove('bg-primary');
+      this.classList.add('bg-secondary');
+      setTimeout(() => {
+        this.innerHTML = originalContent;
+        this.classList.remove('bg-secondary');
+        this.classList.add('bg-primary');
+      }, 2000);
+    });
+  }
+</script></main></div></body></html>

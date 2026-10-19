@@ -25,6 +25,7 @@ export const dynamic = 'force-dynamic'
 const NAV_BY_ROLE: Record<string, NavItem[]> = {
   STUDENT: [
     { href: '/exam', label: 'Ruang Ujian', icon: 'quiz' },
+    { href: '/riwayat', label: 'Riwayat Ujian', icon: 'history_edu' },
     { href: '/profil', label: 'Profil & Pengaturan', icon: 'account_circle' },
   ],
   PROCTOR: [

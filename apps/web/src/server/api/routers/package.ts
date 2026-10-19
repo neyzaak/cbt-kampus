@@ -15,6 +15,7 @@ import { TRPCError } from '@trpc/server'
 import { hash as bcryptHash } from 'bcryptjs'
 import { Prisma, prisma } from '@cbt/db'
 import { packageCreateInput } from '@/lib/package-schemas'
+import { examSettingsSchema } from '@/lib/exam-settings'
 import { assertCourseAccess } from '../guards'
 import { roleProcedure, router } from '../trpc'
 
@@ -102,6 +103,139 @@ export const packageRouter = router({
     return { id: packageId }
   }),
 
+  /**
+   * update — ubah DRAFT package (judul, deskripsi, settings, sandi).
+   * Paket yang sudah dipublikasi TIDAK bisa diedit: layout attempt peserta
+   * aktif terikat config beku (PRD) — klonkan untuk revisi.
+   */
+  update: LECTURER
+    .input(
+      z.object({
+        packageId: z.string().cuid(),
+        title: z.string().trim().min(1).max(200).optional(),
+        description: z.string().trim().max(2000).optional(),
+        settings: examSettingsSchema.optional(),
+        /** Sandi baru (plain, min 4); undefined = tidak diubah. */
+        password: z.string().min(4).max(72).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { packageId, title, description, settings, password } = input
+      const pkg = await prisma.examPackage.findUnique({
+        where: { id: packageId },
+        select: { courseId: true, status: true, title: true },
+      })
+      if (!pkg) throw new TRPCError({ code: 'NOT_FOUND', message: 'Package not found' })
+      await assertCourseAccess(pkg.courseId, ctx.user)
+      if (pkg.status !== 'DRAFT') {
+        throw new TRPCError({
+          code: 'CONFLICT',
+          message: 'Paket sudah dipublikasi — klon paket ini untuk revisi.',
+        })
+      }
+      const data: Prisma.ExamPackageUpdateInput = {}
+      if (title !== undefined) data.title = title
+      if (description !== undefined) data.description = description
+      if (settings !== undefined) data.settings = settings as Prisma.InputJsonValue
+      if (password !== undefined) data.passwordHash = await bcryptHash(password, 11)
+      await prisma.examPackage.update({ where: { id: packageId }, data })
+      await prisma.auditLog.create({
+        data: {
+          userId: ctx.user.id,
+          action: 'PACKAGE.UPDATED',
+          entityType: 'ExamPackage',
+          entityId: packageId,
+          diff: { title: title ?? pkg.title, fields: Object.keys(data) },
+        },
+      })
+      return { ok: true }
+    }),
+
+  /** addItem — tambah pin soal (versi TERKINI) ke section pertama saat DRAFT. */
+  addItem: LECTURER
+    .input(
+      z.object({
+        packageId: z.string().cuid(),
+        questionVersionId: z.string().cuid(),
+        points: z.number().min(0.5).max(100).default(1),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const pkg = await prisma.examPackage.findUnique({
+        where: { id: input.packageId },
+        select: { id: true, courseId: true, status: true, sections: { orderBy: { order: 'asc' }, take: 1, select: { id: true, title: true, order: true } } },
+      })
+      if (!pkg) throw new TRPCError({ code: 'NOT_FOUND', message: 'Package not found' })
+      await assertCourseAccess(pkg.courseId, ctx.user)
+      if (pkg.status !== 'DRAFT') {
+        throw new TRPCError({ code: 'CONFLICT', message: 'Paket sudah dipublikasi — klon dulu.' })
+      }
+      const version = await prisma.questionVersion.findFirst({
+        where: { id: input.questionVersionId, question: { courseId: pkg.courseId } },
+        select: { id: true },
+      })
+      if (!version) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Soal tidak ada di mata kuliah ini' })
+      }
+      let sectionId = pkg.sections[0]?.id
+      if (!sectionId) {
+        const s = await prisma.section.create({
+          data: { packageId: pkg.id, title: 'Section A', order: 0 },
+        })
+        sectionId = s.id
+      }
+      const maxOrder = await prisma.sectionQuestion.aggregate({
+        where: { sectionId },
+        _max: { order: true },
+      })
+      try {
+        await prisma.sectionQuestion.create({
+          data: {
+            sectionId,
+            questionVersionId: version.id,
+            order: (maxOrder._max.order ?? -1) + 1,
+            points: input.points,
+          },
+        })
+      } catch {
+        throw new TRPCError({ code: 'CONFLICT', message: 'Soal ini sudah ada di paket' })
+      }
+      await prisma.auditLog.create({
+        data: {
+          userId: ctx.user.id,
+          action: 'PACKAGE.ITEM_ADDED',
+          entityType: 'ExamPackage',
+          entityId: pkg.id,
+          diff: { questionVersionId: version.id },
+        },
+      })
+      return { ok: true }
+    }),
+
+  /** removeItem — lepas satu pin soal dari DRAFT package. */
+  removeItem: LECTURER
+    .input(
+      z.object({ packageId: z.string().cuid(), sectionQuestionId: z.string().cuid() }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const pkg = await prisma.examPackage.findUnique({
+        where: { id: input.packageId },
+        select: { id: true, courseId: true, status: true },
+      })
+      if (!pkg) throw new TRPCError({ code: 'NOT_FOUND', message: 'Package not found' })
+      await assertCourseAccess(pkg.courseId, ctx.user)
+      if (pkg.status !== 'DRAFT') {
+        throw new TRPCError({ code: 'CONFLICT', message: 'Paket sudah dipublikasi — klon dulu.' })
+      }
+      const item = await prisma.sectionQuestion.findFirst({
+        where: { id: input.sectionQuestionId, section: { packageId: pkg.id } },
+        select: { id: true },
+      })
+      if (!item) throw new TRPCError({ code: 'NOT_FOUND', message: 'Soal tidak ada di paket ini' })
+      await prisma.sectionQuestion.delete({ where: { id: item.id } })
+      return { ok: true }
+    }),
+
   /** Pratinjau isi paket: section + soal terpin (stem/tipe/points). */
   getContent: LECTURER
     .input(z.object({ packageId: z.string().cuid() }))
@@ -121,6 +255,7 @@ export const packageRouter = router({
               questions: {
                 orderBy: { order: 'asc' },
                 select: {
+                  id: true,
                   points: true,
                   questionVersion: { select: { type: true, stem: true } },
                 },
@@ -134,6 +269,7 @@ export const packageRouter = router({
         title: s.title,
         durationMin: s.durationMin,
         items: s.questions.map((q) => ({
+          id: q.id,
           type: q.questionVersion.type as string,
           stem: q.questionVersion.stem,
           points: q.points.toNumber(),

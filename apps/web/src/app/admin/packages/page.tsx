@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { getServerSession } from 'next-auth'
 import { prisma } from '@cbt/db'
 import { authOptions } from '@/server/auth'
+import { examSettingsSchema } from '@/lib/exam-settings'
 import { AppShell, type NavItem } from '@/components/layout/app-shell'
 import {
   PackageManager,
@@ -60,6 +61,7 @@ export default async function PackagesPage() {
     courseId: p.courseId,
     title: p.title,
     status: p.status,
+    settings: examSettingsSchema.parse(p.settings),
     sectionCount: p.sections.length,
     questionCount: p.sections.reduce((n, s) => n + s._count.questions, 0),
     sessionId: p.sessions[0]?.id ?? null,

@@ -65,6 +65,7 @@ export function ResultsWorkspace({ sessions }: { sessions: SessionLite[] }) {
     { enabled: !!sessionId },
   )
   const queue = api.grading.getEssayQueue.useQuery({ sessionId }, { enabled: !!sessionId })
+  const stats = api.grading.stats.useQuery({ sessionId }, { enabled: !!sessionId })
   const release = api.grading.releaseResults.useMutation()
   const grade = api.grading.gradeEssay.useMutation({
     onSuccess: () => {
@@ -146,6 +147,33 @@ export function ResultsWorkspace({ sessions }: { sessions: SessionLite[] }) {
               {release.error.message}
             </span>
           )}
+        </div>
+      )}
+
+      {/* Statistik */}
+      {sessionId && stats.data && stats.data.count > 0 && (
+        <div className="rounded-xl bg-surface-container-lowest p-space-md shadow-elev-1">
+          <h2 className="text-title-md text-on-surface">Statistik</h2>
+          <p className="mt-1 text-body-sm text-on-surface-variant">
+            {stats.data.count} peserta selesai · rata-rata {stats.data.mean?.toFixed(1)} · median{' '}
+            {stats.data.median?.toFixed(1)} · rentang {stats.data.min?.toFixed(0)}–{stats.data.max?.toFixed(0)}
+          </p>
+          <div className="mt-3 flex flex-col gap-1.5">
+            {stats.data.buckets.map((n, i) => (
+              <div key={i} className="flex items-center gap-2">
+                <span className="w-14 shrink-0 text-label-sm text-on-surface-variant">
+                  {[ '0-39', '40-59', '60-79', '80-89', '90-100' ][i]}
+                </span>
+                <div className="h-4 min-w-0 flex-1 overflow-hidden rounded bg-surface-container">
+                  <div
+                    className="h-full rounded bg-primary-container"
+                    style={{ width: `${(n / stats.data!.count) * 100}%` }}
+                  />
+                </div>
+                <span className="w-6 shrink-0 text-right text-label-sm text-on-surface">{n}</span>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 

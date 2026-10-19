@@ -22,6 +22,7 @@ export type PackageLite = {
   courseId: string
   title: string
   status: string
+  settings: ExamSettings
   sectionCount: number
   questionCount: number
   sessionId: string | null
@@ -155,6 +156,12 @@ export function PackageManager({
                     <p className="text-label-sm text-on-surface-variant">Memuat isi…</p>
                   ) : preview.isError ? (
                     <p className="text-label-sm text-destructive">{preview.error.message}</p>
+                  ) : p.status === 'DRAFT' ? (
+                    <EditDraftPanel
+                      pkg={p}
+                      preview={preview.data!}
+                      questions={questionsByCourse[p.courseId] ?? []}
+                    />
                   ) : (
                     preview.data!.map((s) => (
                       <div key={s.title + s.durationMin} className="py-1">
@@ -559,8 +566,195 @@ function SessionForm({
   )
 }
 
-function PackageActions({ packageId, title }: { packageId: string; title: string }) {
+/** Tipe isi pratinjau dari package.getContent (punya id item utk DRAFT). */
+type PreviewData = Array<{
+  title: string
+  durationMin: number | null
+  items: Array<{ id: string; type: string; stem: string; points: number }>
+}>
+
+/**
+ * EditDraftPanel — sunting paket DRAFT: ikat/lepas soal (versi terkini),
+ * ubah judul + sandi + settings + lembar acuan. Published → CONFLICT dari
+ * router, panel ini hanya muncul untuk DRAFT.
+ */
+function EditDraftPanel({
+  pkg,
+  preview,
+  questions,
+}: {
+  pkg: PackageLite
+  preview: PreviewData
+  questions: QuestionLite[]
+}) {
+  const utils = api.useUtils()
   const router = useRouter()
+  const refresh = () => {
+    void utils.package.getContent.invalidate({ packageId: pkg.id })
+    router.refresh()
+  }
+  const addItem = api.package.addItem.useMutation({ onSuccess: refresh })
+  const removeItem = api.package.removeItem.useMutation({ onSuccess: refresh })
+  const update = api.package.update.useMutation({
+    onSuccess: refresh,
+  })
+
+  const [title, setTitle] = useState(pkg.title)
+  const [password, setPassword] = useState('')
+  const [referenceText, setReferenceText] = useState(pkg.settings.referenceText ?? '')
+  const [toggles, setToggles] = useState({
+    allowBackNav: pkg.settings.allowBackNav,
+    requireFullscreen: pkg.settings.requireFullscreen,
+    showScore: pkg.settings.showScore,
+    allowReview: pkg.settings.allowReview,
+  })
+  const [addTo, setAddTo] = useState('')
+
+  const save = () => {
+    update.mutate({
+      packageId: pkg.id,
+      title: title.trim() || undefined,
+      settings: {
+        ...pkg.settings,
+        ...toggles,
+        ...(referenceText.trim() ? { referenceText: referenceText.trim() } : { referenceText: undefined }),
+      },
+      ...(password.trim().length >= 4 ? { password: password.trim() } : {}),
+    })
+  }
+
+  return (
+    <div>
+      {preview.map((s) => (
+        <div key={s.title + s.durationMin} className="py-1">
+          <p className="text-label-md font-semibold text-on-surface">{s.title}</p>
+          <ul className="mt-0.5 flex flex-col gap-0.5">
+            {s.items.map((it) => (
+              <li key={it.id} className="flex items-start justify-between gap-2 text-body-sm text-on-surface-variant">
+                <span className="min-w-0">
+                  <span className="font-mono text-label-sm text-outline-variant">
+                    {TYPE_LABEL[it.type] ?? it.type}
+                  </span>{' '}
+                  {plain(it.stem)} <span className="font-mono text-label-sm">{it.points} poin</span>
+                </span>
+                <button
+                  type="button"
+                  title="Lepas soal dari paket"
+                  disabled={removeItem.isPending}
+                  onClick={() => removeItem.mutate({ packageId: pkg.id, sectionQuestionId: it.id })}
+                  className="shrink-0 rounded p-0.5 text-outline-variant transition-colors hover:bg-error-container hover:text-error disabled:opacity-40"
+                >
+                  <span className="material-symbols-outlined text-[15px]">delete_outline</span>
+                </button>
+              </li>
+            ))}
+            {s.items.length === 0 && (
+              <li className="text-label-sm text-on-surface-variant">Section kosong — tambah soal di bawah.</li>
+            )}
+          </ul>
+        </div>
+      ))}
+
+      {/* Tambah soal (versi terkini) */}
+      <div className="mt-2 flex items-end gap-2 border-t border-outline-variant/30 pt-2">
+        <select
+          value={addTo}
+          onChange={(e) => setAddTo(e.target.value)}
+          aria-label="Pilih soal untuk ditambahkan"
+          className="h-9 flex-1 rounded-lg bg-surface-container-lowest px-2 text-body-sm text-on-surface outline-none"
+        >
+          <option value="">— pilih soal dari bank —</option>
+          {questions
+            .filter((q) => q.currentVersionId)
+            .map((q) => (
+              <option key={q.id} value={q.currentVersionId ?? ''}>
+                {plain(q.stem)} ({TYPE_LABEL[q.type] ?? q.type})
+              </option>
+            ))}
+        </select>
+        <button
+          type="button"
+          disabled={!addTo || addItem.isPending}
+          onClick={() => {
+            addItem.mutate(
+              { packageId: pkg.id, questionVersionId: addTo },
+              { onSuccess: () => setAddTo('') },
+            )
+          }}
+          className="h-9 rounded-lg bg-surface-container-lowest px-3 text-label-md text-action shadow-sm transition-colors hover:bg-surface-container disabled:opacity-50"
+        >
+          Ikat ke paket
+        </button>
+      </div>
+      {addItem.error && <p className="text-label-sm text-error">{addItem.error.message}</p>}
+
+      {/* Pengaturan paket */}
+      <div className="mt-2 flex flex-wrap items-end gap-space-md border-t border-outline-variant/30 pt-2">
+        <label className="flex min-w-48 flex-1 flex-col gap-1">
+          <span className="text-label-sm text-on-surface-variant">Judul</span>
+          <input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            maxLength={200}
+            className="h-9 rounded-lg bg-surface-container-lowest px-2 text-body-sm text-on-surface outline-none"
+          />
+        </label>
+        <label className="flex min-w-32 flex-1 flex-col gap-1">
+          <span className="text-label-sm text-on-surface-variant">Sandi baru (kosong = tetap)</span>
+          <input
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="min. 4 karakter"
+            maxLength={72}
+            className="h-9 rounded-lg bg-surface-container-lowest px-2 text-body-sm text-on-surface outline-none"
+          />
+        </label>
+        {(
+          [
+            ['allowBackNav', 'Back-nav'],
+            ['requireFullscreen', 'Wajib fullscreen'],
+            ['showScore', 'Tampil skor'],
+            ['allowReview', 'Tab Review'],
+          ] as const
+        ).map(([key, label]) => (
+          <label key={key} className="flex items-center gap-2 text-body-sm text-on-surface">
+            <input
+              type="checkbox"
+              checked={toggles[key]}
+              onChange={(e) => setToggles({ ...toggles, [key]: e.target.checked })}
+              className="size-4 accent-[#0037b0]"
+            />
+            {label}
+          </label>
+        ))}
+        <label className="w-full flex-col gap-1 sm:flex">
+          <span className="flex flex-col gap-1 text-label-sm text-on-surface-variant">
+            Lembar acuan (Reference)
+          </span>
+          <textarea
+            rows={2}
+            maxLength={5000}
+            value={referenceText}
+            onChange={(e) => setReferenceText(e.target.value)}
+            className="rounded-lg bg-surface-container-lowest px-2 py-1.5 text-body-sm text-on-surface outline-none"
+          />
+        </label>
+        <button
+          type="button"
+          onClick={save}
+          disabled={update.isPending}
+          className="h-9 rounded-lg bg-action px-4 text-label-md text-white shadow-sm transition-colors hover:bg-primary-container disabled:opacity-60"
+        >
+          {update.isPending ? 'Menyimpan…' : 'Simpan Perubahan'}
+        </button>
+      </div>
+      {update.error && <p className="text-label-sm text-error">{update.error.message}</p>}
+      {update.isSuccess && <p className="text-label-sm text-pine">Paket diperbarui.</p>}
+    </div>
+  )
+}
+
+function PackageActions({ packageId, title }: { packageId: string; title: string }) {  const router = useRouter()
   const clone = api.package.clone.useMutation({
     onSuccess: () => router.refresh(),
   })

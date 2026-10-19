@@ -365,6 +365,40 @@ export const examRouter = router({
       }
     })
   }),
+
+  /**
+   * getHistory — riwayat ujian mahasiswa (PRD A4.8): semua attempt yang
+   * SUDAH selesai (SUBMITTED/GRADED/DISQUALIFIED). Skor tetap lewat gate
+   * yang sama: rilis pengampu + settings.showScore (tidak pernah bocor).
+   */
+  getHistory: roleProcedure(['STUDENT']).query(async ({ ctx }) => {
+    const attempts = await prisma.examAttempt.findMany({
+      where: { studentId: ctx.user.id, status: { in: ['SUBMITTED', 'GRADED', 'DISQUALIFIED'] } },
+      include: {
+        session: {
+          include: {
+            package: { include: { course: { select: { code: true } } } },
+          },
+        },
+      },
+      orderBy: { submittedAt: 'desc' },
+      take: 100,
+    })
+    return attempts.map((a) => {
+      const released = a.session.resultsReleasedAt != null
+      const showScore = released && examSettingsSchema.parse(a.session.package.settings).showScore
+      return {
+        attemptId: a.id,
+        sessionId: a.sessionId,
+        title: `${a.session.package.course.code} · ${a.session.package.title}`,
+        status: a.status,
+        submittedAt: (a.submittedAt ?? a.startedAt).toISOString(),
+        /** null = belum rilis/dikonfigurasi sembunyi (jujur, bukan 0). */
+        score: showScore ? a.score : null,
+        showScore,
+      }
+    })
+  }),
   /**
    * join — PRD §7: join(sessionId, password?) → { attemptId, wsToken, config }
    * The full production path (PRD §8.1):

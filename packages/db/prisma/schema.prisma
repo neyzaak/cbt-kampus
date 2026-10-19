@@ -150,6 +150,7 @@ model User {
   proctoredSessions ExamSession[]
   attempts          ExamAttempt[]
   auditLogs         AuditLog[]
+  notifications     Notification[]
 }
 
 // ──────────────────────────── Academic Structure ──────────────────────────
@@ -469,4 +470,24 @@ model AuditLog {
   @@index([entityType, entityId])
   // Query: retention sweep (3y policy)
   @@index([createdAt])
+}
+
+/// Notifikasi in-app (PRD bel profil + hasil rilis). Produksi ditulis di
+/// titik peristiwa nyata (hasil dirilis / taut pengampu / tukar sesi);
+/// jumlahnya kecil per peristiwa � tanpa tabel ekstra, satu users dengan
+/// readAt per baris.
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  title     String
+  /// Panjang bebas; baris kedua untuk sub di UI.
+  body      String
+  /// Route dalam aplikasi kalau baris bisa diklik (mis. /riwayat).
+  href      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
 }

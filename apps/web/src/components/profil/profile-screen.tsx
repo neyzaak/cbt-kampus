@@ -314,6 +314,17 @@ export function ProfileScreen(data: ProfileData) {
             </button>
           </div>
         )}
+        {!preview && data.roleTag !== 'STUDENT' && (
+          <div className="flex items-center gap-space-sm">
+            <a
+              href="/profil/kartu"
+              className="inline-flex items-center gap-space-xs rounded-lg bg-surface-container px-space-md py-2 text-label-lg text-on-surface shadow-sm transition-all hover:bg-surface-container-high"
+            >
+              <span className="material-symbols-outlined text-[18px]">badge</span>
+              Kartu Pengawas (cetak)
+            </a>
+          </div>
+        )}
       </div>
 
       {/* Banner + identitas */}

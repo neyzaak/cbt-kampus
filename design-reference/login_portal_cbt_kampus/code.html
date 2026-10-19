@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+
+<html lang="id"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_blank" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      "colors": {
+        "surface": "#faf8ff",
+        "surface-container-lowest": "#ffffff",
+        "secondary-fixed-dim": "#80d5cb",
+        "tertiary-fixed": "#ffdcc3",
+        "on-secondary": "#ffffff",
+        "error": "#ba1a1a",
+        "on-secondary-fixed-variant": "#00504a",
+        "tertiary-container": "#8d4b00",
+        "on-error-container": "#93000a",
+        "outline": "#747686",
+        "background": "#faf8ff",
+        "on-tertiary": "#ffffff",
+        "on-surface": "#131b2e",
+        "primary-container": "#1d4ed8",
+        "on-primary-fixed": "#001551",
+        "inverse-primary": "#b7c4ff",
+        "on-tertiary-container": "#ffcba3",
+        "on-primary-fixed-variant": "#0039b5",
+        "on-surface-variant": "#434655",
+        "error-container": "#ffdad6",
+        "surface-tint": "#2151da",
+        "on-primary": "#ffffff",
+        "surface-dim": "#d2d9f4",
+        "on-tertiary-fixed-variant": "#6e3900",
+        "on-secondary-fixed": "#00201d",
+        "on-secondary-container": "#006f67",
+        "primary-fixed": "#dce1ff",
+        "on-primary-container": "#cad3ff",
+        "tertiary-fixed-dim": "#ffb77d",
+        "inverse-on-surface": "#eef0ff",
+        "outline-variant": "#c4c5d7",
+        "secondary": "#006a63",
+        "surface-container-high": "#e2e7ff",
+        "secondary-fixed": "#9cf2e8",
+        "on-tertiary-fixed": "#2f1500",
+        "primary": "#0037b0",
+        "secondary-container": "#99efe5",
+        "surface-container": "#eaedff",
+        "tertiary": "#6b3700",
+        "surface-variant": "#dae2fd",
+        "inverse-surface": "#283044",
+        "surface-container-highest": "#dae2fd",
+        "primary-fixed-dim": "#b7c4ff",
+        "surface-bright": "#faf8ff",
+        "surface-container-low": "#f2f3ff",
+        "on-error": "#ffffff",
+        "on-background": "#131b2e"
+      },
+      "borderRadius": {
+        "DEFAULT": "0.25rem",
+        "lg": "0.5rem",
+        "xl": "0.75rem",
+        "full": "9999px"
+      },
+      "spacing": {
+        "space-lg": "1.5rem",
+        "space-xs": "0.25rem",
+        "margin-mobile": "1rem",
+        "space-sm": "0.5rem",
+        "gutter": "1.5rem",
+        "margin": "2rem",
+        "space-md": "1rem",
+        "space-xl": "2rem",
+        "gutter-mobile": "1rem"
+      },
+      "fontFamily": {
+        "title-md": ["Inter"],
+        "label-md": ["Inter"],
+        "body-sm": ["Inter"],
+        "body-lg": ["Inter"],
+        "label-lg": ["Inter"],
+        "label-sm": ["Inter"],
+        "display-lg-mobile": ["Inter"],
+        "display-lg": ["Inter"],
+        "headline-md": ["Inter"],
+        "headline-lg-mobile": ["Inter"],
+        "body-md": ["Inter"],
+        "title-lg": ["Inter"],
+        "headline-lg": ["Inter"]
+      },
+      "fontSize": {
+        "title-md": ["16px", {"lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "600"}],
+        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500"}],
+        "body-sm": ["13px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "400"}],
+        "body-lg": ["18px", {"lineHeight": "28px", "letterSpacing": "0em", "fontWeight": "400"}],
+        "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600"}],
+        "label-sm": ["11px", {"lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "600"}],
+        "display-lg-mobile": ["28px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+        "display-lg": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+        "headline-md": ["20px", {"lineHeight": "28px", "letterSpacing": "-0.005em", "fontWeight": "600"}],
+        "headline-lg-mobile": ["22px", {"lineHeight": "30px", "letterSpacing": "0em", "fontWeight": "600"}],
+        "body-md": ["15px", {"lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400"}],
+        "title-lg": ["18px", {"lineHeight": "26px", "letterSpacing": "0em", "fontWeight": "600"}],
+        "headline-lg": ["28px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600"}]
+      }
+    }
+  }
+}</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><header class="fixed top-0 w-full z-40 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 max-w-7xl mx-auto px-space-md lg:px-space-xl flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-on-primary shadow-sm"><span class="material-symbols-outlined text-[22px]">school</span></div><div class="flex flex-col"><span class="font-title-md text-title-md text-on-surface leading-tight tracking-tight">CBT Kampus</span><span class="font-label-sm text-label-sm text-on-surface-variant leading-none">Universitas Digital Nusantara</span></div></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-1 text-secondary"><span class="material-symbols-outlined text-[18px]">verified</span><span class="font-label-sm text-label-sm font-semibold">Portal Resmi CBT</span></div><div class="w-px h-5 bg-outline-variant"></div><div class="flex items-center gap-1 text-on-surface-variant"><span class="material-symbols-outlined text-[18px]">help_outline</span><span class="font-label-sm text-label-sm">Bantuan</span></div></div></div></header><main class="w-full min-h-screen pt-16 bg-surface flex flex-col justify-center items-center px-space-md py-space-xl"><div class="flex flex-col w-full max-w-6xl mx-auto py-space-md lg:py-space-xl">
+<!-- Status Badge & Micro Header Strip -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm bg-surface-container-low px-space-md py-space-sm rounded-xl mb-space-lg shadow-sm">
+<div class="flex items-center gap-space-sm">
+<span class="relative flex h-2.5 w-2.5">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-secondary"></span>
+</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Server Ujian: <strong class="text-secondary font-semibold">Online</strong> (Latensi 18ms • Cluster CBT-01A)</span>
+</div>
+<div class="flex items-center gap-space-md">
+<div class="flex items-center gap-1.5 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px] text-primary">schedule</span>
+<span id="current-timestamp">WIB (GMT+7)</span>
+</div>
+<div class="h-3.5 w-px bg-outline-variant"></div>
+<span class="font-label-sm text-label-sm text-secondary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">lock</span>
+        Enkripsi SSL 256-Bit
+      </span>
+</div>
+</div>
+<!-- Announcement Banner -->
+<div class="bg-surface-container-high rounded-xl p-space-md mb-space-xl flex items-start gap-space-md shadow-sm">
+<div class="w-10 h-10 rounded-lg bg-primary-container/10 flex items-center justify-center shrink-0 text-primary-container">
+<span class="material-symbols-outlined text-[24px]">campaign</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-space-sm mb-1">
+<span class="font-label-sm text-label-sm font-semibold uppercase tracking-wider text-primary">Informasi Penting</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-label-sm text-label-sm bg-secondary-container text-on-secondary-container font-semibold">Sesi Aktif</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+        Ujian Tengah Semester Ganjil TA 2024/2025 sedang berlangsung. Pastikan menggunakan peramban resmi yang terverifikasi (<strong>Google Chrome v118+</strong> atau <strong>Safe Exam Browser (SEB)</strong>) serta nonaktifkan ekstensi pemblokir skrip sebelum mengakses sesi ujian.
+      </p>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface shrink-0 p-1" onclick="this.closest('.bg-surface-container-high').remove()" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Main Asymmetric Workspace Split -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
+<!-- Left Panel: Context & Institutional Authenticity Showcase (5 Cols) -->
+<div class="lg:col-span-5 flex flex-col gap-space-lg order-2 lg:order-1">
+<!-- Institutional Identity Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
+<div class="flex items-center gap-space-sm text-primary mb-space-md">
+<div class="w-10 h-10 rounded-lg bg-primary-container flex items-center justify-center text-on-primary shadow-sm">
+<span class="material-symbols-outlined text-[22px]">verified_user</span>
+</div>
+<div>
+<h2 class="font-title-lg text-title-lg text-on-surface leading-snug">Autentikasi Terpusat</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Single Sign-On SSO Universitas Digital Nusantara</p>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed mb-space-md">
+          Portal CBT merupakan instrumen asesmen formal berstandar ISO 27001 untuk seluruh civitas akademika. Seluruh rekam jejak pengerjaan, waktu klik, dan integritas sesi dimonitor secara real-time.
+        </p>
+<!-- Metric Sparkline Showcase -->
+<div class="bg-surface-container-low rounded-lg p-space-md mb-space-md">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">Kepadatan Server Ujian Hari Ini</span>
+<span class="font-label-sm text-label-sm text-secondary font-semibold">99.98% Uptime</span>
+</div>
+<div class="w-full h-12 flex items-end gap-1.5 pt-2">
+<div class="flex-1 bg-surface-container-highest rounded-t hover:bg-primary transition-colors h-[30%]" title="06:00 - 30%"></div>
+<div class="flex-1 bg-surface-container-highest rounded-t hover:bg-primary transition-colors h-[45%]" title="07:00 - 45%"></div>
+<div class="flex-1 bg-primary-container rounded-t h-[88%]" title="08:00 - 88% (Sesi Pagi)"></div>
+<div class="flex-1 bg-primary rounded-t h-[94%]" title="09:00 - 94% (Beban Puncak)"></div>
+<div class="flex-1 bg-primary-container rounded-t h-[76%]" title="10:00 - 76%"></div>
+<div class="flex-1 bg-surface-container-highest rounded-t hover:bg-primary transition-colors h-[60%]" title="11:00 - 60%"></div>
+<div class="flex-1 bg-surface-container-highest rounded-t hover:bg-primary transition-colors h-[50%]" title="12:00 - 50%"></div>
+<div class="flex-1 bg-primary-container rounded-t h-[82%]" title="13:00 - 82% (Sesi Siang)"></div>
+<div class="flex-1 bg-surface-container-highest rounded-t hover:bg-primary transition-colors h-[68%]" title="14:00 - 68%"></div>
+<div class="flex-1 bg-surface-container-highest rounded-t hover:bg-primary transition-colors h-[40%]" title="15:00 - 40%"></div>
+</div>
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant pt-2">
+<span>06:00</span>
+<span>Sesi Berjalan (UTS)</span>
+<span>16:00</span>
+</div>
+</div>
+<!-- System Checks -->
+<div class="space-y-space-xs">
+<div class="flex items-center justify-between text-body-sm py-1.5 px-2 rounded-md hover:bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-secondary">check_circle</span>
+<span class="font-body-sm text-body-sm text-on-surface">Validasi Protokol Safe Exam</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Siap</span>
+</div>
+<div class="flex items-center justify-between text-body-sm py-1.5 px-2 rounded-md hover:bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-secondary">check_circle</span>
+<span class="font-body-sm text-body-sm text-on-surface">Sinkronisasi Waktu Server NTP</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Tepat</span>
+</div>
+<div class="flex items-center justify-between text-body-sm py-1.5 px-2 rounded-md hover:bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-secondary">check_circle</span>
+<span class="font-body-sm text-body-sm text-on-surface">Penyimpanan Jawaban Otomatis</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary font-semibold">Aktif (10s)</span>
+</div>
+</div>
+</div>
+<!-- Campus Proctored Atmosphere Image Card -->
+<div class="relative overflow-hidden rounded-xl shadow-sm bg-surface-container-lowest">
+<img class="w-full h-44 object-cover" data-alt="Modern university digital computer lab exam room with focused university students sitting in front of clean monitors with blue-tinted ambient lighting, sleek academic interior design, low depth of field, high-tech educational assessment center" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDogZmugh9Hz8HJOmBrEyvIJbMe0vauGAxQh6LGjKvqO8GInTcgehxhLNjW1juYqNUBM0X1QH-P33V-d7JZrntqQTOpSTrg8UVi30dutLVsJrxUdS9cKN8SU4VMtW1rUATQuCaR1TN_YToTvj4NjqzfkBD5MjaWrzaRm5d_kjudhGPg6HzsHz0bn2j-Ce8v_RQZDEBTr_W3zhZXH_T7UVYqw5LncBfsOIjuQf1Y7m__sWPKmNkBT-qHLA"/>
+<div class="p-space-md bg-surface-container-lowest">
+<div class="flex items-center justify-between">
+<div>
+<p class="font-label-sm text-label-sm text-primary font-semibold uppercase tracking-wider">Pusat Asesmen Digital</p>
+<h4 class="font-title-md text-title-md text-on-surface">Lab Komputer Terpadu Gedung C</h4>
+</div>
+<span class="material-symbols-outlined text-primary text-[24px]">desktop_windows</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Kapasitas 450 PC berstandar CBT Nasional siap melayani sesi mandiri &amp; terjadwal.</p>
+</div>
+</div>
+</div>
+<!-- Right Panel: Dual-Role Authentication Card (7 Cols) -->
+<div class="lg:col-span-7 order-1 lg:order-2">
+<div class="bg-surface-container-lowest rounded-xl p-space-lg lg:p-space-xl shadow-md">
+<!-- Header within Card -->
+<div class="flex items-start justify-between mb-space-lg">
+<div>
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-semibold mb-2">
+<span class="material-symbols-outlined text-[16px]">key</span>
+              Gerbang Masuk Sesi Ujian
+            </div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Masuk ke Portal CBT</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Silakan pilih peran akademik Anda untuk membuka modul asesmen.</p>
+</div>
+<div class="hidden sm:flex items-center gap-1 px-3 py-1.5 bg-surface-container rounded-lg text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px] text-secondary">vpn_lock</span>
+<span>Jaringan Kampus</span>
+</div>
+</div>
+<!-- Role Selector Segmented Controls -->
+<div class="bg-surface-container-low p-1.5 rounded-xl flex items-center mb-space-lg">
+<button class="flex-1 py-2.5 px-4 rounded-lg font-label-lg text-label-lg flex items-center justify-center gap-2 transition-all duration-200 bg-surface-container-lowest text-primary shadow-sm font-semibold" id="tab-proctor" onclick="switchRole('proctor')" type="button">
+<span class="material-symbols-outlined text-[20px]">badge</span>
+<span>Dosen / Proktor</span>
+</button>
+<button class="flex-1 py-2.5 px-4 rounded-lg font-label-lg text-label-lg flex items-center justify-center gap-2 transition-all duration-200 text-on-surface-variant hover:text-on-surface" id="tab-student" onclick="switchRole('student')" type="button">
+<span class="material-symbols-outlined text-[20px]">fitbit_push_ups</span>
+<span>Mahasiswa Peserta</span>
+</button>
+</div>
+<!-- FORM 1: Dosen / Proktor (Active Default) -->
+<form class="space-y-space-md" id="form-proctor" onsubmit="event.preventDefault(); simulateSubmit('proctor');">
+<!-- Field: NIP / Official Email -->
+<div class="space-y-1.5">
+<label class="flex items-center justify-between font-label-lg text-label-lg text-on-surface font-semibold" for="proctor-id">
+<span>NIP / Email Institusi Kampus</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-normal">Format: @kampus.ac.id</span>
+</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline-variant text-[20px]">alternate_email</span>
+<input class="w-full h-11 pl-11 pr-4 bg-surface-container-lowest text-on-surface rounded-lg font-body-md text-body-md shadow-sm outline-none transition-all placeholder:text-outline-variant focus:bg-surface-container-low" id="proctor-id" placeholder="nama.dosen@kampus.ac.id" required="" type="text" value="budi.santoso@kampus.ac.id"/>
+</div>
+</div>
+<!-- Field: Password -->
+<div class="space-y-1.5">
+<label class="flex items-center justify-between font-label-lg text-label-lg text-on-surface font-semibold" for="proctor-pass">
+<span>Kata Sandi Akun SSO</span>
+<a class="font-label-sm text-label-sm text-primary hover:underline" href="#helpdesk">Lupa Sandi?</a>
+</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline-variant text-[20px]">password</span>
+<input class="w-full h-11 pl-11 pr-11 bg-surface-container-lowest text-on-surface rounded-lg font-body-md text-body-md shadow-sm outline-none transition-all placeholder:text-outline-variant focus:bg-surface-container-low" id="proctor-pass" placeholder="Masukkan kata sandi portal Anda" required="" type="password" value="AdminProctor2024!"/>
+<button aria-label="Tampilkan sandi" class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface p-1 flex items-center justify-center" onclick="togglePasswordVisibility('proctor-pass', this)" type="button">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+</div>
+</div>
+<!-- Quick Utilities (Remember Me) -->
+<div class="flex items-center justify-between pt-1">
+<label class="flex items-center gap-2.5 cursor-pointer select-none">
+<input checked="" class="w-4 h-4 rounded bg-surface-container text-primary shadow-sm accent-primary focus:ring-0 cursor-pointer" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface">Ingat sesi di workstation proktor ini</span>
+</label>
+<div class="flex items-center gap-1 font-label-sm text-label-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-secondary">security</span>
+<span>2FA Aktif</span>
+</div>
+</div>
+<!-- Primary Submit Button -->
+<button class="w-full h-12 bg-primary-container hover:bg-primary text-on-primary rounded-lg font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-sm transition-all duration-200 mt-space-md" id="btn-submit-proctor" type="submit">
+<span>Masuk ke Dashboard Proktor</span>
+<span class="material-symbols-outlined text-[20px] transition-transform group-hover:translate-x-1">arrow_forward</span>
+</button>
+</form>
+<!-- FORM 2: Mahasiswa (Hidden by default, switched via tab) -->
+<form class="space-y-space-md hidden" id="form-student" onsubmit="event.preventDefault(); simulateSubmit('student');">
+<!-- Field: NIM -->
+<div class="space-y-1.5">
+<label class="flex items-center justify-between font-label-lg text-label-lg text-on-surface font-semibold" for="student-nim">
+<span>Nomor Induk Mahasiswa (NIM)</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-normal">9 Digit Angka Pokok</span>
+</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline-variant text-[20px]">school</span>
+<input class="w-full h-11 pl-11 pr-4 bg-surface-container-lowest text-on-surface rounded-lg font-body-md text-body-md shadow-sm outline-none transition-all placeholder:text-outline-variant focus:bg-surface-container-low" id="student-nim" maxlength="14" placeholder="Contoh: 2110502041" type="text"/>
+</div>
+</div>
+<!-- Field: Exam Token / Access Code -->
+<div class="space-y-1.5">
+<label class="flex items-center justify-between font-label-lg text-label-lg text-on-surface font-semibold" for="student-token">
+<span>Token Sesi Ujian</span>
+<span class="font-label-sm text-label-sm text-secondary font-medium">Diberikan oleh Pengawas Ruang</span>
+</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline-variant text-[20px]">pin</span>
+<input class="w-full h-11 pl-11 pr-4 bg-surface-container-lowest text-on-surface uppercase font-semibold rounded-lg font-body-md text-body-md shadow-sm outline-none transition-all placeholder:tracking-normal placeholder:font-normal placeholder:text-outline-variant focus:bg-surface-container-low" id="student-token" maxlength="8" placeholder="6 Karakter Unik (contoh: CBT-88X)" style="letter-spacing: 0.15em;" type="text" uppercase=""/>
+</div>
+</div>
+<!-- Field: Student Password or Date of Birth -->
+<div class="space-y-1.5">
+<label class="flex items-center justify-between font-label-lg text-label-lg text-on-surface font-semibold" for="student-pass">
+<span>Kata Sandi Portal Akademik (SIAKAD)</span>
+<a class="font-label-sm text-label-sm text-primary hover:underline" href="#helpdesk">Kendala Login?</a>
+</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline-variant text-[20px]">lock</span>
+<input class="w-full h-11 pl-11 pr-11 bg-surface-container-lowest text-on-surface rounded-lg font-body-md text-body-md shadow-sm outline-none transition-all placeholder:text-outline-variant focus:bg-surface-container-low" id="student-pass" placeholder="Kata sandi akun mahasiswa Anda" type="password"/>
+<button aria-label="Tampilkan sandi" class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface p-1 flex items-center justify-center" onclick="togglePasswordVisibility('student-pass', this)" type="button">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+</div>
+</div>
+<!-- Primary Submit Button for Student -->
+<button class="w-full h-12 bg-primary-container hover:bg-primary text-on-primary rounded-lg font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-sm transition-all duration-200 mt-space-md" id="btn-submit-student" type="submit">
+<span class="material-symbols-outlined text-[20px]">play_circle</span>
+<span>Mulai Pengerjaan Ujian</span>
+</button>
+</form>
+<!-- Divider with Text -->
+<div class="relative my-space-lg flex items-center justify-center">
+<div class="absolute inset-0 flex items-center">
+<div class="w-full h-px bg-surface-container-highest"></div>
+</div>
+<span class="relative bg-surface-container-lowest px-4 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Atau Otentikasi Terintegrasi</span>
+</div>
+<!-- Google SSO Kampus Button -->
+<button class="w-full h-11 bg-surface-container-low hover:bg-surface-container text-on-surface rounded-lg font-label-lg text-label-lg flex items-center justify-center gap-3 shadow-sm transition-colors duration-200" onclick="simulateSSO()" type="button">
+<!-- Google 'G' standard vector badge -->
+<svg class="w-5 h-5" viewbox="0 0 24 24">
+<path d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.65v3.03h3.88c2.27-2.09 3.66-5.17 3.66-9.12z" fill="#4285F4"></path>
+<path d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.03c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.94H1.27v3.13C3.25 21.31 7.31 24 12 24z" fill="#34A853"></path>
+<path d="M5.28 14.28c-.25-.72-.38-1.49-.38-2.28s.13-1.56.38-2.28V6.59H1.27C.46 8.21 0 10.05 0 12s.46 3.79 1.27 5.41l4.01-3.13z" fill="#FBBC05"></path>
+<path d="M12 4.77c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.69 1.27 6.59l4.01 3.13c.95-2.84 3.6-4.95 6.72-4.95z" fill="#EA4335"></path>
+</svg>
+<span>Masuk dengan Google Workspace Kampus</span>
+</button>
+<!-- Safe Exam Browser Shortcut Banner -->
+<div class="mt-space-md p-space-sm bg-surface rounded-lg flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">terminal</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Konfigurasi Safe Exam Browser (.seb)</span>
+</div>
+<a class="font-label-sm text-label-sm text-primary font-semibold hover:underline flex items-center gap-1" href="#">
+<span>Unduh Kunci</span>
+<span class="material-symbols-outlined text-[16px]">download</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+<!-- IT Helpdesk & Support Matrix Section -->
+<div class="mt-space-xl pt-space-lg">
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm grid grid-cols-1 md:grid-cols-3 gap-space-lg" id="helpdesk">
+<div class="flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[22px]">contact_support</span>
+</div>
+<div>
+<h4 class="font-title-md text-title-md text-on-surface">Pusat Bantuan Ujian (Helpdesk)</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Mengalami kendala otentikasi token atau reset sesi ujian? Hubungi admin proktor di ruang server.</p>
+<div class="mt-2 flex items-center gap-3">
+<span class="font-label-sm text-label-sm text-primary font-semibold">Gedung Rektorat Lt. 2</span>
+<span class="text-on-surface-variant">•</span>
+<span class="font-label-sm text-label-sm text-primary font-semibold">Ext. 4022</span>
+</div>
+</div>
+</div>
+<div class="flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-secondary shrink-0">
+<span class="material-symbols-outlined text-[22px]">security_update_good</span>
+</div>
+<div>
+<h4 class="font-title-md text-title-md text-on-surface">Protokol Keamanan Ketat</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Peralihan tab browser, split screen, atau aktivitas screenshot tercatat otomatis pada log proktor pengawas.</p>
+<div class="mt-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Integritas Akademik • SK Rektor No. 104/2024</span>
+</div>
+</div>
+</div>
+<div class="flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-tertiary-container shrink-0">
+<span class="material-symbols-outlined text-[22px]">devices</span>
+</div>
+<div>
+<h4 class="font-title-md text-title-md text-on-surface">Spesifikasi Minimal Perangkat</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Resolusi layar min. 1280x720, RAM 4GB, koneksi internet stabil min. 2 Mbps per workstation.</p>
+<div class="mt-2 flex items-center gap-2">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-surface-container text-on-surface-variant">CBT Core v2.4.1</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-secondary-container text-on-secondary-container">Build 2024.11</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Operational Footer Metadata -->
+<div class="mt-space-lg flex flex-col sm:flex-row items-center justify-between text-on-surface-variant text-center sm:text-left gap-2 px-space-sm">
+<p class="font-label-sm text-label-sm">
+      © 2024 Universitas Digital Nusantara. Hak Cipta Dilindungi Undang-Undang.
+    </p>
+<div class="flex items-center gap-space-md font-label-sm text-label-sm">
+<a class="hover:text-primary" href="#">Panduan Peserta Ujian</a>
+<span>•</span>
+<a class="hover:text-primary" href="#">Kebijakan Privasi Asesmen</a>
+<span>•</span>
+<a class="hover:text-primary" href="#">Status Jaringan Kampus</a>
+</div>
+</div>
+</div>
+<script>
+  function switchRole(role) {
+    const tabProctor = document.getElementById('tab-proctor');
+    const tabStudent = document.getElementById('tab-student');
+    const formProctor = document.getElementById('form-proctor');
+    const formStudent = document.getElementById('form-student');
+
+    if (role === 'proctor') {
+      tabProctor.className = 'flex-1 py-2.5 px-4 rounded-lg font-label-lg text-label-lg flex items-center justify-center gap-2 transition-all duration-200 bg-surface-container-lowest text-primary shadow-sm font-semibold';
+      tabStudent.className = 'flex-1 py-2.5 px-4 rounded-lg font-label-lg text-label-lg flex items-center justify-center gap-2 transition-all duration-200 text-on-surface-variant hover:text-on-surface';
+      formProctor.classList.remove('hidden');
+      formStudent.classList.add('hidden');
+    } else {
+      tabStudent.className = 'flex-1 py-2.5 px-4 rounded-lg font-label-lg text-label-lg flex items-center justify-center gap-2 transition-all duration-200 bg-surface-container-lowest text-primary shadow-sm font-semibold';
+      tabProctor.className = 'flex-1 py-2.5 px-4 rounded-lg font-label-lg text-label-lg flex items-center justify-center gap-2 transition-all duration-200 text-on-surface-variant hover:text-on-surface';
+      formStudent.classList.remove('hidden');
+      formProctor.classList.add('hidden');
+    }
+  }
+
+  function togglePasswordVisibility(fieldId, triggerBtn) {
+    const input = document.getElementById(fieldId);
+    const icon = triggerBtn.querySelector('.material-symbols-outlined');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.textContent = 'visibility_off';
+    } else {
+      input.type = 'password';
+      icon.textContent = 'visibility';
+    }
+  }
+
+  function updateClock() {
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const tsEl = document.getElementById('current-timestamp');
+    if (tsEl) {
+      tsEl.textContent = `${timeStr} WIB (Waktu Server)`;
+    }
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  function simulateSubmit(role) {
+    const btn = role === 'proctor' ? document.getElementById('btn-submit-proctor') : document.getElementById('btn-submit-student');
+    const originalText = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = `<span class="material-symbols-outlined animate-spin text-[20px]">sync</span><span>Mengotentikasi ke Direktori Kampus...</span>`;
+    
+    setTimeout(() => {
+      btn.innerHTML = `<span class="material-symbols-outlined text-[20px]">check_circle</span><span>Sesi Terverifikasi &bull; Mengalihkan...</span>`;
+      setTimeout(() => {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        alert(role === 'proctor' ? 'Berhasil Masuk: Selamat datang Bapak Dr. Budi Santoso, M.Kom (Proktor Utama Sesi Ujian).' : 'Berhasil Masuk: Token Ujian Valid. Membuka lembar soal...');
+      }, 1200);
+    }, 1000);
+  }
+
+  function simulateSSO() {
+    alert('Mengalihkan ke gateway Single Sign-On (SSO) Google Workspace Universitas Digital Nusantara...');
+  }
+</script></main></body></html>
