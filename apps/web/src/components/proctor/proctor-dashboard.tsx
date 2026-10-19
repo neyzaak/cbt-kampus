@@ -12,7 +12,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { api } from '@/api/trpc'
 import { cn } from '@/lib/utils'
 import { ParticipantCard } from './participant-card'
-import { timeAgo } from './time-ago'
+import { timeAgo, labelEvent } from './time-ago'
 import type { DashboardParticipant } from './types'
 
 type Props = {
@@ -99,6 +99,11 @@ export function ProctorDashboard({ courseTitle, room, endsAt, sessionId, initial
   const peek = api.proctor.peek.useQuery(
     { attemptId: peekId! },
     { enabled: !!sessionId && !!peekId, refetchInterval: 5_000 },
+  )
+  // Linimasa peristiwa attempt (PRD §4.6 replay) — diskrit saja.
+  const timeline = api.proctor.getTimeline.useQuery(
+    { attemptId: peekId!, limit: 200 },
+    { enabled: !!sessionId && !!peekId },
   )
   const [spin, setSpin] = useState(false)
   const [remain, setRemain] = useState(() =>
@@ -679,6 +684,38 @@ export function ProctorDashboard({ courseTitle, room, endsAt, sessionId, initial
                       Belum ada posisi soal tercatat (peserta belum membuka lembar atau sudah
                       selesai).
                     </p>
+                  )}
+                  {/* ── Linimasa peristiwa (replay timeline) ───────────────── */}
+                  {timeline.data && (
+                    <div className="flex flex-col gap-space-sm rounded-lg bg-panel-dim p-space-md">
+                      <span className="font-label-md text-label-md font-semibold text-ink-soft">
+                        Linimasa peristiwa
+                      </span>
+                      {(() => {
+                        const discrete = timeline.data.filter((e) => e.type !== 'HEARTBEAT')
+                        const beats = timeline.data.length - discrete.length
+                        return (
+                          <>
+                            <span className="font-label-sm text-label-sm text-ink-soft">
+                              {beats > 0 && `${beats} heartbeat · `}
+                              {discrete.length === 0
+                                ? 'belum ada peristiwa diskrit'
+                                : `${discrete.length} peristiwa (terbaru dulu)`}
+                            </span>
+                            <ul className="flex flex-col gap-1 font-body-sm text-body-sm text-ink">
+                              {discrete.slice(0, 30).map((e) => (
+                                <li key={e.id} className="flex items-baseline justify-between gap-space-md">
+                                  <span className="truncate">{labelEvent(e.type)}</span>
+                                  <span className="shrink-0 text-label-sm text-ink-soft">
+                                    {new Date(e.timestamp).toLocaleTimeString('id-ID')}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          </>
+                        )
+                      })()}
+                    </div>
                   )}
                 </>
               )}
