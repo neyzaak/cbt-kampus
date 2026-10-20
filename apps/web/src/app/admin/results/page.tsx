@@ -7,20 +7,21 @@ import {
   ResultsWorkspace,
   type SessionLite,
 } from '@/components/lecturer/results-workspace'
+import { courseScope } from '@/server/course-scope'
 
 export const dynamic = 'force-dynamic'
 
 /**
  * /admin/results — Hasil & Penilaian (PRD §4.7-4.8). Server component baca
- * sekali: sesi ujian milik mata kuliah yang diampu; dasbor + antrean esai
- * ditarik klien via tRPC per sesi terpilih.
+ * sekali: sesi ujian dalam cakupan courseScope (dosen = yang diampu, admin =
+ * seluruh); dasbor + antrean esai ditarik klien via tRPC per sesi terpilih.
  */
 export default async function ResultsPage() {
   const session = await getServerSession(authOptions)
   if (!session?.user) redirect('/login?callbackUrl=/admin/results')
 
   const sessionsRaw = await prisma.examSession.findMany({
-    where: { package: { course: { lecturers: { some: { id: session.user.id } } } } },
+    where: { package: { course: courseScope(session.user) } },
     orderBy: { startedAt: 'desc' },
     select: {
       id: true,

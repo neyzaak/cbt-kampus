@@ -10,6 +10,7 @@ import {
   type PackageLite,
   type QuestionLite,
 } from '@/components/lecturer/package-manager'
+import { courseScope } from '@/server/course-scope'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,7 +24,7 @@ export default async function PackagesPage() {
   if (!session?.user) redirect('/login?callbackUrl=/admin/packages')
 
   const courses = await prisma.course.findMany({
-    where: { lecturers: { some: { id: session.user.id } } },
+    where: courseScope(session.user),
     orderBy: { code: 'asc' },
     select: { id: true, code: true, name: true },
   })

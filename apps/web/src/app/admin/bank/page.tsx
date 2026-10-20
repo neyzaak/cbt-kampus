@@ -4,10 +4,12 @@ import { prisma } from '@cbt/db'
 import { authOptions } from '@/server/auth'
 import { AppShell, LECTURER_NAV } from '@/components/layout/app-shell'
 import { BankWorkspace } from '@/components/lecturer/bank-workspace'
+import { courseScope } from '@/server/course-scope'
 
 /**
  * /admin/bank — Bank Soal (dipindah dari /admin setelah beranda dibuat;
- * dilindungi middleware RBAC /admin/*). Mata kuliah pertama yang diampu.
+ * dilindungi middleware RBAC /admin/*). Mata kuliah pertama: pengampu melihat
+ * miliknya, ADMIN/SUPER_ADMIN melihat seluruh katalog (courseScope).
  */
 export const dynamic = 'force-dynamic'
 
@@ -16,7 +18,7 @@ export default async function BankPage() {
   if (!session?.user) redirect('/login?callbackUrl=/admin/bank')
 
   const course = await prisma.course.findFirst({
-    where: { lecturers: { some: { id: session.user.id } } },
+    where: courseScope(session.user),
     orderBy: { code: 'asc' },
   })
 
