@@ -684,7 +684,7 @@ export function ProfileScreen(data: ProfileData) {
               <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-container-high text-action">
                 <span className="material-symbols-outlined text-[18px]">devices</span>
               </div>
-              <div className="flex flex-col items-start gap-space-sm">
+              <div className="flex flex-col items-start gap-1">
                 <h3 className="whitespace-nowrap text-title-md text-on-surface">Sesi Login &amp; Keamanan</h3>
                 <span className="inline-flex items-center gap-1 rounded bg-secondary-container px-2 py-0.5 text-label-sm font-medium text-on-secondary-container">
                   {data.securityBadge}
