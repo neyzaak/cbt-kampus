@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth'
 import { prisma } from '@cbt/db'
 import { authOptions } from '@/server/auth'
 import { examSettingsSchema } from '@/lib/exam-settings'
-import { AppShell, type NavItem } from '@/components/layout/app-shell'
+import { AppShell, LECTURER_NAV } from '@/components/layout/app-shell'
 import {
   PackageManager,
   type CourseLite,
@@ -12,13 +12,6 @@ import {
 } from '@/components/lecturer/package-manager'
 
 export const dynamic = 'force-dynamic'
-
-const NAV: NavItem[] = [
-  { href: '/admin', label: 'Bank Soal', icon: 'edit_square' },
-  { href: '/admin/packages', label: 'Paket Ujian', icon: 'inventory_2' },
-  { href: '/admin/results', label: 'Hasil & Penilaian', icon: 'grading' },
-  { href: '/profil', label: 'Profil & Pengaturan', icon: 'account_circle' },
-]
 
 /**
  * /admin/packages — Paket Ujian (PRD §4.2-4.3). Server component: satu kali
@@ -83,7 +76,7 @@ export default async function PackagesPage() {
       role={session.user.role}
       userName={session.user.name ?? 'Dosen'}
       userTitle="Paket Ujian"
-      nav={NAV}
+      nav={LECTURER_NAV}
     >
       <PackageManager
         courses={courses}

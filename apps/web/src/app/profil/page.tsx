@@ -33,7 +33,8 @@ const NAV_BY_ROLE: Record<string, NavItem[]> = {
     { href: '/profil', label: 'Profil & Pengaturan', icon: 'account_circle' },
   ],
   LECTURER: [
-    { href: '/admin', label: 'Bank Soal', icon: 'edit_square' },
+    { href: '/admin', label: 'Beranda', icon: 'home' },
+    { href: '/admin/bank', label: 'Bank Soal', icon: 'edit_square' },
     { href: '/admin/packages', label: 'Paket Ujian', icon: 'inventory_2' },
     { href: '/admin/results', label: 'Hasil & Penilaian', icon: 'grading' },
     { href: '/profil', label: 'Profil & Pengaturan', icon: 'account_circle' },

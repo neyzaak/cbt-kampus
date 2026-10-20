@@ -1,18 +1,10 @@
 import { redirect } from 'next/navigation'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/server/auth'
-import { AppShell, type NavItem } from '@/components/layout/app-shell'
+import { AppShell, ADMIN_NAV } from '@/components/layout/app-shell'
 import { AuditPanel } from '@/components/admin/audit-panel'
 
 export const dynamic = 'force-dynamic'
-
-const NAV: NavItem[] = [
-  { href: '/admin', label: 'Bank Soal', icon: 'edit_square' },
-  { href: '/admin/packages', label: 'Paket Ujian', icon: 'inventory_2' },
-  { href: '/admin/results', label: 'Hasil & Penilaian', icon: 'grading' },
-  { href: '/admin/audit', label: 'Audit Antrean', icon: 'monitor_heart' },
-  { href: '/profil', label: 'Profil & Pengaturan', icon: 'account_circle' },
-]
 
 /**
  * /admin/audit �?" panel admin SIAKAD webhook (ADMIN/SUPER_ADMIN saja):
@@ -28,7 +20,7 @@ export default async function AuditPage() {
       role={session.user.role}
       userName={session.user.name ?? 'Admin'}
       userTitle="Audit Antrean"
-      nav={NAV}
+      nav={ADMIN_NAV}
     >
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-space-lg">
         <div>

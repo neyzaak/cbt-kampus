@@ -2,20 +2,13 @@ import { redirect } from 'next/navigation'
 import { getServerSession } from 'next-auth'
 import { prisma } from '@cbt/db'
 import { authOptions } from '@/server/auth'
-import { AppShell, type NavItem } from '@/components/layout/app-shell'
+import { AppShell, LECTURER_NAV } from '@/components/layout/app-shell'
 import {
   ResultsWorkspace,
   type SessionLite,
 } from '@/components/lecturer/results-workspace'
 
 export const dynamic = 'force-dynamic'
-
-const NAV: NavItem[] = [
-  { href: '/admin', label: 'Bank Soal', icon: 'edit_square' },
-  { href: '/admin/packages', label: 'Paket Ujian', icon: 'inventory_2' },
-  { href: '/admin/results', label: 'Hasil & Penilaian', icon: 'grading' },
-  { href: '/profil', label: 'Profil & Pengaturan', icon: 'account_circle' },
-]
 
 /**
  * /admin/results — Hasil & Penilaian (PRD §4.7-4.8). Server component baca
@@ -50,7 +43,7 @@ export default async function ResultsPage() {
       role={session.user.role}
       userName={session.user.name ?? 'Dosen'}
       userTitle="Hasil & Penilaian"
-      nav={NAV}
+      nav={LECTURER_NAV}
     >
       <ResultsWorkspace sessions={sessions} />
     </AppShell>
