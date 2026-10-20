@@ -176,17 +176,20 @@ export function AppShell({
           {/* Pencarian global — hasil lompat (sesi aktif / paket) */}
           <HeaderQuickSearch />
 
-          <NotificationsButton />
+          {/* Klaster kanan: lonceng + identitas + avatar, menempel tepi kanan */}
+          <div className="ml-auto flex shrink-0 items-center gap-3">
+            <NotificationsButton />
 
-          <div className="hidden text-right sm:block">
-            <p className="text-label-lg text-on-surface">{userName}</p>
-            <p className="text-label-md text-on-surface-variant">{userTitle}</p>
-          </div>
-          <div
-            aria-hidden="true"
-            className="flex size-9 shrink-0 items-center justify-center rounded-full bg-action text-white"
-          >
-            <span className="material-symbols-outlined text-[20px]">person</span>
+            <div className="hidden text-right sm:block">
+              <p className="text-label-lg text-on-surface">{userName}</p>
+              <p className="text-label-md text-on-surface-variant">{userTitle}</p>
+            </div>
+            <div
+              aria-hidden="true"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-action text-white"
+            >
+              <span className="material-symbols-outlined text-[20px]">person</span>
+            </div>
           </div>
         </header>
 
