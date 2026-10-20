@@ -194,23 +194,24 @@ export default async function ProfilPage() {
       { label: 'Nomor WhatsApp / Kontak Cepat', value: user.phone ?? '—', ring: true },
       { label: 'Ruang Kerja Dosen / Lab', value: user.workplace ?? '—', ring: true },
     ],
-    assignment: isStudent
-      ? null
-      : {
-          title: 'Kursus Diampu',
-          sub: 'Mata kuliah yang terhubung ke akun ini',
-          badge: '',
-          rows: courses.length
-            ? courses.map((c) => ({
-                code: c.name.slice(0, 2).toUpperCase(),
-                title: c.name,
-                sub: c.code,
-                roleLabel: 'Dosen Pengampu',
-                roleMeta: `${c.code}`,
-                primary: true,
-              }))
-            : [],
-        },
+    assignment:
+      role === 'LECTURER'
+        ? {
+            title: 'Kursus Diampu',
+            sub: 'Mata kuliah yang terhubung ke akun ini',
+            badge: '',
+            rows: courses.length
+              ? courses.map((c) => ({
+                  code: c.name.slice(0, 2).toUpperCase(),
+                  title: c.name,
+                  sub: c.code,
+                  roleLabel: 'Dosen Pengampu',
+                  roleMeta: `${c.code}`,
+                  primary: true,
+                }))
+              : [],
+          }
+        : null,
     permissions: PERMISSIONS[role] ?? [],
     stats,
     statYear: new Date().getFullYear().toString(),
