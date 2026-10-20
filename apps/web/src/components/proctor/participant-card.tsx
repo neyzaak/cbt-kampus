@@ -17,6 +17,8 @@ type Props = {
   onLock?: () => void
   /** Aksi hidup: perpanjang waktu attempt +5 menit (live mode saja). */
   onExtend?: () => void
+  /** Aksi hidup: diskualifikasi (skor 0, tanpa dinilai mesin). */
+  onDisqualify?: () => void
 }
 
 const STATUS_CHIP: Record<
@@ -53,6 +55,7 @@ export function ParticipantCard({
   onPing,
   onLock,
   onExtend,
+  onDisqualify,
 }: Props) {
   const anomaly = p.tabSwitches > 0 || p.fullscreenExits > 0
   const pct = p.totalQuestions > 0 ? Math.round((p.answeredCount / p.totalQuestions) * 100) : 0
@@ -186,6 +189,17 @@ export function ParticipantCard({
             className="flex items-center justify-center rounded-lg bg-panel-soft p-1.5 text-ink-soft transition-colors hover:bg-panel-raised hover:text-ink"
           >
             <span className="material-symbols-outlined text-[18px]">more_time</span>
+          </button>
+        )}
+        {onDisqualify && (
+          <button
+            type="button"
+            onClick={onDisqualify}
+            title="Diskualifikasikan peserta (skor 0)"
+            aria-label={`Diskualifikasikan ${p.studentName}`}
+            className="flex items-center justify-center rounded-lg bg-panel-soft p-1.5 text-ink-soft transition-colors hover:bg-error hover:text-white"
+          >
+            <span className="material-symbols-outlined text-[18px]">gavel</span>
           </button>
         )}
         {anomaly ? (

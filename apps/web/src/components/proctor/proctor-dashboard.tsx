@@ -79,6 +79,13 @@ export function ProctorDashboard({ courseTitle, room, endsAt, sessionId, initial
     },
     onError: (e) => setToast(`Gagal: ${e.message}`),
   })
+  const disqualify = api.proctor.disqualify.useMutation({
+    onSuccess: () => {
+      setToast('Peserta didiskualifikasi — skor 0.')
+      void live.refetch()
+    },
+    onError: (e) => setToast(`Gagal: ${e.message}`),
+  })
   const extendTime = api.proctor.extendTime.useMutation({
     onSuccess: (d) => {
       setToast(`Waktu diperpanjang 5 menit — sekarang berakhir pukul ${new Date(d.endsAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}.`)
@@ -484,6 +491,17 @@ export function ProctorDashboard({ courseTitle, room, endsAt, sessionId, initial
           onExtend={
             sessionId && (p.status === 'ACTIVE' || p.status === 'IDLE')
               ? () => extendTime.mutate({ attemptId: p.attemptId, minutes: 5 })
+              : undefined
+          }
+          onDisqualify={
+            sessionId && (p.status === 'ACTIVE' || p.status === 'IDLE')
+              ? () => {
+                  const reason = window.prompt(
+                    `Diskualifikasi ${p.studentName}? Skor menjadi 0 dan tidak dapat dilanjutkan. Tulis alasan (tercatat di audit):`,
+                  )
+                  if (!reason || reason.trim().length < 2) return
+                  disqualify.mutate({ attemptId: p.attemptId, reason: reason.trim() })
+                }
               : undefined
           }
         />

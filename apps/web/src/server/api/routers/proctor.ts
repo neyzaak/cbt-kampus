@@ -357,6 +357,62 @@ export const proctorRouter = router({
       return { alreadySubmitted: false, score }
     }),
 
+  /**
+   * disqualify — pelanggaran fatal (PRD §4.6): pendapat pengawas final.
+   * Attempt langsung DISQUALIFIED dengan skor 0 TANPA penilaian mesin —
+   * gradeAttempt bisa menimpa status ke GRADED, dan butir tampil seolah
+   * bagian dari hasil. Mirror jalur forceSubmit (tutup dulu, lalu geser).
+   */
+  disqualify: PROCTOR
+    .input(
+      z.object({
+        attemptId: z.string().cuid(),
+        reason: z.string().min(1).max(500),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const attempt = await prisma.examAttempt.findUnique({ where: { id: input.attemptId } })
+      if (!attempt) throw new TRPCError({ code: 'NOT_FOUND', message: 'Attempt not found' })
+      await requireProctorSession(attempt.sessionId, ctx.user)
+
+      if (attempt.status === 'DISQUALIFIED') {
+        throw new TRPCError({ code: 'CONFLICT', message: 'Attempt sudah didiskualifikasi' })
+      }
+      if (attempt.status !== 'ACTIVE') {
+        throw new TRPCError({
+          code: 'CONFLICT',
+          message: 'Attempt sudah selesai — diskualifikasi tidak berlaku',
+        })
+      }
+
+      // Tutup dulu (save/heartbeat gate di requireAttemptSnapshot), lalu nolkan.
+      await prisma.examAttempt.update({
+        where: { id: input.attemptId },
+        data: {
+          status: 'DISQUALIFIED',
+          submittedAt: new Date(),
+          submittedVia: 'PROCTOR_FORCE',
+          score: 0,
+        },
+      })
+
+      // Hot snapshot: peserta menemui "Attempt is closed" pada beat berikutnya.
+      await redis.hset(keys.attempt(input.attemptId), { status: 'DISQUALIFIED' })
+      await redis.del(keys.live(input.attemptId))
+
+      await prisma.auditLog.create({
+        data: {
+          userId: ctx.user.id,
+          action: 'EXAM.DISQUALIFIED',
+          entityType: 'ExamAttempt',
+          entityId: input.attemptId,
+          ip: ctx.ip,
+          diff: { reason: input.reason },
+        },
+      })
+      return { score: 0 }
+    }),
+
   broadcast: PROCTOR
     .input(
       z.object({
