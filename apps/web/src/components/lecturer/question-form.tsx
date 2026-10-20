@@ -556,17 +556,6 @@ export function QuestionForm({ courseId, questionId, courseName = 'IF202 - Struk
             )}
             {!isDemo && (
               <a
-                href="/template-impor-soal.docx"
-                download
-                title="Unduh template impor soal (.docx)"
-                className="flex items-center gap-space-xs rounded-lg bg-surface-container-low px-space-md py-2 text-label-lg text-on-surface transition-all hover:bg-surface-container"
-              >
-                <span className="material-symbols-outlined text-[18px]">description</span>
-                <span className="hidden sm:inline">Template</span>
-              </a>
-            )}
-            {!isDemo && (
-              <a
                 href={`/api/export/questions?courseId=${courseId}`}
                 title="Unduh seluruh bank soal mata kuliah ini sebagai CSV"
                 className="flex items-center gap-space-xs rounded-lg bg-surface-container-low px-space-md py-2 text-label-lg text-on-surface transition-all hover:bg-surface-container"
