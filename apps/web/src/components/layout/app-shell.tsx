@@ -45,6 +45,13 @@ export const LECTURER_NAV: NavItem[] = ADMIN_NAV.filter(
   (n) => !ADMIN_ONLY_HREFS.has(n.href),
 )
 
+/** Nav mahasiswa (/exam, /riwayat, /profil) — sumber tunggal halaman peserta. */
+export const STUDENT_NAV: NavItem[] = [
+  { href: '/exam', label: 'Ruang Ujian', icon: 'quiz' },
+  { href: '/riwayat', label: 'Riwayat Ujian', icon: 'history_edu' },
+  { href: '/profil', label: 'Profil & Pengaturan', icon: 'account_circle' },
+]
+
 type AppShellProps = {
   /** Chip peran di samping logo, mis. "PROKTOR" / "DOSEN". */
   role: string

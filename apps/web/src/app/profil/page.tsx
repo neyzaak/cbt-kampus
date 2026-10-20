@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import { getServerSession } from 'next-auth'
 import { prisma } from '@cbt/db'
 import { authOptions } from '@/server/auth'
-import { AppShell, type NavItem } from '@/components/layout/app-shell'
+import { AppShell, STUDENT_NAV, type NavItem } from '@/components/layout/app-shell'
 import { examSettingsSchema } from '@/lib/exam-settings'
 import {
   ProfileScreen,
@@ -23,11 +23,7 @@ export const dynamic = 'force-dynamic'
  */
 
 const NAV_BY_ROLE: Record<string, NavItem[]> = {
-  STUDENT: [
-    { href: '/exam', label: 'Ruang Ujian', icon: 'quiz' },
-    { href: '/riwayat', label: 'Riwayat Ujian', icon: 'history_edu' },
-    { href: '/profil', label: 'Profil & Pengaturan', icon: 'account_circle' },
-  ],
+  STUDENT: STUDENT_NAV,
   PROCTOR: [
     { href: '/proctor', label: 'Pengawasan Ujian', icon: 'shield_person' },
     { href: '/profil', label: 'Profil & Pengaturan', icon: 'account_circle' },

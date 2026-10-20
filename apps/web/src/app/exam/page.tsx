@@ -4,32 +4,55 @@
  * /exam — pintu peserta (dilindungi middleware RBAC).
  * ?session=<id> → exam.join → getAttempt (konten soal + jawaban tersimpan)
  * → ExamPlayer dengan renderer soal nyata (sprint konten soal).
+ * Layar non-player memakai AppShell (konsisten dengan tampilan utama);
+ * ExamPlayer saat attempt aktif tetap imersif tanpa kerangka.
  */
 import { Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
+import { useSession } from 'next-auth/react'
 import { api } from '@/api/trpc'
+import { AppShell, STUDENT_NAV } from '@/components/layout/app-shell'
 import { ExamPlayer, type ExamPlayerBootstrap, type QuestionSlotContext, type SubmitResult } from '@/components/exam/exam-player'
 import { QuestionBody, type SlimQuestion } from '@/components/exam/question-body'
 import { ExamResult } from '@/components/exam/exam-result'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
-function Shell({ children }: { children: ReactNode }) {
+/**
+ * Kerangka halaman peserta — AppShell yang sama dengan halaman lain agar
+ * /exam tidak terasa terpisah dari tampilan utama web. `wide` untuk layar
+ * daftar sesi/hasil; default = kartu terpusat (gate sandi, status, error).
+ * Pengecualian disengaja: ExamPlayer saat attempt AKTIF dirender TANPA
+ * Shell (imersif) — sidebar nav di tengah ujian adalah lubang anti-cheat.
+ */
+function Shell({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
+  const { data: session } = useSession()
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-surface-container-low p-4">
-      <Card className="w-full max-w-md shadow-elev-2">
-        <CardHeader className="items-center space-y-1 text-center">
-          <div
-            aria-hidden="true"
-            className="mx-auto flex size-12 items-center justify-center rounded-xl bg-primary-container text-on-primary-container"
-          >
-            <span className="material-symbols-outlined text-[26px]">school</span>
-          </div>
-          <CardTitle className="text-lg">Ruang Ujian</CardTitle>
-        </CardHeader>
-        <CardContent>{children}</CardContent>
-      </Card>
-    </main>
+    <AppShell
+      role={(session?.user?.role as string | undefined) ?? 'STUDENT'}
+      userName={(session?.user?.name as string | undefined) ?? 'Peserta'}
+      userTitle="Peserta Ujian"
+      nav={STUDENT_NAV}
+    >
+      {wide ? (
+        <main className="mx-auto w-full max-w-2xl px-space-md py-space-lg">{children}</main>
+      ) : (
+        <main className="flex min-h-[70dvh] items-center justify-center p-4">
+          <Card className="w-full max-w-md shadow-elev-2">
+            <CardHeader className="items-center space-y-1 text-center">
+              <div
+                aria-hidden="true"
+                className="mx-auto flex size-12 items-center justify-center rounded-xl bg-primary-container text-on-primary-container"
+              >
+                <span className="material-symbols-outlined text-[26px]">school</span>
+              </div>
+              <CardTitle className="text-lg">Ruang Ujian</CardTitle>
+            </CardHeader>
+            <CardContent>{children}</CardContent>
+          </Card>
+        </main>
+      )}
+    </AppShell>
   )
 }
 
@@ -58,9 +81,11 @@ function ExamEntry() {
 
   if (join.isPending) {
     return (
-      <p className="text-center text-body-md text-on-surface-variant" role="status">
-        Memasuki ruang ujian…
-      </p>
+      <Shell>
+        <p className="text-center text-body-md text-on-surface-variant" role="status">
+          Memasuki ruang ujian…
+        </p>
+      </Shell>
     )
   }
 
@@ -68,27 +93,35 @@ function ExamEntry() {
     // Password salah ATAU sesi berpassword — minta input, jangan dead-end,
     // karena join awal tak menyertakan password (PRD §7: password gating).
     if (join.error.message === 'Invalid exam password') {
-      return <PasswordGate session={sessionId} onUse={(pw) => join.mutate({ sessionId, password: pw }, { onError: () => undefined })} />
+      return (
+        <Shell>
+          <PasswordGate session={sessionId} onUse={(pw) => join.mutate({ sessionId, password: pw }, { onError: () => undefined })} />
+        </Shell>
+      )
     }
     return (
-      <div className="space-y-3">
-        <p className="text-body-sm text-destructive" role="alert">
-          {join.error.message}
-        </p>
-        <p className="text-body-sm text-on-surface-variant">
-          Pastikan sesi aktif, Anda terdaftar pada mata kuliahnya, dan berada di
-          jaringan yang diizinkan.
-        </p>
-      </div>
+      <Shell>
+        <div className="space-y-3">
+          <p className="text-body-sm text-destructive" role="alert">
+            {join.error.message}
+          </p>
+          <p className="text-body-sm text-on-surface-variant">
+            Pastikan sesi aktif, Anda terdaftar pada mata kuliahnya, dan berada di
+            jaringan yang diizinkan.
+          </p>
+        </div>
+      </Shell>
     )
   }
 
   // Render pertama sebelum useEffect menembakkan join — jangan sentuh data.
   if (!join.data) {
     return (
-      <p className="text-center text-body-md text-on-surface-variant" role="status">
-        Memasuki ruang ujian…
-      </p>
+      <Shell>
+        <p className="text-center text-body-md text-on-surface-variant" role="status">
+          Memasuki ruang ujian…
+        </p>
+      </Shell>
     )
   }
 
@@ -186,21 +219,29 @@ function LiveAttempt({
 
   if (attempt.isPending) {
     return (
-      <p className="text-center text-body-md text-on-surface-variant" role="status">
-        Memuat konten soal…
-      </p>
+      <Shell>
+        <p className="text-center text-body-md text-on-surface-variant" role="status">
+          Memuat konten soal…
+        </p>
+      </Shell>
     )
   }
   if (attempt.isError) {
     return (
-      <p className="text-center text-body-sm text-destructive" role="alert">
-        {attempt.error.message}
-      </p>
+      <Shell>
+        <p className="text-center text-body-sm text-destructive" role="alert">
+          {attempt.error.message}
+        </p>
+      </Shell>
     )
   }
 
   if (result) {
-    return <ExamResult title={bootstrap.examTitle} score={result.score} breakdown={result.breakdown} showScore={showScore} />
+    return (
+      <Shell wide>
+        <ExamResult title={bootstrap.examTitle} score={result.score} breakdown={result.breakdown} showScore={showScore} />
+      </Shell>
+    )
   }
 
   return (
@@ -318,14 +359,16 @@ function StudentResult({ sessionId }: { sessionId: string }) {
   }
 
   return (
-    <ExamResult
-      title={d.title}
-      score={d.score}
-      breakdown={
-        (Array.isArray(d.breakdown) ? d.breakdown : (d.breakdown as { entries?: unknown[] } | null)?.entries) ?? []
-      }
-      showScore
-    />
+    <Shell wide>
+      <ExamResult
+        title={d.title}
+        score={d.score}
+        breakdown={
+          (Array.isArray(d.breakdown) ? d.breakdown : (d.breakdown as { entries?: unknown[] } | null)?.entries) ?? []
+        }
+        showScore
+      />
+    </Shell>
   )
 }
 
@@ -359,18 +402,13 @@ function SessionList() {
   const wib = (d: Date | string) => new Date(d).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
 
   return (
-    <main className="min-h-dvh bg-surface-container-low py-space-lg">
-      <div className="mx-auto flex w-full max-w-2xl flex-col gap-space-md px-space-md">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-title-lg text-on-surface">Ruang Ujian</h1>
-            <p className="text-body-sm text-on-surface-variant">
-              Daftar muncul otomatis setelah pengampu memublikasikan sesi ({wib(new Date())} waktu klien)
-            </p>
-          </div>
-          <Link href="/profil" className="text-label-md text-on-surface-variant underline hover:text-on-surface">
-            Profil
-          </Link>
+    <Shell wide>
+      <div className="flex flex-col gap-space-md">
+        <div>
+          <h1 className="text-title-lg text-on-surface">Ruang Ujian</h1>
+          <p className="text-body-sm text-on-surface-variant">
+            Daftar muncul otomatis setelah pengampu memublikasikan sesi ({wib(new Date())} waktu klien)
+          </p>
         </div>
 
         {rows.length === 0 && (
@@ -454,7 +492,7 @@ function SessionList() {
           )
         })}
       </div>
-    </main>
+    </Shell>
   )
 }
 
