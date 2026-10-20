@@ -577,16 +577,16 @@ export function ProfileScreen(data: ProfileData) {
 
           {/* Sesi Login & Keamanan */}
           <div className="flex flex-col gap-space-md rounded-xl bg-surface-container-lowest p-space-lg shadow-elev-1">
-            <div className="flex flex-col items-start gap-space-sm">
-              <div className="flex items-center gap-space-sm">
-                <div className="flex size-8 items-center justify-center rounded-lg bg-surface-container-high text-action">
-                  <span className="material-symbols-outlined text-[18px]">devices</span>
-                </div>
-                <h3 className="whitespace-nowrap text-title-md text-on-surface">Sesi Login &amp; Keamanan</h3>
+            <div className="flex items-center gap-space-sm">
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-container-high text-action">
+                <span className="material-symbols-outlined text-[18px]">devices</span>
               </div>
-              <span className="inline-flex items-center gap-1 self-start rounded bg-secondary-container px-2 py-0.5 text-label-sm font-medium text-on-secondary-container">
-                {data.securityBadge}
-              </span>
+              <div className="flex flex-col items-start gap-space-sm">
+                <h3 className="whitespace-nowrap text-title-md text-on-surface">Sesi Login &amp; Keamanan</h3>
+                <span className="inline-flex items-center gap-1 rounded bg-secondary-container px-2 py-0.5 text-label-sm font-medium text-on-secondary-container">
+                  {data.securityBadge}
+                </span>
+              </div>
             </div>
             <div className="flex items-center justify-between rounded-lg bg-surface-container-low p-space-sm">
               <div className="flex min-w-0 items-center gap-space-sm">
