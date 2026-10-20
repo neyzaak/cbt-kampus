@@ -391,17 +391,6 @@ export function ProfileScreen(data: ProfileData) {
             </button>
           </div>
         )}
-        {!preview && data.roleTag !== 'STUDENT' && (
-          <div className="flex items-center gap-space-sm">
-            <a
-              href="/profil/kartu"
-              className="inline-flex items-center gap-space-xs rounded-lg bg-surface-container px-space-md py-2 text-label-lg text-on-surface shadow-sm transition-all hover:bg-surface-container-high"
-            >
-              <span className="material-symbols-outlined text-[18px]">badge</span>
-              Kartu Pengawas (cetak)
-            </a>
-          </div>
-        )}
       </div>
 
       {/* Banner + identitas */}
@@ -681,7 +670,7 @@ export function ProfileScreen(data: ProfileData) {
       <div className="flex flex-col items-center justify-between gap-space-md rounded-xl bg-surface-container-lowest px-space-lg py-space-md shadow-elev-1 sm:flex-row">
         <div className="flex items-center gap-space-sm text-body-sm text-on-surface-variant">
           <span className="material-symbols-outlined text-[18px] text-on-surface-variant">history</span>
-          <span>{data.updatedNote}</span>
+          <span className="whitespace-nowrap">{data.updatedNote}</span>
         </div>
         {preview ? (
           <div className="flex w-full items-center justify-end gap-space-sm sm:w-auto">
@@ -702,11 +691,24 @@ export function ProfileScreen(data: ProfileData) {
             </button>
           </div>
         ) : (
-          <span className="text-label-sm text-on-surface-variant">
+          <span className="whitespace-nowrap text-label-sm text-on-surface-variant">
             Sunting biodata mandiri lewat panel &quot;Ubah data mandiri&quot; di tab Biodata.
           </span>
         )}
       </div>
+
+      {/* Unduh kartu — dipindah ke dasar halaman (dari header atas). */}
+      {!preview && data.roleTag !== 'STUDENT' && (
+        <div className="flex justify-end">
+          <a
+            href="/profil/kartu"
+            className="inline-flex items-center gap-space-xs rounded-lg bg-surface-container px-space-md py-2 text-label-lg text-on-surface shadow-sm transition-all hover:bg-surface-container-high"
+          >
+            <span className="material-symbols-outlined text-[18px]">badge</span>
+            Kartu Pengawas (cetak)
+          </a>
+        </div>
+      )}
 
       {toast && (
         <div
