@@ -1,8 +1,8 @@
 /**
  * POST /api/media — unggah satu berkas media soal (multipart/form-data).
  * Role: LECTURER/ADMIN/SUPER_ADMIN. Batas 5 MB, hanya image/audio/video.
- * ponytail: simpan lalu balikan URL publik bucket; hapus/retention job
- * menyusul (PRD A5) — draft yang tidak dipublikasi boleh punya orban.
+ * ponytail: simpan lalu balikan URL publik bucket; objek orphan dari draft
+ * yang tak pernah dipublikasi dibersihkan harian oleh job media-sweep.
  */
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/server/auth'

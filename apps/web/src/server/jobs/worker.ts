@@ -16,11 +16,13 @@ import { Worker, type Job } from 'bullmq'
 import Redis from 'ioredis'
 import { WEBHOOK_QUEUE, getWebhookQueue } from './queue'
 import { processSiakadWebhook } from './processors/webhook-siakad'
+import { processMediaRetention } from './processors/media-retention'
 import { runSweep } from '../sweep'
 
-/** Satu antrian, dua concern — pemisah cukup nama job masing-masing. */
+/** Satu antrian, tiga concern — pemisah cukup nama job masing-masing. */
 async function processor(job: Job) {
   if (job.name === 'sweep') return runSweep()
+  if (job.name === 'media-sweep') return processMediaRetention()
   return processSiakadWebhook(job)
 }
 
@@ -52,6 +54,13 @@ void (async () => {
   try {
     const sweepQueue = getWebhookQueue()
     await sweepQueue.add('sweep', {}, { repeat: { every: 30_000 }, jobId: 'sweep' })
+    // Retensi media orphan: sekali sehari (30 menit setelah tengah malam —
+    // repeat relatif; presisi tak dipersoalkAN untuk job pembersihan).
+    await sweepQueue.add(
+      'media-sweep',
+      {},
+      { repeat: { every: 24 * 60 * 60 * 1000 }, jobId: 'media-sweep' },
+    )
   } catch (err) {
     console.error('[worker] gagal daftarkan sweep:', (err as Error).message)
   }

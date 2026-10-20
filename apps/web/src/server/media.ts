@@ -4,7 +4,8 @@
  *
  * ponytail: bucket public-read + URL permanen tanpa presign — cukup untuk
  * dev; kalau soal rahasia butuh URL kedaluwarsa, ganti getMediaUrl ke
- * getSignedObjectUrl (satu fungsi). Retensi/pembersihan orban menyusul.
+ * getSignedObjectUrl (satu fungsi). Orphan dibersihkan harian oleh job
+ * media-sweep (jobs/processors/media-retention.ts).
  */
 import { PutObjectCommand, S3Client, CreateBucketCommand, GetBucketPolicyCommand, PutBucketPolicyCommand, HeadBucketCommand } from '@aws-sdk/client-s3'
 
@@ -71,7 +72,8 @@ export async function putMedia(file: {
       Key: key,
       Body: file.buffer,
       ContentType: file.contentType,
-      // Metadata kecil untuk jejak (retention job menyusul bisa scan ini).
+      // Metadata kecil untuk jejak (siapa pengunggah; job retensi memakai
+      // rujukan DB, metadata ini hanya jejak audit).
       Metadata: { uploadedby: file.uploaderId },
     }),
   )
@@ -82,3 +84,12 @@ export async function putMedia(file: {
 export function isOurMediaUrl(url: string): boolean {
   return url.startsWith(`${ENDPOINT}/${BUCKET}/`)
 }
+
+/** URL media → object key (atau null bila bukan milik bucket kita). */
+export function mediaKeyFromUrl(url: string): string | null {
+  if (!isOurMediaUrl(url)) return null
+  return url.slice(`${ENDPOINT}/${BUCKET}/`.length)
+}
+
+/** Akses untuk job terpisah (retensi) — satu klien S3, tak perlu duplikat. */
+export { s3 as mediaS3, ENDPOINT as MEDIA_ENDPOINT, BUCKET as MEDIA_BUCKET }
