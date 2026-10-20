@@ -611,7 +611,7 @@ export function ProfileScreen(data: ProfileData) {
                       SESI INI
                     </span>
                   </div>
-                  <span className="font-mono text-label-sm text-on-surface-variant">
+                  <span className="whitespace-nowrap font-mono text-label-sm text-on-surface-variant">
                     {data.device.sub}
                   </span>
                   <span className="text-label-sm font-medium text-pine">
