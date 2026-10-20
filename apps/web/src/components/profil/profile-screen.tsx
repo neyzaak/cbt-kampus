@@ -577,21 +577,21 @@ export function ProfileScreen(data: ProfileData) {
 
           {/* Sesi Login & Keamanan */}
           <div className="flex flex-col gap-space-md rounded-xl bg-surface-container-lowest p-space-lg shadow-elev-1">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col items-start gap-space-sm">
               <div className="flex items-center gap-space-sm">
                 <div className="flex size-8 items-center justify-center rounded-lg bg-surface-container-high text-action">
                   <span className="material-symbols-outlined text-[18px]">devices</span>
                 </div>
-                <h3 className="text-title-md text-on-surface">Sesi Login &amp; Keamanan</h3>
+                <h3 className="whitespace-nowrap text-title-md text-on-surface">Sesi Login &amp; Keamanan</h3>
               </div>
-              <span className="inline-flex items-center gap-1 rounded bg-secondary-container px-2 py-0.5 text-label-sm font-medium text-on-secondary-container">
+              <span className="inline-flex items-center gap-1 self-start rounded bg-secondary-container px-2 py-0.5 text-label-sm font-medium text-on-secondary-container">
                 {data.securityBadge}
               </span>
             </div>
-            <div className="flex items-start justify-between rounded-lg bg-surface-container-low p-space-sm">
-              <div className="flex items-start gap-space-sm">
-                <span className="material-symbols-outlined text-[24px] text-action">desktop_mac</span>
-                <div className="flex flex-col">
+            <div className="flex items-center justify-between rounded-lg bg-surface-container-low p-space-sm">
+              <div className="flex min-w-0 items-center gap-space-sm">
+                <span className="material-symbols-outlined shrink-0 text-[24px] text-action">desktop_mac</span>
+                <div className="flex min-w-0 flex-col">
                   <div className="flex items-center gap-2">
                     <span className="text-label-md font-semibold text-on-surface">
                       {data.device.title}
@@ -600,7 +600,7 @@ export function ProfileScreen(data: ProfileData) {
                       SESI INI
                     </span>
                   </div>
-                  <span className="whitespace-nowrap font-mono text-label-sm text-on-surface-variant">
+                  <span className="min-w-0 max-w-full truncate font-mono text-label-sm text-on-surface-variant">
                     {data.device.sub}
                   </span>
                   <span className="text-label-sm font-medium text-pine">
