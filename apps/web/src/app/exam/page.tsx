@@ -65,6 +65,11 @@ function ExamEntry() {
   }
 
   if (join.isError) {
+    // Password salah ATAU sesi berpassword — minta input, jangan dead-end,
+    // karena join awal tak menyertakan password (PRD §7: password gating).
+    if (join.error.message === 'Invalid exam password') {
+      return <PasswordGate session={sessionId} onUse={(pw) => join.mutate({ sessionId, password: pw }, { onError: () => undefined })} />
+    }
     return (
       <div className="space-y-3">
         <p className="text-body-sm text-destructive" role="alert">
@@ -116,6 +121,39 @@ function ExamEntry() {
  * Muat konten nyata (getAttempt) lalu pasang renderer soal. Dipisah agar
  * useQuery tidak berjalan sebelum join selesai.
  */
+/** Gate password sesi: muncul saat join ditolak karena sesi berpassword. */
+function PasswordGate({ session, onUse }: { session: string; onUse: (pw: string) => void }) {
+  const [pw, setPw] = useState('')
+  return (
+    <form
+      className="space-y-3"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (pw.length >= 1) onUse(pw)
+      }}
+    >
+      <p className="text-body-sm text-on-surface">
+        Sesi ini dilindungi kata sandi masuk dari pengampu.
+      </p>
+      <input
+        type="password"
+        value={pw}
+        onChange={(e) => setPw(e.target.value)}
+        placeholder="Kata sandi sesi"
+        className="h-10 w-full rounded-lg bg-surface-container-lowest px-3 text-body-md text-on-surface outline-none ring-1 ring-outline-variant/40 focus:ring-2 focus:ring-action"
+        required
+      />
+      <button
+        type="submit"
+        disabled={pw.length < 1}
+        className="h-9 w-full rounded-full bg-action px-4 text-label-md font-semibold text-white transition-colors hover:opacity-90 disabled:opacity-50"
+      >
+        Masuk Ujian
+      </button>
+    </form>
+  )
+}
+
 function LiveAttempt({
   bootstrap,
   layout,
