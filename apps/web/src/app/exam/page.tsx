@@ -375,7 +375,7 @@ function SessionList() {
 
         {rows.length === 0 && (
           <Card className="shadow-elev-1">
-            <CardContent className="flex flex-col items-center gap-2 p-space-lg text-center">
+            <CardContent className="flex flex-col items-center gap-2 p-space-lg pt-space-lg text-center">
               <span className="material-symbols-outlined text-[36px] text-on-surface-variant">
                 event_busy
               </span>
@@ -395,7 +395,8 @@ function SessionList() {
             : 'bg-surface-container text-on-surface-variant pointer-events-none'
           return (
             <Card key={s.id} className="shadow-elev-1">
-              <CardContent className="flex flex-col gap-space-sm p-space-md">
+              {/* pt eksplisit: kartu ini tanpa CardHeader, default pt-0 membuat chip menempel tepi atas */}
+              <CardContent className="flex flex-col gap-space-sm p-space-md pt-space-md">
                 <div className="flex items-start justify-between gap-space-sm">
                   <div className="min-w-0">
                     <p className="text-title-md text-on-surface">{s.title}</p>
