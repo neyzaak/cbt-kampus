@@ -665,7 +665,7 @@ export function ProfileScreen(data: ProfileData) {
             ) : (
               <button
                 type="button"
-                onClick={() => void signOut({ callbackUrl: '/login' })}
+                onClick={() => void signOut({ redirect: false }).then(() => { window.location.href = '/login' })}
                 className="flex w-full items-center justify-center gap-space-xs rounded-lg bg-error-container/40 py-2 font-label-md text-label-md font-semibold text-on-error-container transition-colors hover:bg-error-container px-space-md"
                 title="JWT sessions tidak dibagi perangkat — mengakhiri sesi ini saja"
               >
