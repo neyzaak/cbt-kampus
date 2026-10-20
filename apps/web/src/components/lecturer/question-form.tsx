@@ -604,7 +604,7 @@ export function QuestionForm({ courseId, questionId, courseName = 'IF202 - Struk
                       id="question-type"
                       value={type}
                       onChange={(e) => changeType(e.target.value as FormType)}
-                      className="w-full cursor-pointer rounded-lg bg-surface-container-low py-2.5 pl-10 pr-10 text-title-md text-on-surface outline-none transition-all focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container"
+                      className="w-full cursor-pointer appearance-none rounded-lg bg-surface-container-low py-2.5 pl-10 pr-10 text-title-md text-on-surface outline-none transition-all focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container"
                     >
                       {TYPE_OPTIONS.map((t) => (
                         <option key={t.value} value={t.value}>
@@ -1122,7 +1122,7 @@ export function QuestionForm({ courseId, questionId, courseName = 'IF202 - Struk
                       id="question-bloom"
                       value={bloom}
                       onChange={(e) => setBloom(e.target.value as BloomLevelValue | '')}
-                      className="w-full cursor-pointer rounded-lg bg-surface-container-low px-3 py-2.5 text-label-lg text-on-surface outline-none transition-all focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container"
+                      className="w-full cursor-pointer appearance-none rounded-lg bg-surface-container-low px-3 py-2.5 pr-10 text-label-lg text-on-surface outline-none transition-all focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container"
                     >
                       <option value="">— Tidak ditentukan —</option>
                       {BLOOM_LEVELS.map((b) => (
