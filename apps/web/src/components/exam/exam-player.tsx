@@ -32,6 +32,9 @@ export type ExamPlayerBootstrap = {
   endsAt: string | number | Date
   /** SSE ruang sesi (/api/rt) — broadcast proctor + TIME_EXTENDED live. */
   sessionId?: string
+  /** Pengumuman pengawas lama (tahan reload, dari audit proktor.broadcast) —
+   *  terbaru dulu; SSE hanya benci pesan baru setelah mount. */
+  announcements?: Array<{ text: string; at: string }>
   config: {
     allowBackNav: boolean
     requireFullscreen: boolean
@@ -93,7 +96,13 @@ export function ExamPlayer({
   const endsAtMs = useMemo(() => new Date(bootstrap.endsAt).getTime(), [bootstrap.endsAt])
   /** Override dari event TIME_EXTENDED (proctor extend) — hilang saat reload. */
   const [liveEndsAt, setLiveEndsAt] = useState<number | null>(null)
-  const [announce, setAnnounce] = useState<string | null>(null)
+  // Pengumuman terakhir pengawas tampil sekali saat memuat awal (reload
+  // menangkap riwayat dari join; pesan BARU lanjut datang via SSE).
+  const [announce, setAnnounce] = useState<string | null>(() => {
+    const a = bootstrap.announcements ?? []
+    if (a.length === 0) return null
+    return a.length === 1 ? a[0]!.text : `Pengumuman: ${a.map((x) => x.text).join(' · ')}`
+  })
   /** Kunci Semua Terminal ( proctor.lockSession) — overlay pembeku. */
   const [locked, setLocked] = useState<string | null>(null)
 

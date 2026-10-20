@@ -366,9 +366,10 @@ export const proctorRouter = router({
     )
     .mutation(async ({ ctx, input }) => {
       await requireProctorSession(input.sessionId, ctx.user)
-      // SSE bus in-process (rt.ts). Ceiling: pesan tidak dipersist —
-      // tab yang dibuka setelahnya tidak melihat pengumuman lampau;
-      // persist ke Heartbeat/PRISMA bila pengampu minta riwayat.
+      // SSE bus in-process (rt.ts) untuk yang TERBUKA; yang reload belakangan
+      // menangkap riwayat via join (auditLog pilihan di bawah) — satu
+      // penyimpanan, tanpa tabel baru. ponytail: pesan maks 5 terakhir
+      // dalam window attempt, riwayat mengikuti kebijakan retensi audit 3y.
       publish(input.sessionId, { type: 'BROADCAST', text: input.message, at: new Date().toISOString() })
       await prisma.auditLog.create({
         data: {

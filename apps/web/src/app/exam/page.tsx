@@ -96,6 +96,8 @@ function ExamEntry() {
     endsAt: d.endsAt,
     // Ruang SSE (/api/rt) — broadcast proctor + TIME_EXTENDED live.
     sessionId,
+    // Riwayat pengumuman pengawas (tahan reload — SSE tak memutar ulang).
+    announcements: d.announcements,
     config: {
       allowBackNav: d.config.allowBackNav,
       requireFullscreen: d.config.requireFullscreen,

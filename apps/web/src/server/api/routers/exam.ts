@@ -548,6 +548,25 @@ export const examRouter = router({
         /** TODO(sprint-5): signed token for the WS gateway (live proctor
          *  updates + broadcast). Until then the player polls join state. */
         wsToken: null as string | null,
+        /** Pengumuman pengawas yang sudah di-emit, terbaru dulu (tahan
+         *  reload: SSE tak memutar ulang pesan lampau). Sama penyimpanan
+         *  dengan audit proktor.broadcast — tidak ada tabel tambahan. */
+        announcements: (
+          await prisma.auditLog.findMany({
+            where: {
+              action: 'PROCTOR.BROADCAST',
+              entityType: 'ExamSession',
+              entityId: session.id,
+              createdAt: { gte: attempt.startedAt },
+            },
+            orderBy: { createdAt: 'desc' },
+            take: 5,
+            select: { diff: true, createdAt: true },
+          })
+        ).map((a) => ({
+          text: String(((a.diff as { message?: unknown } | null) ?? {}).message ?? ''),
+          at: a.createdAt.toISOString(),
+        })),
         /** Identitas + layout beku — cukup untuk mem-bootstrap player. */
         examTitle: session.package.title,
         nim: ctx.user.nim,
