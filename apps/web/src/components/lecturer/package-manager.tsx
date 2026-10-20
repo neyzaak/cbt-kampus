@@ -29,6 +29,7 @@ export type PackageLite = {
   roomCode: string | null
 }
 export type RoomLite = { code: string; name: string }
+export type ProctorLite = { id: string; name: string }
 
 const TYPE_LABEL: Record<string, string> = {
   SINGLE_CHOICE: 'PG',
@@ -50,11 +51,13 @@ export function PackageManager({
   packages,
   questionsByCourse,
   rooms,
+  proctors,
 }: {
   courses: CourseLite[]
   packages: PackageLite[]
   questionsByCourse: Record<string, QuestionLite[]>
   rooms: RoomLite[]
+  proctors: ProctorLite[]
 }) {
   const [tab, setTab] = useState<'buat' | 'sesi'>('buat')
   const courseId = courses[0]?.id ?? ''
@@ -200,7 +203,7 @@ export function PackageManager({
       {tab === 'buat' ? (
         <CreatePackage courses={courses} questionsByCourse={questionsByCourse} />
       ) : (
-        <SessionForm packages={packages} rooms={rooms} />
+        <SessionForm packages={packages} rooms={rooms} proctors={proctors} />
       )}
 
       {courses.length === 0 && courseId !== '' && null}
@@ -446,9 +449,11 @@ function CreatePackage({
 function SessionForm({
   packages,
   rooms,
+  proctors,
 }: {
   packages: PackageLite[]
   rooms: RoomLite[]
+  proctors: ProctorLite[]
 }) {
   const router = useRouter()
   const [packageId, setPackageId] = useState(packages[0]?.id ?? '')
@@ -457,6 +462,7 @@ function SessionForm({
   const [repeatWeeks, setRepeatWeeks] = useState(0)
   const [roomCode, setRoomCode] = useState(rooms[0]?.code ?? 'LAB-1')
   const [roomName, setRoomName] = useState(rooms[0]?.name ?? 'Lab Komputer')
+  const [proctorId, setProctorId] = useState(proctors[0]?.id ?? '')
   const [note, setNote] = useState<string | null>(null)
 
   const mutate = api.schedule.create.useMutation({
@@ -549,13 +555,35 @@ function SessionForm({
             />
           </label>
         </div>
+        <label className="flex flex-col gap-1">
+          <span className="text-label-md text-on-surface-variant">Pengawas (dasbor /proctor)</span>
+          <select
+            value={proctorId}
+            onChange={(e) => setProctorId(e.target.value)}
+            className="h-10 rounded-lg bg-surface-container-low px-3 text-body-md text-on-surface outline-none"
+          >
+            {proctors.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
       {mutate.isError && <p className="text-body-sm text-destructive">{mutate.error.message}</p>}
       {note && <p className="text-body-sm text-pine">{note}</p>}
       <button
         type="button"
         onClick={() =>
-          mutate.mutate({ packageId, durationMin, gracePeriodMin, roomCode, roomName, repeatWeeks })
+          mutate.mutate({
+            packageId,
+            durationMin,
+            gracePeriodMin,
+            roomCode,
+            roomName,
+            repeatWeeks,
+            ...(proctorId ? { proctorId } : {}),
+          })
         }
         disabled={mutate.isPending}
         className="self-start rounded-lg bg-action px-space-lg py-2 text-label-lg text-white shadow-sm transition-colors hover:bg-primary-container disabled:opacity-60"

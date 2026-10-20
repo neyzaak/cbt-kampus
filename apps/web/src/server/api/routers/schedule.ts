@@ -33,6 +33,8 @@ export const scheduleRouter = router({
          * sesi mendatang lahir SCHEDULED dan diaktifkan sweep tepat waktu.
          */
         repeatWeeks: z.number().int().min(0).max(11).default(0),
+        /** Pengawas yang ditugas — dasbor proktor menyaring proctorId-nya. */
+        proctorId: z.string().cuid().optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -42,6 +44,18 @@ export const scheduleRouter = router({
       })
       if (!pkg) throw new TRPCError({ code: 'NOT_FOUND', message: 'Package not found' })
       await assertCourseAccess(pkg.courseId, ctx.user)
+
+      let proctorId: string | null = null
+      if (input.proctorId) {
+        const proctor = await prisma.user.findUnique({
+          where: { id: input.proctorId },
+          select: { role: true, isActive: true },
+        })
+        if (!proctor || proctor.role !== 'PROCTOR' || !proctor.isActive) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Proktor tidak valid' })
+        }
+        proctorId = input.proctorId
+      }
 
       const startAt = input.startAt ?? new Date(Date.now() - 60_000)
       // Window masuk = bar durasi + grace; setelah itu join ditolak (join).
@@ -79,6 +93,7 @@ export const scheduleRouter = router({
             scheduleId: first.id,
             packageId: pkg.id,
             roomId: room.id,
+            proctorId,
             status: 'ACTIVE',
             startedAt: new Date(),
           },

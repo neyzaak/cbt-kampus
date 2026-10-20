@@ -29,7 +29,7 @@ export default async function PackagesPage() {
   })
   const courseIds = courses.map((c) => c.id)
 
-  const [packagesRaw, questionsRaw, rooms] = await Promise.all([
+  const [packagesRaw, questionsRaw, rooms, proctors] = await Promise.all([
     prisma.examPackage.findMany({
       where: { courseId: { in: courseIds } },
       orderBy: { createdAt: 'desc' },
@@ -47,6 +47,11 @@ export default async function PackagesPage() {
       select: { id: true, courseId: true, currentVersion: { select: { id: true, type: true, stem: true } } },
     }),
     prisma.room.findMany({ orderBy: { code: 'asc' }, select: { code: true, name: true } }),
+    prisma.user.findMany({
+      where: { role: 'PROCTOR', isActive: true },
+      orderBy: { name: 'asc' },
+      select: { id: true, name: true },
+    }),
   ])
 
   const packagesList: PackageLite[] = packagesRaw.map((p) => ({
@@ -83,6 +88,7 @@ export default async function PackagesPage() {
         packages={packagesList}
         questionsByCourse={questionsByCourse}
         rooms={rooms}
+        proctors={proctors}
       />
     </AppShell>
   )
