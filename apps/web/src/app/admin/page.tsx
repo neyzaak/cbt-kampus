@@ -144,7 +144,7 @@ export default async function AdminHomePage() {
                   </div>
                   <Link
                     href="/admin/bank"
-                    className="rounded-full bg-primary-container px-3 py-1.5 text-label-md font-semibold text-action transition-colors hover:bg-primary-fixed"
+                    className="rounded-full bg-primary-container px-3 py-1.5 text-label-md font-semibold text-on-primary-container transition-colors hover:bg-primary-fixed"
                   >
                     Buka Bank Soal
                   </Link>
