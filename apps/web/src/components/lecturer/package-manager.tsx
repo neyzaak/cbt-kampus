@@ -127,32 +127,38 @@ export function PackageManager({
                     : ' · belum ada sesi'}
                 </p>
               </div>
-              {!p.sessionId && (
+              {/* Klaster aksi kanan: Buka Sesi + pratinjau + ikon paket berkelompok */}
+              <div className="flex items-center gap-2">
+                {!p.sessionId && (
+                  <button
+                    type="button"
+                    onClick={() => setTab('sesi')}
+                    className="inline-flex items-center gap-1 rounded-lg bg-surface-container px-3 py-2 text-label-md text-action transition-colors hover:bg-surface-container-high"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">rocket_launch</span>
+                    Buka Sesi
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => setTab('sesi')}
-                  className="inline-flex items-center gap-1 rounded-lg bg-surface-container px-3 py-2 text-label-md text-action transition-colors hover:bg-surface-container-high"
+                  title={`Pratinjau isi - ${p.title}`}
+                  aria-expanded={previewId === p.id}
+                  onClick={() => setPreviewId(previewId === p.id ? null : p.id)}
+                  className={cn(
+                    'flex size-9 items-center justify-center rounded-lg transition-colors',
+                    previewId === p.id
+                      ? 'bg-action/10 text-action'
+                      : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface',
+                  )}
                 >
-                  <span className="material-symbols-outlined text-[18px]">rocket_launch</span>
-                  Buka Sesi
+                  <span className="material-symbols-outlined text-[18px]">
+                    {previewId === p.id ? 'expand_less' : 'expand_more'}
+                  </span>
                 </button>
-              )}
-              <button
-                type="button"
-                title={`Pratinjau isi - ${p.title}`}
-                aria-expanded={previewId === p.id}
-                onClick={() => setPreviewId(previewId === p.id ? null : p.id)}
-                className={cn(
-                  'flex size-9 items-center justify-center rounded-lg transition-colors',
-                  previewId === p.id
-                    ? 'bg-action/10 text-action'
-                    : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface',
+                {p.status === 'DRAFT' && (
+                  <PackageActions packageId={p.id} title={p.title} />
                 )}
-              >
-                <span className="material-symbols-outlined text-[18px]">
-                  {previewId === p.id ? 'expand_less' : 'expand_more'}
-                </span>
-              </button>
+              </div>
               {previewId === p.id && (
                 <div className="w-full rounded-lg bg-surface-container px-space-md py-space-sm">
                   {preview.isPending ? (
@@ -191,9 +197,6 @@ export function PackageManager({
                     ))
                   )}
                 </div>
-              )}
-              {p.status === 'DRAFT' && (
-                <PackageActions packageId={p.id} title={p.title} />
               )}
             </div>
           ))
