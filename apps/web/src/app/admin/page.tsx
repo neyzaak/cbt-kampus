@@ -3,7 +3,8 @@ import Link from 'next/link'
 import { getServerSession } from 'next-auth'
 import { prisma } from '@cbt/db'
 import { authOptions } from '@/server/auth'
-import { AppShell, navForRole } from '@/components/layout/app-shell'
+import { AppShell } from '@/components/layout/app-shell'
+import { navForRole } from '@/lib/nav'
 
 /**
  * /admin — beranda dosen (PRD §4 dashboard, dilindungi middleware RBAC).

@@ -1,7 +1,8 @@
 import { redirect } from 'next/navigation'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/server/auth'
-import { AppShell, STUDENT_NAV } from '@/components/layout/app-shell'
+import { AppShell } from '@/components/layout/app-shell'
+import { STUDENT_NAV } from '@/lib/nav'
 import { RiwayatPanel } from '@/components/student/riwayat-panel'
 
 export const dynamic = 'force-dynamic'

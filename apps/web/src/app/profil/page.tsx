@@ -3,7 +3,8 @@ import { redirect } from 'next/navigation'
 import { getServerSession } from 'next-auth'
 import { prisma } from '@cbt/db'
 import { authOptions } from '@/server/auth'
-import { AppShell, STUDENT_NAV, type NavItem } from '@/components/layout/app-shell'
+import { AppShell } from '@/components/layout/app-shell'
+import { ADMIN_NAV, STUDENT_NAV, type NavItem } from '@/lib/nav'
 import { examSettingsSchema } from '@/lib/exam-settings'
 import {
   ProfileScreen,
@@ -36,7 +37,6 @@ const NAV_BY_ROLE: Record<string, NavItem[]> = {
     { href: '/profil', label: 'Profil & Pengaturan', icon: 'account_circle' },
   ],
 }
-const ADMIN_NAV: NavItem[] = [...NAV_BY_ROLE.LECTURER]
 const FALLBACK: Record<string, string> = {
   ADMIN: 'Administrator',
   SUPER_ADMIN: 'Administrator',

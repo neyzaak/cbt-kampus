@@ -1,7 +1,8 @@
 import { redirect } from 'next/navigation'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/server/auth'
-import { AppShell, ADMIN_NAV } from '@/components/layout/app-shell'
+import { AppShell } from '@/components/layout/app-shell'
+import { ADMIN_NAV } from '@/lib/nav'
 import { UsersPanel } from '@/components/admin/users-panel'
 
 export const dynamic = 'force-dynamic'

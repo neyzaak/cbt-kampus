@@ -2,7 +2,8 @@ import { redirect } from 'next/navigation'
 import { getServerSession } from 'next-auth'
 import { prisma } from '@cbt/db'
 import { authOptions } from '@/server/auth'
-import { AppShell, navForRole } from '@/components/layout/app-shell'
+import { AppShell } from '@/components/layout/app-shell'
+import { navForRole } from '@/lib/nav'
 import {
   ResultsWorkspace,
   type SessionLite,

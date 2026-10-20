@@ -1,4 +1,4 @@
-import type { NavItem } from '@/components/layout/app-shell'
+import type { NavItem } from '@/lib/nav'
 
 /**
  * Menu sidebar untuk halaman /preview/* — memudahkan berpindah antar

@@ -2,7 +2,8 @@ import { redirect } from 'next/navigation'
 import { getServerSession } from 'next-auth'
 import { prisma } from '@cbt/db'
 import { authOptions } from '@/server/auth'
-import { AppShell, type NavItem } from '@/components/layout/app-shell'
+import { AppShell } from '@/components/layout/app-shell'
+import type { NavItem } from '@/lib/nav'
 import { ProctorDashboard } from '@/components/proctor/proctor-dashboard'
 
 /**

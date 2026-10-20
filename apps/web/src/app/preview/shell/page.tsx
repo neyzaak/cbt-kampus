@@ -1,4 +1,5 @@
-import { AppShell, type NavItem } from '@/components/layout/app-shell'
+import { AppShell } from '@/components/layout/app-shell'
+import type { NavItem } from '@/lib/nav'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 /**

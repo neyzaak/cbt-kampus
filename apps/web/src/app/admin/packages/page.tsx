@@ -3,7 +3,8 @@ import { getServerSession } from 'next-auth'
 import { prisma } from '@cbt/db'
 import { authOptions } from '@/server/auth'
 import { examSettingsSchema } from '@/lib/exam-settings'
-import { AppShell, navForRole } from '@/components/layout/app-shell'
+import { AppShell } from '@/components/layout/app-shell'
+import { navForRole } from '@/lib/nav'
 import {
   PackageManager,
   type CourseLite,
