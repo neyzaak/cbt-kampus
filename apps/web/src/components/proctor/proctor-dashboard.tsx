@@ -220,7 +220,14 @@ export function ProctorDashboard({ courseTitle, room, endsAt, sessionId, initial
       valueCls: 'text-error',
       footIcon: 'hard_drive',
       footCls: 'font-medium text-error',
-      foot: 'Terdeteksi tab switch / window blur',
+      // Dua baris pendek — kartu sempit (grid 4 kolom) membuat teks panjang melar ke 3 baris.
+      foot: (
+        <>
+          Tab switch /
+          <br />
+          window blur
+        </>
+      ),
       ping: false,
     },
   ]
