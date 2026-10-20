@@ -344,6 +344,8 @@ export const proctorRouter = router({
       await redis.hset(keys.attempt(input.attemptId), { status: 'SUBMITTED' })
       await redis.del(keys.live(input.attemptId))
 
+      publish(attempt.sessionId, { type: 'SESSION_DIRTY' })
+
       await prisma.auditLog.create({
         data: {
           userId: ctx.user.id,
@@ -399,6 +401,8 @@ export const proctorRouter = router({
       // Hot snapshot: peserta menemui "Attempt is closed" pada beat berikutnya.
       await redis.hset(keys.attempt(input.attemptId), { status: 'DISQUALIFIED' })
       await redis.del(keys.live(input.attemptId))
+
+      publish(attempt.sessionId, { type: 'SESSION_DIRTY' })
 
       await prisma.auditLog.create({
         data: {

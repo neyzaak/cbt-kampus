@@ -5,7 +5,8 @@
  * live + countdown, 4 stat cards, toolbar filter/pencarian, grid kartu
  * peserta, panel integritas, dan modal pengumuman.
  *
- * Mode live (sessionId terisi): polling getDashboard tiap 5 detik.
+ * Mode live (sessionId terisi): SSE /api/rt mendorong event → refetch sesuai
+ * kejadian; polling 60 detik hanya fallback presence (IDLE/terputus).
  * Mode preview (tanpa sessionId): data statis dari props, tanpa jaringan.
  */
 import { useEffect, useMemo, useState } from 'react'
@@ -40,8 +41,17 @@ const isAnomaly = (p: DashboardParticipant) => p.tabSwitches > 0 || p.fullscreen
 export function ProctorDashboard({ courseTitle, room, endsAt, sessionId, initialParticipants }: Props) {
   const live = api.proctor.getDashboard.useQuery(
     { sessionId: sessionId! },
-    { enabled: !!sessionId, refetchInterval: 5_000 },
+    { enabled: !!sessionId, refetchInterval: 60_000 },
   )
+  // Push: segala event publik rt.ts (SESSION_DIRTY, BROADCAST, TIME_EXTENDED,
+  // LOCK/UNLOCK…) memicu refetch — kartu peserta berubah sesaat setelahnya.
+  useEffect(() => {
+    if (!sessionId) return
+    const es = new EventSource(`/api/rt?sessionId=${encodeURIComponent(sessionId)}`)
+    es.onmessage = () => void live.refetch()
+    return () => es.close()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refetch stabil
+  }, [sessionId])
   const broadcast = api.proctor.broadcast.useMutation()
   const warn = api.proctor.warn.useMutation()
   const ping = api.proctor.ping.useMutation()

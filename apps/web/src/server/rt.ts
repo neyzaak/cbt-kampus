@@ -8,6 +8,9 @@
 export type RtEvent =
   | { type: 'BROADCAST'; text: string; at: string }
   | { type: 'TIME_EXTENDED'; endsAt: string; extensionMin: number }
+  /** Dasbor proktor saat data kartu berubah (join/submit/aksi pengawas) —
+   *  subscriber menggantikan polling refetch dengan refetch sesuai kejadian. */
+  | { type: 'SESSION_DIRTY' }
   /** Per-satu-peserta (ruang attempt:…). */
   | { type: 'WARN'; text: string; at: string }
   | { type: 'PING'; at: string }

@@ -18,6 +18,7 @@ import { answerValueSchema as answerValueSchemaByType } from '@/lib/answer-shape
 import { loadPackageContent } from '@/server/package-content'
 import { gradeAttempt } from '@/server/grading'
 import { dispatchSiakadWebhook } from '@/server/jobs/queue'
+import { publish } from '@/server/rt'
 
 // ── Constants ─────────────────────────────────────────────────────────────
 
@@ -403,7 +404,7 @@ export const examRouter = router({
     })
   }),
   /**
-   * join — PRD §7: join(sessionId, password?) → { attemptId, wsToken, config }
+   * join — PRD §7: join(sessionId, password?) → { attemptId, config }
    * The full production path (PRD §8.1):
    *   auth → window/IP/password gates → idempotent get-or-create attempt →
    *   freeze layout → warm caches → audit.
@@ -541,12 +542,15 @@ export const examRouter = router({
         })
       }
 
+      // Kartu peserta di dasbor proktor langsung tahu ada yang masuk/aktif kembali.
+      publish(session.id, { type: 'SESSION_DIRTY' })
+
       return {
         attemptId: attempt.id,
         status: attempt.status,
         endsAt: attempt.endsAt,
-        /** TODO(sprint-5): signed token for the WS gateway (live proctor
-         *  updates + broadcast). Until then the player polls join state. */
+        /** Push = SSE /api/rt (keputusan arsitektur di header rute tersebut):
+         *  auth by session cookie, tak perlu token WS terpisah. */
         wsToken: null as string | null,
         /** Pengumuman pengawas yang sudah di-emit, terbaru dulu (tahan
          *  reload: SSE tak memutar ulang pesan lampau). Sama penyimpanan
@@ -647,6 +651,10 @@ export const examRouter = router({
           diff: { score },
         },
       })
+
+      // Kartu peserta pindah status "Selesai" di dasbor tanpa menunggu poll.
+      // Sesi bersumber dari join parameter — sessionId attempt.
+      publish(attempt.sessionId, { type: 'SESSION_DIRTY' })
 
       return { score, breakdown }
     }),
@@ -753,6 +761,8 @@ export const examRouter = router({
             metadata: input.event.metadata as Prisma.InputJsonValue | undefined,
           },
         })
+        // Peristiwa discrete mengubah isi kartu peserta → dasbor proktor refetch.
+        publish(h.sessionId, { type: 'SESSION_DIRTY' })
       }
 
       const effectiveEndsMs = new Date(patch.endsAt ?? h.endsAt).getTime()
