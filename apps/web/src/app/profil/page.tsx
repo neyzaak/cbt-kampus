@@ -78,7 +78,17 @@ export default async function ProfilPage() {
   const userId = session.user.id
   const user = await prisma.user.findUniqueOrThrow({
     where: { id: userId },
-    select: { id: true, name: true, email: true, nim: true, role: true, isActive: true },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      nim: true,
+      role: true,
+      isActive: true,
+      prodi: true,
+      phone: true,
+      workplace: true,
+    },
   })
 
   const [questionsCreated, coursesTaught, sessionsProctored, attemptsJoined] = await Promise.all([
@@ -165,7 +175,7 @@ export default async function ProfilPage() {
     name: user.name ?? '(Tanpa Nama)',
     roleTag: role,
     nipDot: `${isStudent ? 'NIM' : 'NIM/NIP'}. ${user.nim ?? '—'}`,
-    prodi: 'Belum diatur',
+    prodi: user.prodi ?? 'Belum diatur',
     faculty: 'Universitas Digital Nusantara',
     email: user.email ?? '—',
     activeText: user.isActive ? 'Status Akun Aktif' : 'Akun Nonaktif',
@@ -178,15 +188,15 @@ export default async function ProfilPage() {
       syncBadge: '',
     },
     biodataNote:
-      'Kolom NIDN, jabatan akademik, program studi, kontak WhatsApp, dan ruang kerja belum tersedia di basis data MVP — akan diisi saat modul PDDikti/kampus tersambung.',
+      'Kolom NIDN dan jabatan akademik diisi lewat modul kampus (PDDikti); nama, program studi, WhatsApp, dan ruang kerja bisa Anda sunting sendiri di panel "Ubah data mandiri".',
     fields: [
       { label: 'Nama Lengkap', value: user.name ?? '(Tanpa Nama)', span2: true },
       { label: 'NIM / NIP', value: user.nim ?? '—', mono: true },
       { label: 'NIDN (Nasional)', value: '—', mono: true },
       { label: 'Jabatan Akademik / Fungsional', value: '—' },
-      { label: 'Program Studi', value: '—' },
-      { label: 'Nomor WhatsApp / Kontak Cepat', value: '—', ring: true },
-      { label: 'Ruang Kerja Dosen / Lab', value: '—', ring: true },
+      { label: 'Program Studi', value: user.prodi ?? '—' },
+      { label: 'Nomor WhatsApp / Kontak Cepat', value: user.phone ?? '—', ring: true },
+      { label: 'Ruang Kerja Dosen / Lab', value: user.workplace ?? '—', ring: true },
     ],
     assignment: isStudent
       ? null

@@ -16,6 +16,7 @@
  */
 import { useState, type ReactNode } from 'react'
 import { signOut } from 'next-auth/react'
+import { api } from '@/api/trpc'
 import { cn } from '@/lib/utils'
 
 export type BiodataField = {
@@ -83,6 +84,14 @@ export type ProfileData = {
   authenticator: LoginSession | null
   securityBadge: string
   updatedNote: ReactNode
+  /** Kontak mandiri yang boleh disunting pemilik (live mode) —
+   *  null/undefined = bagian input tidak dirender. */
+  editable?: {
+    name: string
+    prodi?: string
+    phone?: string
+    workplace?: string
+  } | null
 }
 
 const TABS = [
@@ -116,6 +125,29 @@ export function ProfileScreen(data: ProfileData) {
   function demoAction() {
     setToast('Mode preview — aksi demo tidak menyimpan apa pun.')
     setTimeout(() => setToast(null), 2600)
+  }
+
+  // ── Biodata mandiri (nama/prodi/phone/ruang kerja) ──────────────────────
+  const [bioForm, setBioForm] = useState(data.editable ?? null)
+  const [bioSaving, setBioSaving] = useState(false)
+  const saveBio = api.user.updateProfile.useMutation()
+  async function saveBiodata() {
+    if (!bioForm) return
+    setBioSaving(true)
+    try {
+      await saveBio.mutateAsync({
+        name: bioForm.name.trim() || undefined,
+        prodi: bioForm.prodi?.trim() ?? '',
+        phone: bioForm.phone?.trim() ?? '',
+        workplace: bioForm.workplace?.trim() ?? '',
+      })
+      setToast('Biodata tersimpan.')
+    } catch (e) {
+      setToast(e instanceof Error ? e.message : 'Gagal menyimpan.')
+    } finally {
+      setBioSaving(false)
+      setTimeout(() => setToast(null), 3000)
+    }
   }
 
   const biodataPanel = (
@@ -164,6 +196,51 @@ export function ProfileScreen(data: ProfileData) {
             </div>
           ))}
         </div>
+        {/* Biodata mandiri — nama/kontak yang bisa disunting pemilik akun. */}
+        {bioForm && !preview && (
+          <div className="flex flex-col gap-space-sm rounded-lg bg-surface-container-low p-space-md">
+            <span className="text-label-md font-medium text-on-surface">
+              Ubah data mandiri
+            </span>
+            <div className="grid grid-cols-1 gap-space-sm sm:grid-cols-2">
+              {(
+                [
+                  { key: 'name', label: 'Nama Lengkap', placeholder: 'Nama lengkap' },
+                  { key: 'prodi', label: 'Program Studi', placeholder: 'mis. Teknik Informatika' },
+                  { key: 'phone', label: 'Nomor WhatsApp', placeholder: 'mis. +62 812…' },
+                  { key: 'workplace', label: 'Ruang Kerja / Lab', placeholder: 'mis. Lab P-3' },
+                ] as const
+              ).map((row) => (
+                <label key={row.key} className="flex flex-col gap-1">
+                  <span className="text-label-sm text-on-surface-variant">{row.label}</span>
+                  <input
+                    value={bioForm[row.key] ?? ''}
+                    placeholder={row.placeholder}
+                    onChange={(e) =>
+                      setBioForm((prev) =>
+                        prev ? { ...prev, [row.key]: e.target.value } : prev,
+                      )
+                    }
+                    className="h-10 rounded-lg bg-surface-container-lowest px-3 text-body-md text-on-surface outline-none ring-1 ring-outline-variant/40 focus:ring-2 focus:ring-action"
+                  />
+                </label>
+              ))}
+            </div>
+            <div className="flex items-center gap-space-sm">
+              <button
+                type="button"
+                onClick={saveBiodata}
+                disabled={bioSaving}
+                className="h-9 rounded-full bg-action px-4 text-label-md font-semibold text-white transition-colors hover:opacity-90 disabled:opacity-50"
+              >
+                {bioSaving ? 'Menyimpan…' : 'Simpan Biodata'}
+              </button>
+              <span className="text-label-sm text-on-surface-variant">
+                NIDN &amp; jabatan diisi lewat modul kampus (PDDikti) — bukan di sini.
+              </span>
+            </div>
+          </div>
+        )}
         <div className="mt-1 flex items-start gap-space-sm rounded-lg bg-surface-container-low p-space-sm">
           <span className="material-symbols-outlined mt-0.5 text-[18px] text-on-surface-variant">info</span>
           <p className="text-label-sm leading-relaxed text-on-surface-variant">

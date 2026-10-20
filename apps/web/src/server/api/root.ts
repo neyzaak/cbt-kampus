@@ -14,6 +14,7 @@ import { adminRouter } from './routers/admin'
 import { scheduleRouter } from './routers/schedule'
 import { searchRouter } from './routers/search'
 import { notificationRouter } from './routers/notification'
+import { userRouter } from './routers/user'
 
 export const appRouter = router({
   exam: examRouter,
@@ -25,6 +26,7 @@ export const appRouter = router({
   schedule: scheduleRouter,
   search: searchRouter,
   notification: notificationRouter,
+  user: userRouter,
 })
 
 export type AppRouter = typeof appRouter
