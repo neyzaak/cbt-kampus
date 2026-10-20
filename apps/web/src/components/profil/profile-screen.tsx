@@ -698,9 +698,7 @@ export function ProfileScreen(data: ProfileData) {
                   <span className="text-label-md font-semibold text-on-surface">
                     {data.device.title}
                   </span>
-                  <span className="self-start rounded bg-pine px-1.5 py-0.5 text-[10px] font-bold text-white">
-                    SESI INI
-                  </span>
+                  <span aria-hidden="true" className="size-1.5 self-start rounded-full bg-pine" />
                   <span className="min-w-0 font-mono text-label-sm text-on-surface-variant">
                     {data.device.sub}
                   </span>
