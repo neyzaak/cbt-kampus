@@ -48,7 +48,7 @@ export type Assignment = {
   roleMeta: string
   primary?: boolean
 }
-export type LoginSession = { title: string; sub: string; activeTag?: boolean }
+export type LoginSession = { title: string; sub: ReactNode; activeTag?: boolean }
 
 export type ProfileData = {
   mode: 'preview' | 'live'

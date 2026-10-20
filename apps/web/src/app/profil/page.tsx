@@ -220,7 +220,16 @@ export default async function ProfilPage() {
     integrity: undefined,
     historyCount: isStudent ? attemptsJoined : sessionsProctored,
     history: isStudent ? history : null,
-    device: { title: 'Sesi peramban ini', sub: 'Cookie sesi NextAuth (JWT, httpOnly)' },
+    device: {
+      title: 'Sesi peramban ini',
+      sub: (
+        <>
+          Cookie sesi NextAuth
+          <br />
+          (JWT, httpOnly)
+        </>
+      ),
+    },
     authenticator: null,
     securityBadge: 'Kata Sandi bcrypt',
     notifPrefs: parseNotifPrefs(user.notificationPrefs as Prisma.JsonValue | null),
