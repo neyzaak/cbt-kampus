@@ -5,9 +5,8 @@
  *  - getDashboard: roster from PG ([sessionId,status] index) + presence and
  *    activity from Redis, derived into the four PRD §8.3 states in ONE
  *    pipeline round trip regardless of room size.
+ *  - bypass/extendTime/forceSubmit/broadcast/warn/ping/lock+unlock — real.
  *  - getTimeline: Heartbeat rows for the detail sheet (replay view).
- *
- * STUBS (menunggu WS gateway): broadcast. extendTime & forceSubmit are real.
  *
  * SCOPE (PRD §3 "Ruang ujian yg diamanahkan"): every procedure passes
  * through requireProctorSession — a proctor only ever sees sessions

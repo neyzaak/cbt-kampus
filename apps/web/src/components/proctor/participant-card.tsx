@@ -2,8 +2,8 @@
 
 /**
  * Kartu peserta (referensi: admin_layout_proctor_navigation) — status,
- * "Kemajuan Soal", dan aksi terminal. Tanpa callback (mode preview) tombol
- * aksi tampil sebagai stub; aksi live butuh WS gateway (Sprint 5).
+ * "Kemajuan Soal", dan aksi terminal (neka, extend, kunci, ping, warn).
+ * Tanpa callback (mode preview) tombol aksi tampil sebagai stub.
  */
 import { cn } from '@/lib/utils'
 import { timeAgo } from './time-ago'

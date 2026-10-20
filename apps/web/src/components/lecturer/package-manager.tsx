@@ -479,8 +479,8 @@ function SessionForm({
       <h2 className="text-title-md text-on-surface">Buka Sesi Ujian</h2>
       <p className="text-body-sm text-on-surface-variant">
         Window terbuka sekarang (durasi + batas TE). Penutupan sesi lewat sweep
-        berjalan / pengawas (menyusul). Ruang yang tak ada dibuat otomatis dari
-        kodenya.
+        otomatis atau aksi pengawas (force-submit). Ruang yang tak ada dibuat
+        otomatis dari kodenya.
       </p>
       <div className="grid grid-cols-1 gap-space-md sm:grid-cols-2">
         <label className="flex flex-col gap-1">

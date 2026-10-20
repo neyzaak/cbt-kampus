@@ -93,7 +93,7 @@ export const questionDraftSchema = z
         .refine((opts) => opts.every((o) => o.side === 'left' || o.side === 'right'), {
           message: 'Butir menjodohkan wajib punya sisi left/right',
         }),
-      /** Peta kanonik leftId → rightId; dinilai manusia (sprint-3b). */
+      /** Peta kanonik leftId → rightId; semua pasangan benar dinilai otomatis (proporsional). */
       answerKey: z.object({ pairs: z.record(z.string().min(1), z.string().min(1)) }),
     }),
     z.object({
@@ -102,7 +102,7 @@ export const questionDraftSchema = z
       /**
        * Butir yang dipaksa tertata; urutan pada penyusunan (index array)
        * ADALAH jawaban benar — kunci = orderIds, permutasi dari ids ini.
-       * Dinilai manusia sampai kendall-tau (sprint-3b).
+       * Auto-nilaian: penuh = poin penuh, partial = Kendall tau.
        */
       options: z.array(optionSchema).min(3).max(12),
       answerKey: z.object({ orderIds: z.array(z.string().min(1)) }),
@@ -112,8 +112,8 @@ export const questionDraftSchema = z
       ...baseQuestionFields,
       /**
        * Stem berisi cella `___` (3+ garis bawah); jawaban = satu kata/angka
-       * per cella, urut. Tidak ada opsi. Dinilai manusia sampai regex
-       * auto-grading (sprint-3b).
+       * per cella, urut. Tidak ada opsi. Auto-nilaian exact match (trim,
+       * case-insensitive) — knob regex[] menyusul bila pengampu tuntut.
        */
       options: z.array(optionSchema).length(0),
       answerKey: z.object({ answers: z.array(z.string().trim().min(1).max(200)).min(1).max(20) }),

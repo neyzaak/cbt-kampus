@@ -136,7 +136,6 @@ function shuffled<T>(items: T[], rand: () => number): T[] {
 
 /**
  * Authoring contract for options Json: [{ id, ... }, ...].
- * TODO(sprint-3): replace with per-type zod schemas (discriminated union).
  */
 function optionIds(options: unknown): string[] {
   return Array.isArray(options)
