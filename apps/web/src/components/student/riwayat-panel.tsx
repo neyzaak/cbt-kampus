@@ -56,15 +56,6 @@ export function RiwayatPanel() {
               <span className={`shrink-0 rounded-full px-2.5 py-1 text-label-sm font-semibold ${st.cls}`}>
                 {st.label}
               </span>
-              <a
-                href={`/api/export/attempts/${h.attemptId}`}
-                download
-                title="Unduh bukti jawaban (CSV)"
-                className="flex items-center gap-1 rounded-lg bg-surface-container-low px-2.5 py-1.5 text-label-md text-action shadow-elev-1 transition-colors hover:bg-surface-container"
-              >
-                <span className="material-symbols-outlined text-[16px]">download</span>
-                Bukti CSV
-              </a>
             </div>
           </li>
         )
