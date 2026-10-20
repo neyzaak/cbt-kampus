@@ -52,6 +52,15 @@ export const STUDENT_NAV: NavItem[] = [
   { href: '/profil', label: 'Profil & Pengaturan', icon: 'account_circle' },
 ]
 
+/**
+ * Nav sesuai peran — halaman bersama dosen/admin (/admin, bank, paket,
+ * hasil) memilih dari sini, bukan hardcode LECTURER_NAV yang membuat
+ * item khusus admin hilang saat admin masuk ke halaman itu.
+ */
+export function navForRole(role: string): NavItem[] {
+  return role === 'ADMIN' || role === 'SUPER_ADMIN' ? ADMIN_NAV : LECTURER_NAV
+}
+
 type AppShellProps = {
   /** Chip peran di samping logo, mis. "PROKTOR" / "DOSEN". */
   role: string

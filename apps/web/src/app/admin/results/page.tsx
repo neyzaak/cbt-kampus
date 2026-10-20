@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { getServerSession } from 'next-auth'
 import { prisma } from '@cbt/db'
 import { authOptions } from '@/server/auth'
-import { AppShell, LECTURER_NAV } from '@/components/layout/app-shell'
+import { AppShell, navForRole } from '@/components/layout/app-shell'
 import {
   ResultsWorkspace,
   type SessionLite,
@@ -44,7 +44,7 @@ export default async function ResultsPage() {
       role={session.user.role}
       userName={session.user.name ?? 'Dosen'}
       userTitle="Hasil & Penilaian"
-      nav={LECTURER_NAV}
+      nav={navForRole(session.user.role)}
     >
       <ResultsWorkspace sessions={sessions} />
     </AppShell>

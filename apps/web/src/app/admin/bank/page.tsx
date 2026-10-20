@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { getServerSession } from 'next-auth'
 import { prisma } from '@cbt/db'
 import { authOptions } from '@/server/auth'
-import { AppShell, LECTURER_NAV } from '@/components/layout/app-shell'
+import { AppShell, navForRole } from '@/components/layout/app-shell'
 import { BankWorkspace } from '@/components/lecturer/bank-workspace'
 import { courseScope } from '@/server/course-scope'
 
@@ -27,7 +27,7 @@ export default async function BankPage() {
       role={session.user.role}
       userName={session.user.name ?? 'Dosen'}
       userTitle={course ? `Pengampu ${course.code}` : 'Dosen'}
-      nav={LECTURER_NAV}
+      nav={navForRole(session.user.role)}
     >
       {course ? (
         <BankWorkspace

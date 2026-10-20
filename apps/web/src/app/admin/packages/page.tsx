@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth'
 import { prisma } from '@cbt/db'
 import { authOptions } from '@/server/auth'
 import { examSettingsSchema } from '@/lib/exam-settings'
-import { AppShell, LECTURER_NAV } from '@/components/layout/app-shell'
+import { AppShell, navForRole } from '@/components/layout/app-shell'
 import {
   PackageManager,
   type CourseLite,
@@ -82,7 +82,7 @@ export default async function PackagesPage() {
       role={session.user.role}
       userName={session.user.name ?? 'Dosen'}
       userTitle="Paket Ujian"
-      nav={LECTURER_NAV}
+      nav={navForRole(session.user.role)}
     >
       <PackageManager
         courses={courses}

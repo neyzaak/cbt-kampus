@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { getServerSession } from 'next-auth'
 import { prisma } from '@cbt/db'
 import { authOptions } from '@/server/auth'
-import { AppShell, LECTURER_NAV } from '@/components/layout/app-shell'
+import { AppShell, navForRole } from '@/components/layout/app-shell'
 
 /**
  * /admin — beranda dosen (PRD §4 dashboard, dilindungi middleware RBAC).
@@ -108,7 +108,7 @@ export default async function AdminHomePage() {
       role={role}
       userName={session.user.name ?? 'Dosen'}
       userTitle={isAdmin ? 'Administrator' : 'Dosen Pengampu'}
-      nav={LECTURER_NAV}
+      nav={navForRole(role)}
     >
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-space-lg">
         <div>
