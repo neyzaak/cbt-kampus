@@ -185,17 +185,26 @@ export default async function ProfilPage() {
       sub: 'Diambil langsung dari tabel User basis data CBT',
       syncBadge: '',
     },
-    biodataNote:
-      'Kolom NIDN dan jabatan akademik diisi lewat modul kampus (PDDikti); nama, program studi, WhatsApp, dan ruang kerja bisa Anda sunting sendiri di panel "Ubah data mandiri".',
-    fields: [
-      { label: 'Nama Lengkap', value: user.name ?? '(Tanpa Nama)', span2: true },
-      { label: 'NIM / NIP', value: user.nim ?? '—', mono: true },
-      { label: 'NIDN (Nasional)', value: '—', mono: true },
-      { label: 'Jabatan Akademik / Fungsional', value: '—' },
-      { label: 'Program Studi', value: user.prodi ?? '—' },
-      { label: 'Nomor WhatsApp / Kontak Cepat', value: user.phone ?? '—', ring: true },
-      { label: 'Ruang Kerja Dosen / Lab', value: user.workplace ?? '—', ring: true },
-    ],
+    biodataNote: isStudent
+      ? 'Kolom NIM dan status akademik dikelola modul kampus (SIAKAD); nama, program studi, WhatsApp, dan ruang kerja bisa Anda sunting sendiri di panel "Ubah data mandiri".'
+      : 'Kolom NIDN dan jabatan akademik diisi lewat modul kampus (PDDikti); nama, program studi, WhatsApp, dan ruang kerja bisa Anda sunting sendiri di panel "Ubah data mandiri".',
+    fields: isStudent
+      ? [
+          { label: 'Nama Lengkap', value: user.name ?? '(Tanpa Nama)', span2: true },
+          { label: 'NIM', value: user.nim ?? '—', mono: true },
+          { label: 'Program Studi', value: user.prodi ?? '—' },
+          { label: 'Nomor WhatsApp / Kontak Cepat', value: user.phone ?? '—', ring: true },
+          { label: 'Ruang Kerja / Lab', value: user.workplace ?? '—', ring: true },
+        ] as ProfileData['fields']
+      : [
+          { label: 'Nama Lengkap', value: user.name ?? '(Tanpa Nama)', span2: true },
+          { label: 'NIM / NIP', value: user.nim ?? '—', mono: true },
+          { label: 'NIDN (Nasional)', value: '—', mono: true },
+          { label: 'Jabatan Akademik / Fungsional', value: '—' },
+          { label: 'Program Studi', value: user.prodi ?? '—' },
+          { label: 'Nomor WhatsApp / Kontak Cepat', value: user.phone ?? '—', ring: true },
+          { label: 'Ruang Kerja Dosen / Lab', value: user.workplace ?? '—', ring: true },
+        ] as ProfileData['fields'],
     assignment:
       role === 'LECTURER'
         ? {

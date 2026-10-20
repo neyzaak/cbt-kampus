@@ -260,7 +260,9 @@ export function ProfileScreen(data: ProfileData) {
                 {bioSaving ? 'Menyimpan…' : 'Simpan Biodata'}
               </button>
               <span className="text-label-sm text-on-surface-variant">
-                NIDN &amp; jabatan diisi lewat modul kampus (PDDikti) — bukan di sini.
+                {data.roleTag === 'STUDENT'
+                  ? 'NIM & status akademik diisi lewat SIAKAD kampus — bukan di sini.'
+                  : 'NIDN & jabatan diisi lewat modul kampus (PDDikti) — bukan di sini.'}
               </span>
             </div>
           </div>
