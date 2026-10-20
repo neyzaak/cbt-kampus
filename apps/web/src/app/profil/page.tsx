@@ -225,6 +225,12 @@ export default async function ProfilPage() {
     authenticator: null,
     securityBadge: 'Kata Sandi bcrypt',
     updatedNote: 'Data profil diambil langsung dari basis data saat halaman ini dibuka.',
+    editable: {
+      name: user.name ?? '',
+      prodi: user.prodi ?? '',
+      phone: user.phone ?? '',
+      workplace: user.workplace ?? '',
+    },
   }
 
   return (

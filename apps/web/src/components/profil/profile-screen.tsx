@@ -703,7 +703,7 @@ export function ProfileScreen(data: ProfileData) {
           </div>
         ) : (
           <span className="text-label-sm text-on-surface-variant">
-            Profil MVP bersifat baca — penyingkatan biodata menyusul sprint berikutnya.
+            Sunting biodata mandiri lewat panel &quot;Ubah data mandiri&quot; di tab Biodata.
           </span>
         )}
       </div>
