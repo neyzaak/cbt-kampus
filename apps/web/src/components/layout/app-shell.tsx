@@ -312,6 +312,12 @@ function NotificationsButton() {
   const readAll = api.notification.readAll.useMutation({
     onSuccess: () => void list.refetch(),
   })
+  const markRead = api.notification.markRead.useMutation({
+    onSuccess: () => void list.refetch(),
+  })
+  const del = api.notification.delete.useMutation({
+    onSuccess: () => void list.refetch(),
+  })
   const utils = api.useUtils()
   const unread = list.data?.unread ?? 0
 
@@ -353,15 +359,21 @@ function NotificationsButton() {
           {list.data?.items.length ? (
             <ul className="max-h-80 overflow-y-auto">
               {list.data.items.map((n) => (
-                <li key={n.id} className={cn('border-b border-line/60 last:border-0', !n.readAt && 'bg-primary-container/10')}>
+                <li
+                  key={n.id}
+                  className={cn(
+                    'relative border-b border-line/60 last:border-0',
+                    !n.readAt && 'bg-primary-container/10',
+                  )}
+                >
                   {n.href ? (
                     <a
                       href={n.href}
                       onClick={() => {
-                        if (unread > 0) readAll.mutate()
+                        if (!n.readAt) markRead.mutate({ id: n.id })
                         setOpen(false)
                       }}
-                      className="block px-3 py-2.5 transition-colors hover:bg-surface-container"
+                      className="block px-3 py-2.5 pr-9 transition-colors hover:bg-surface-container"
                     >
                       <p className="text-label-md font-semibold text-on-surface">{n.title}</p>
                       <p className="text-label-sm text-on-surface-variant">{n.body}</p>
@@ -370,11 +382,27 @@ function NotificationsButton() {
                       </p>
                     </a>
                   ) : (
-                    <div className="px-3 py-2.5">
+                    <button
+                      type="button"
+                      onClick={() => markRead.mutate({ id: n.id })}
+                      className="block w-full px-3 py-2.5 pr-9 text-left transition-colors hover:bg-surface-container"
+                    >
                       <p className="text-label-md font-semibold text-on-surface">{n.title}</p>
                       <p className="text-label-sm text-on-surface-variant">{n.body}</p>
-                    </div>
+                      <p className="text-label-sm text-outline-variant">
+                        {new Date(n.createdAt).toLocaleString('id-ID')}
+                      </p>
+                    </button>
                   )}
+                  <button
+                    type="button"
+                    title="Hapus notifikasi ini"
+                    aria-label={`Hapus ${n.title}`}
+                    onClick={() => del.mutate({ id: n.id })}
+                    className="absolute right-2 top-2.5 text-on-surface-variant transition-colors hover:text-error"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">close</span>
+                  </button>
                 </li>
               ))}
             </ul>

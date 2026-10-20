@@ -32,6 +32,17 @@ export const notificationRouter = router({
     return { ok: true }
   }),
 
+  /** markRead — tandai satu punyaku sudah dibaca. */
+  markRead: ANY
+    .input(z.object({ id: z.string().cuid() }))
+    .mutation(async ({ ctx, input }) => {
+      await prisma.notification.updateMany({
+        where: { id: input.id, userId: ctx.user.id, readAt: null },
+        data: { readAt: new Date() },
+      })
+      return { ok: true }
+    }),
+
   /** delete — hapus satu notif milik sendiri. */
   delete: ANY.input(z.object({ id: z.string().cuid() })).mutation(async ({ ctx, input }) => {
     await prisma.notification.deleteMany({ where: { id: input.id, userId: ctx.user.id } })
