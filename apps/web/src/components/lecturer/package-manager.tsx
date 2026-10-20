@@ -46,6 +46,14 @@ function plain(stem: string) {
   return stem.replace(/\*\*/g, '').replace(/\*/g, ' ').slice(0, 140)
 }
 
+/** Teks daftar putih IP → array bersih (koma/baris bebas, kosong diabaikan). */
+function parseWhitelist(raw: string): string[] {
+  return raw
+    .split(/[\n,]+/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+}
+
 export function PackageManager({
   courses,
   packages,
@@ -231,6 +239,8 @@ function CreatePackage({
   const [showScore, setShowScore] = useState(false)
   const [allowReview, setAllowReview] = useState(false)
   const [referenceText, setReferenceText] = useState('')
+  const [fsLimit, setFsLimit] = useState(3)
+  const [ips, setIps] = useState('')
   const [picked, setPicked] = useState<Set<string>>(new Set())
 
   const create = api.package.create.useMutation({
@@ -241,6 +251,8 @@ function CreatePackage({
       setReferenceText('')
       setShowScore(false)
       setAllowReview(false)
+      setFsLimit(3)
+      setIps('')
       setPicked(new Set())
       router.refresh()
     },
@@ -265,8 +277,8 @@ function CreatePackage({
       requireFullscreen,
       sebLockdown: false,
       photoVerification: false,
-      fullscreenExitLimit: 3,
-      ipWhitelist: [],
+      fullscreenExitLimit: fsLimit,
+      ipWhitelist: parseWhitelist(ips),
       ...(referenceText.trim() ? { referenceText: referenceText.trim() } : {}),
     }
     create.mutate({
@@ -360,6 +372,30 @@ function CreatePackage({
             className="size-4 accent-[#0037b0]"
           />
           Izinkan tab tinjau (Review)
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-label-md text-on-surface-variant">Batas keluar layar penuh</span>
+          <input
+            type="number"
+            min={0}
+            max={10}
+            value={fsLimit}
+            onChange={(e) => setFsLimit(Math.max(0, Math.min(10, Number(e.target.value) || 0)))}
+            aria-label="Batas keluar layar penuh sebelum ujian terkirim (0 = tanpa batas)"
+            className="h-10 w-24 rounded-lg bg-surface-container-low px-3 text-body-md text-on-surface outline-none"
+          />
+        </label>
+        <label className="flex w-full flex-col gap-1">
+          <span className="text-label-md text-on-surface-variant">
+            Daftar putih IP (opsional — pisahkan koma/baris; kosong = semua IP boleh)
+          </span>
+          <textarea
+            rows={2}
+            value={ips}
+            onChange={(e) => setIps(e.target.value)}
+            placeholder="mis. 10.24.0.0/16, 103.11.5.2"
+            className="rounded-lg bg-surface-container-low px-3 py-2 font-mono text-body-md text-on-surface outline-none"
+          />
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-label-md text-on-surface-variant">
@@ -633,6 +669,8 @@ function EditDraftPanel({
   const [title, setTitle] = useState(pkg.title)
   const [password, setPassword] = useState('')
   const [referenceText, setReferenceText] = useState(pkg.settings.referenceText ?? '')
+  const [fsLimit, setFsLimit] = useState(pkg.settings.fullscreenExitLimit)
+  const [ips, setIps] = useState(pkg.settings.ipWhitelist.join(', '))
   const [toggles, setToggles] = useState({
     allowBackNav: pkg.settings.allowBackNav,
     requireFullscreen: pkg.settings.requireFullscreen,
@@ -648,6 +686,8 @@ function EditDraftPanel({
       settings: {
         ...pkg.settings,
         ...toggles,
+        fullscreenExitLimit: fsLimit,
+        ipWhitelist: parseWhitelist(ips),
         ...(referenceText.trim() ? { referenceText: referenceText.trim() } : { referenceText: undefined }),
       },
       ...(password.trim().length >= 4 ? { password: password.trim() } : {}),
@@ -758,6 +798,30 @@ function EditDraftPanel({
             {label}
           </label>
         ))}
+        <label className="flex items-center gap-1 text-body-sm text-on-surface">
+          <span className="shrink-0 text-on-surface-variant">Batas keluar layar penuh</span>
+          <input
+            type="number"
+            min={0}
+            max={10}
+            value={fsLimit}
+            onChange={(e) => setFsLimit(Math.max(0, Math.min(10, Number(e.target.value) || 0)))}
+            aria-label="Batas keluar layar penuh sebelum ujian terkirim (0 = tanpa batas)"
+            className="h-9 w-16 rounded-lg bg-surface-container-low px-2 text-body-sm text-on-surface outline-none"
+          />
+        </label>
+        <label className="flex w-full flex-col gap-1">
+          <span className="text-label-sm text-on-surface-variant">
+            Daftar putih IP (pisahkan koma/baris; kosong = semua IP boleh)
+          </span>
+          <textarea
+            rows={2}
+            value={ips}
+            onChange={(e) => setIps(e.target.value)}
+            placeholder="mis. 10.24.0.0/16, 103.11.5.2"
+            className="rounded-lg bg-surface-container-low px-2 py-1.5 font-mono text-body-sm text-on-surface outline-none"
+          />
+        </label>
         <label className="w-full flex-col gap-1 sm:flex">
           <span className="flex flex-col gap-1 text-label-sm text-on-surface-variant">
             Lembar acuan (Reference)
