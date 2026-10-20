@@ -20,6 +20,7 @@ import { TRPCError } from '@trpc/server'
 import { Prisma, prisma } from '@cbt/db'
 import { assertCourseAccess } from '../guards'
 import { examSettingsSchema } from '@/lib/exam-settings'
+import { parseNotifPrefs } from '@/lib/notif-prefs'
 import type { SessionUser } from '../context'
 import { roleProcedure, router } from '../trpc'
 import {
@@ -294,9 +295,18 @@ export const gradingRouter = router({
           where: { sessions: { some: { id: input.sessionId } } },
           select: { title: true, course: { select: { code: true } } },
         })
-        if (attempts.length > 0 && pkg) {
+        // Hormati preferensi: peserta yang mematikan "hasil rilis" tidak diganggu.
+        const prefs = await prisma.user.findMany({
+          where: { id: { in: attempts.map((a) => a.studentId) } },
+          select: { id: true, notificationPrefs: true },
+        })
+        const muted = new Set(
+          prefs.filter((u) => !parseNotifPrefs(u.notificationPrefs).resultRelease).map((u) => u.id),
+        )
+        const targets = attempts.filter((a) => !muted.has(a.studentId))
+        if (targets.length > 0 && pkg) {
           await prisma.notification.createMany({
-            data: attempts.map((a) => ({
+            data: targets.map((a) => ({
               userId: a.studentId,
               title: `Hasil rilis — ${pkg.course.code} · ${pkg.title}`,
               body: 'Skor ujianmu sudah dirilis pengampu.',

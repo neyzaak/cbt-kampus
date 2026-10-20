@@ -1,5 +1,6 @@
 import { AppShell } from '@/components/layout/app-shell'
 import type { NavItem } from '@/lib/nav'
+import { DEFAULT_NOTIF_PREFS } from '@/lib/notif-prefs'
 import { PREVIEW_NAV } from '@/lib/preview-nav'
 import {
   ProfileScreen,
@@ -17,6 +18,7 @@ const MOCK: ProfileData = {
   mode: 'preview',
   breadcrumbLabel: 'Profil Pengajar & Proktor',
   pageTitle: 'Profil Pengguna & Hak Akses',
+  notifPrefs: DEFAULT_NOTIF_PREFS,
   heroChip: 'Akun Terverifikasi • Dosen & Proktor Utama',
   name: 'Dr. Irwan Setiawan, S.Kom., M.T.',
   roleTag: 'Koordinator Lab 3',

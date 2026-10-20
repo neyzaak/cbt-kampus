@@ -6,6 +6,7 @@
  */
 import { z } from 'zod'
 import { Prisma, prisma } from '@cbt/db'
+import { notifPrefsSchema } from '@/lib/notif-prefs'
 import { roleProcedure, router } from '../trpc'
 
 const ANY = roleProcedure(['STUDENT', 'LECTURER', 'PROCTOR', 'ADMIN', 'SUPER_ADMIN'])
@@ -18,6 +19,15 @@ const text = z
   .transform((s) => (s.length === 0 ? null : s))
 
 export const userRouter = router({
+  /** updateNotifPrefs — preferensi notifikasi in-app milik sendiri. */
+  updateNotifPrefs: ANY.input(notifPrefsSchema).mutation(async ({ ctx, input }) => {
+    await prisma.user.update({
+      where: { id: ctx.user.id },
+      data: { notificationPrefs: input },
+    })
+    return { ok: true }
+  }),
+
   /** updateProfile — sunting biodata mandiri milik sendiri. */
   updateProfile: ANY.input(
     z.object({

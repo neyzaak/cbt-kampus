@@ -144,6 +144,8 @@ model User {
   phone        String?
   workplace    String?  // ruang kerja / lab
   prodi        String?  // program studi
+  /// Preferensi notifikasi in-app (dikelola dari tab profil; partial JSON).
+  notificationPrefs Json?
   /// NIDN & jabatan akademik authoritatif dari PDDikti/kampus (belum MVP).
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt

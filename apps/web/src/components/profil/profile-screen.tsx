@@ -17,6 +17,7 @@
 import { useState, type ReactNode } from 'react'
 import { signOut } from 'next-auth/react'
 import { api } from '@/api/trpc'
+import type { NotifPrefs } from '@/lib/notif-prefs'
 import { cn } from '@/lib/utils'
 
 export type BiodataField = {
@@ -84,6 +85,8 @@ export type ProfileData = {
   authenticator: LoginSession | null
   securityBadge: string
   updatedNote: ReactNode
+  /** Preferensi notifikasi in-app milik sendiri (tab uts — nilai awal). */
+  notifPrefs: NotifPrefs
   /** Kontak mandiri yang boleh disunting pemilik (live mode) —
    *  null/undefined = bagian input tidak dirender. */
   editable?: {
@@ -146,6 +149,27 @@ export function ProfileScreen(data: ProfileData) {
       setToast(e instanceof Error ? e.message : 'Gagal menyimpan.')
     } finally {
       setBioSaving(false)
+      setTimeout(() => setToast(null), 3000)
+    }
+  }
+
+  // ── Preferensi notifikasi (tab Notifikasi & Preferensi Sistem) ──────────
+  const [prefs, setPrefs] = useState<NotifPrefs>(data.notifPrefs)
+  const [prefsSaving, setPrefsSaving] = useState(false)
+  const savePref = api.user.updateNotifPrefs.useMutation()
+  async function saveNotifPrefs() {
+    if (preview) {
+      demoAction()
+      return
+    }
+    setPrefsSaving(true)
+    try {
+      await savePref.mutateAsync(prefs)
+      setToast('Preferensi notifikasi tersimpan.')
+    } catch (e) {
+      setToast(e instanceof Error ? e.message : 'Gagal menyimpan.')
+    } finally {
+      setPrefsSaving(false)
       setTimeout(() => setToast(null), 3000)
     }
   }
@@ -322,6 +346,79 @@ export function ProfileScreen(data: ProfileData) {
     </div>
   )
 
+  /**
+   * Tab "Notifikasi & Preferensi Sistem" — hanya saklar untuk peristiwa
+   * yang benar-benar mengirim notifikasi (rilis hasil & penugasan
+   * pengampu). Peran tanpa peristiwa (proktor) dapat catatan jujur.
+   */
+  const notifRows: Array<{ key: keyof NotifPrefs; label: string; desc: string }> =
+    data.roleTag === 'STUDENT'
+      ? [
+          {
+            key: 'resultRelease',
+            label: 'Hasil ujian dirilis',
+            desc: 'Notifikasi bel saat skor ujianmu dipublikasikan pengampu.',
+          },
+        ]
+      : data.roleTag === 'PROCTOR'
+        ? []
+        : [
+            {
+              key: 'lecturerAssign',
+              label: 'Penugasan pengampu',
+              desc: 'Notifikasi bel saat Anda ditetapkan pengampu mata kuliah.',
+            },
+          ]
+
+  const notifPanel = (
+    <div className="rounded-xl bg-surface-container-lowest p-space-lg shadow-elev-1 lg:col-span-7">
+      <div className="flex items-center gap-space-sm">
+        <span className="material-symbols-outlined text-[24px] text-action">tune</span>
+        <div>
+          <h3 className="text-title-md text-on-surface">Notifikasi &amp; Preferensi Sistem</h3>
+          <p className="text-body-sm text-on-surface-variant">
+            Berlaku untuk notifikasi in-app (ikon bel di header) — riwayat penuhnya ada di bel.
+          </p>
+        </div>
+      </div>
+      <div className="mt-space-md flex flex-col gap-space-sm">
+        {notifRows.length === 0 ? (
+          <div className="rounded-lg bg-surface-container-low p-space-md text-body-sm text-on-surface-variant">
+            Peran pengawas belum punya peristiwa yang mengirim notifikasi — belum ada yang bisa diatur.
+          </div>
+        ) : (
+          notifRows.map((r) => (
+            <label
+              key={r.key}
+              className="flex items-start justify-between gap-space-md rounded-lg bg-surface-container-low p-space-sm"
+            >
+              <div className="flex flex-col">
+                <span className="text-label-lg text-on-surface">{r.label}</span>
+                <span className="text-body-sm text-on-surface-variant">{r.desc}</span>
+              </div>
+              <input
+                type="checkbox"
+                checked={prefs[r.key]}
+                onChange={(e) => setPrefs({ ...prefs, [r.key]: e.target.checked })}
+                className="mt-1 size-4 shrink-0 accent-[#0037b0]"
+              />
+            </label>
+          ))
+        )}
+        {notifRows.length > 0 && (
+          <button
+            type="button"
+            onClick={() => void saveNotifPrefs()}
+            disabled={prefsSaving}
+            className="h-9 self-start rounded-full bg-action px-4 text-label-md font-semibold text-white transition-colors hover:opacity-90 disabled:opacity-50"
+          >
+            {prefsSaving ? 'Menyimpan…' : 'Simpan Preferensi'}
+          </button>
+        )}
+      </div>
+    </div>
+  )
+
   const historyPanel = data.history ? (
     <div className="rounded-xl bg-surface-container-lowest p-space-lg shadow-elev-1 lg:col-span-7">
       <div className="flex items-center gap-space-sm">
@@ -491,7 +588,13 @@ export function ProfileScreen(data: ProfileData) {
       {/* Konten: kiri detail, kanan hak akses + statistik + sesi */}
       <div className="mb-space-xl grid grid-cols-1 gap-space-lg lg:grid-cols-12">
         <div className="flex flex-col gap-space-lg lg:col-span-7">
-          {tab === 0 ? biodataPanel : tab === 2 && historyPanel ? historyPanel : laterPanels}
+          {tab === 0
+            ? biodataPanel
+            : tab === 2 && historyPanel
+              ? historyPanel
+              : tab === 3
+                ? notifPanel
+                : laterPanels}
         </div>
 
         <div className="flex flex-col gap-space-lg lg:col-span-5">

@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { getServerSession } from 'next-auth'
-import { prisma } from '@cbt/db'
+import { Prisma, prisma } from '@cbt/db'
 import { authOptions } from '@/server/auth'
+import { parseNotifPrefs } from '@/lib/notif-prefs'
 import { AppShell } from '@/components/layout/app-shell'
 import { ADMIN_NAV, STUDENT_NAV, type NavItem } from '@/lib/nav'
 import { examSettingsSchema } from '@/lib/exam-settings'
@@ -84,6 +85,7 @@ export default async function ProfilPage() {
       prodi: true,
       phone: true,
       workplace: true,
+      notificationPrefs: true,
     },
   })
 
@@ -221,6 +223,7 @@ export default async function ProfilPage() {
     device: { title: 'Sesi peramban ini', sub: 'Cookie sesi NextAuth (JWT, httpOnly)' },
     authenticator: null,
     securityBadge: 'Kata Sandi bcrypt',
+    notifPrefs: parseNotifPrefs(user.notificationPrefs as Prisma.JsonValue | null),
     updatedNote: 'Data profil diambil langsung dari basis data saat halaman ini dibuka.',
     editable: {
       name: user.name ?? '',

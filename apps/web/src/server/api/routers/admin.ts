@@ -11,6 +11,7 @@ import { TRPCError } from '@trpc/server'
 import { hash } from 'bcryptjs'
 import { prisma } from '@cbt/db'
 import { getWebhookQueue, WEBHOOK_QUEUE } from '@/server/jobs/queue'
+import { parseNotifPrefs } from '@/lib/notif-prefs'
 import { roleProcedure, router } from '../trpc'
 
 const ADMIN = roleProcedure(['ADMIN', 'SUPER_ADMIN'])
@@ -158,8 +159,8 @@ export const adminRouter = router({
           diff: { email: input.email },
         },
       })
-      // Notifikasi ke dosen yang baru ditautkan.
-      if (!input.remove) {
+      // Notifikasi ke dosen yang baru ditautkan — hormati preferensinya.
+      if (!input.remove && parseNotifPrefs(u.notificationPrefs).lecturerAssign) {
         const c = await prisma.course.findUnique({
           where: { id: input.courseId },
           select: { code: true, name: true },
