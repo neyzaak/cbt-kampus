@@ -592,15 +592,13 @@ export function ProfileScreen(data: ProfileData) {
               <div className="flex min-w-0 items-center gap-space-sm">
                 <span className="material-symbols-outlined shrink-0 text-[24px] text-action">desktop_mac</span>
                 <div className="flex min-w-0 flex-col">
-                  <div className="flex items-center gap-2">
-                    <span className="text-label-md font-semibold text-on-surface">
-                      {data.device.title}
-                    </span>
-                    <span className="rounded bg-pine px-1.5 py-0.5 text-[10px] font-bold text-white">
-                      SESI INI
-                    </span>
-                  </div>
-                  <span className="min-w-0 max-w-full truncate font-mono text-label-sm text-on-surface-variant">
+                  <span className="text-label-md font-semibold text-on-surface">
+                    {data.device.title}
+                  </span>
+                  <span className="self-start rounded bg-pine px-1.5 py-0.5 text-[10px] font-bold text-white">
+                    SESI INI
+                  </span>
+                  <span className="min-w-0 font-mono text-label-sm text-on-surface-variant">
                     {data.device.sub}
                   </span>
                   <span className="text-label-sm font-medium text-pine">
