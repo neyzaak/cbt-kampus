@@ -77,8 +77,15 @@ export function AppShell({
     return () => clearInterval(id)
   }, [])
 
-  const isActive = (href: string) =>
-    pathname === href || pathname.startsWith(href + '/')
+  // Longest-match: /admin/results hanya menyalakan "Hasil & Penilaian",
+  // bukan juga "Beranda" (/admin) — prefix lama membuat dua item aktif.
+  const activeHref = nav
+    .filter((i) => pathname === i.href || pathname.startsWith(i.href + '/'))
+    .reduce<(typeof nav)[number] | null>(
+      (best, i) => (!best || i.href.length > best.href.length ? i : best),
+      null,
+    )?.href
+  const isActive = (href: string) => activeHref === href
 
   return (
     <div className="min-h-dvh bg-surface-container-low">
