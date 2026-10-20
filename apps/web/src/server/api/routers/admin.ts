@@ -261,10 +261,10 @@ export const adminRouter = router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      const hashPwd = await hash(input.password, 11)
+      const { password, ...rest } = input
       try {
         const u = await prisma.user.create({
-          data: { ...input, passwordHash: hashPwd },
+          data: { ...rest, passwordHash: await hash(password, 11) },
         })
         await prisma.auditLog.create({
           data: {
@@ -276,7 +276,10 @@ export const adminRouter = router({
           },
         })
         return { id: u.id }
-      } catch {
+      } catch (e) {
+        // Hanya konflik unik yang valid untuk pesan ini; solver error lain
+        // boleh bocor (P2002 = unique constraint violation Prisma).
+        if ((e as { code?: string }).code !== 'P2002') throw e
         throw new TRPCError({ code: 'CONFLICT', message: 'Email/NIM sudah terdaftar' })
       }
     }),
