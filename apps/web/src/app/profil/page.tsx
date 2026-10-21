@@ -86,6 +86,9 @@ export default async function ProfilPage() {
       phone: true,
       workplace: true,
       notificationPrefs: true,
+      // Panel 2FA: status saja — secret tidak pernah ke client.
+      totpEnabledAt: true,
+      totpRecoveryCodes: true,
     },
   })
 
@@ -242,6 +245,13 @@ export default async function ProfilPage() {
     authenticator: null,
     securityBadge: 'Kata Sandi bcrypt',
     notifPrefs: parseNotifPrefs(user.notificationPrefs as Prisma.JsonValue | null),
+    // Panel 2FA — status saja: secret tidak pernah dikirim ke client.
+    totp: {
+      enabled: user.totpEnabledAt != null,
+      recoveryRemaining: Array.isArray(user.totpRecoveryCodes)
+        ? (user.totpRecoveryCodes as unknown[]).length
+        : 0,
+    },
     updatedNote: 'Data profil diambil langsung dari basis data saat halaman ini dibuka.',
     editable: {
       name: user.name ?? '',

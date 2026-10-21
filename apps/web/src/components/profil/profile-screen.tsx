@@ -19,6 +19,7 @@ import { signOut } from 'next-auth/react'
 import { api } from '@/api/trpc'
 import type { NotifPrefs } from '@/lib/notif-prefs'
 import { cn } from '@/lib/utils'
+import { TotpPanel, type TotpData } from './totp-panel'
 
 export type BiodataField = {
   label: string
@@ -87,6 +88,8 @@ export type ProfileData = {
   updatedNote: ReactNode
   /** Preferensi notifikasi in-app milik sendiri (tab uts — nilai awal). */
   notifPrefs: NotifPrefs
+  /** Status 2FA pemilik akun; null = mode preview (panel demo). */
+  totp?: TotpData | null
   /** Kontak mandiri yang boleh disunting pemilik (live mode) —
    *  null/undefined = bagian input tidak dirender. */
   editable?: {
@@ -124,7 +127,10 @@ export function ProfileScreen(data: ProfileData) {
   const [tab, setTab] = useState(0)
   const [toast, setToast] = useState<string | null>(null)
   const preview = data.mode === 'preview'
-
+  function flashToast(msg: string) {
+    setToast(msg)
+    setTimeout(() => setToast(null), 3000)
+  }
   function demoAction() {
     setToast('Mode preview — aksi demo tidak menyimpan apa pun.')
     setTimeout(() => setToast(null), 2600)
@@ -332,6 +338,10 @@ export function ProfileScreen(data: ProfileData) {
   )
 
   const { icon, label } = TABS[tab]
+  // Live: panel TOTP; preview: tetap stub demo (Figma).
+  const totpComponent = <TotpPanel totp={data.totp ?? null} showToast={flashToast} />
+  const tabPanel = tab === 1 && !preview ? totpComponent : null
+
   const laterPanels = (
     <div className="rounded-xl bg-surface-container-lowest p-space-lg shadow-elev-1 lg:col-span-7">
       <div className="flex items-center gap-space-sm">
@@ -593,11 +603,13 @@ export function ProfileScreen(data: ProfileData) {
         <div className="flex flex-col gap-space-lg lg:col-span-7">
           {tab === 0
             ? biodataPanel
-            : tab === 2 && historyPanel
-              ? historyPanel
-              : tab === 3
-                ? notifPanel
-                : laterPanels}
+            : tabPanel
+              ? tabPanel
+              : tab === 2 && historyPanel
+                ? historyPanel
+                : tab === 3
+                  ? notifPanel
+                  : laterPanels}
         </div>
 
         <div className="flex flex-col gap-space-lg lg:col-span-5">
