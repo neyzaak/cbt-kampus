@@ -95,14 +95,12 @@ export const userRouter = router({
       throw new TRPCError({ code: 'BAD_REQUEST', message: '2FA sudah aktif. Nonaktifkan dulu untuk pendaftaran ulang.' })
     }
     const secret = newTotpSecret()
-    await prisma.user.update({
-      where: { id: ctx.user.id },
-      data: {
-        totpSecret: encryptSecret(secret),
-        totpLastStep: null,
-        totpRecoveryCodes: Prisma.DbNull as unknown as Prisma.InputJsonValue,
-      },
-    })
+    // ponytail: Prisma.DbNull rusak di bundle Next (sentinel kehilangan
+    // identitas kelas → ter-serialisasi {}); NULL ditulis lewat raw SQL.
+    await prisma.$executeRaw`
+      UPDATE "User" SET "totpSecret" = ${encryptSecret(secret)}, "totpLastStep" = NULL, "totpRecoveryCodes" = NULL
+      WHERE id = ${ctx.user.id}
+    `
     return { url: totpUrl(secret, user.email), secret }
   }),
 
@@ -152,15 +150,11 @@ export const userRouter = router({
     if (step == null || (user.totpLastStep != null && step <= user.totpLastStep)) {
       throw new TRPCError({ code: 'BAD_REQUEST', message: 'Kode salah. Ambil kode terbaru dari aplikasi otentikator.' })
     }
-    await prisma.user.update({
-      where: { id: ctx.user.id },
-      data: {
-        totpSecret: null,
-        totpEnabledAt: null,
-        totpLastStep: null,
-        totpRecoveryCodes: Prisma.DbNull as unknown as Prisma.InputJsonValue,
-      },
-    })
+    // ponytail: Prisma.DbNull rusak di bundle Next (lihat totpStart) — raw SQL.
+    await prisma.$executeRaw`
+      UPDATE "User" SET "totpSecret" = NULL, "totpEnabledAt" = NULL, "totpLastStep" = NULL, "totpRecoveryCodes" = NULL
+      WHERE id = ${ctx.user.id}
+    `
     await prisma.auditLog.create({
       data: { userId: ctx.user.id, action: 'USER.TOTP_DISABLED', entityType: 'User', entityId: ctx.user.id, ip: ctx.ip },
     })
