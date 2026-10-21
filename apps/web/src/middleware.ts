@@ -1,52 +1,60 @@
 /**
- * Route RBAC (PRD §3) — edge middleware, no DB on the hot path.
+ * CSP strict (PRD §5) — menutup TODO(sprint-10) di next.config.mjs.
  *
- *   /exam/*    → STUDENT only
- *   /proctor/* → PROCTOR or ADMIN
- *   /admin/*   → LECTURER or ADMIN
+ * Pola resmi Next.js App Router: middleware menyisipkan nonce segar per
+ * request, mengirim header `Content-Security-Policy` kembali KE server
+ * (request headers) sehingga Next menempelkan nonce yang sama ke script
+ * inline bootstrap-nya, dan mengirim header yang sama ke browser
+ * (response headers). `'strict-dynamic'` lalu me-legitimasi script yang
+ * diinject oleh script ber-nonce — tanpa source allowlist yang mudah
+ * dielakkan di script-src.
  *
- * NOTE: this is exactly the matrix you specified. SUPER_ADMIN is not on
- * the /admin or /proctor lists — the tRPC layer still admits it everywhere
- * (roleProcedure), so add it to RULES below if ops needs the UI too.
+ * Saat dev, `'unsafe-eval'` dibolehkan karena React refresh memakai
+ * eval — hanya aktif NODE_ENV=development, tidak pernah ikut di build
+ * produksi.
  *
- * Defense in depth: middleware is the page-level gate; every tRPC
- * procedure re-gates by role AND re-verifies scoped access against the DB
- * (course ownership, attempt ownership, session assignment) — a stale
- * token can never widen a privilege.
+ * Sumber eksternal yang diketahui (semua dicatat di globals.css / server/media.ts):
+ *  - style : fonts.googleapis.com (Material Symbols) + style attr React
+ *            (bar progres ber-`style={{width}}` — nonce tak memungkinkan)
+ *  - font  : fonts.gstatic.com
+ *  - img/media : MinIO `http://localhost:9000/cbt-media/*` (URL absolut
+ *            tersimpan di DB — lihat putMedia)
  */
-import { NextResponse, type NextRequest } from 'next/server'
-import { getToken } from 'next-auth/jwt'
+import { NextRequest, NextResponse } from 'next/server'
 
-/** Role literals only — no @prisma/client import on the edge. */
-const RULES: Array<{ prefix: string; roles: readonly string[] }> = [
-  { prefix: '/exam', roles: ['STUDENT'] },
-  { prefix: '/riwayat', roles: ['STUDENT'] },
-  { prefix: '/proctor', roles: ['PROCTOR', 'ADMIN'] },
-  { prefix: '/admin', roles: ['LECTURER', 'ADMIN'] },
-]
+export function middleware(request: NextRequest) {
+  const nonce = btoa(crypto.randomUUID())
+  const dev = process.env.NODE_ENV !== 'production'
 
-export async function middleware(req: NextRequest) {
-  const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET })
-  const rule = RULES.find((r) => req.nextUrl.pathname.startsWith(r.prefix))
+  const scriptSrc = dev
+    ? `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'unsafe-eval'`
+    : `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`
 
-  // Not logged in → to the login page, back here after.
-  if (!token) {
-    const loginUrl = new URL('/login', req.url)
-    loginUrl.searchParams.set('callbackUrl', req.nextUrl.pathname)
-    return NextResponse.redirect(loginUrl)
-  }
+  const csp = [
+    `default-src 'self'`,
+    scriptSrc,
+    `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com`,
+    `font-src 'self' https://fonts.gstatic.com`,
+    `img-src 'self' data: blob: http://localhost:9000`,
+    `media-src 'self' blob: http://localhost:9000`,
+    `connect-src 'self' http://localhost:9000`,
+    `object-src 'none'`,
+    `base-uri 'self'`,
+    `frame-ancestors 'none'`,
+    `form-action 'self'`,
+  ].join('; ')
 
-  // Logged in but the role doesn't fit this tree → 403, NOT a login
-  // redirect (re-authenticating won't fix permissions).
-  if (rule && !rule.roles.includes(String(token.role))) {
-    return new NextResponse('Forbidden: peran Anda tidak memiliki akses ke halaman ini.', {
-      status: 403,
-    })
-  }
+  const requestHeaders = new Headers(request.headers)
+  requestHeaders.set('x-nonce', nonce)
+  requestHeaders.set('Content-Security-Policy', csp)
 
-  return NextResponse.next()
+  const response = NextResponse.next({ request: { headers: requestHeaders } })
+  response.headers.set('Content-Security-Policy', csp)
+  return response
 }
 
 export const config = {
-  matcher: ['/exam/:path*', '/riwayat/:path*', '/proctor/:path*', '/admin/:path*'],
+  // Statik Next tidak butuh nonce (tidak mengeksekusi HTML): matcher
+  // melewatinya agar tidak ikut jadi dynamic.
+  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
 }

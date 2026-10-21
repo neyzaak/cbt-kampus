@@ -13,9 +13,8 @@
  *                             Next transpiles it here — no build step in
  *                             the db package.
  *
- * TODO(sprint-10 hardening): strict CSP headers (PRD §5) — deferred to the
- * security pass; a broken CSP breaks the exam player, so it ships with
- * the audit, not before.
+ * CSP strict (PRD §5) hidup di src/middleware.ts — nonce per request +
+ * strict-dynamic; header CSP di-commit di sana, jangan digandakan di sini.
  */
 import { fileURLToPath } from 'node:url'
 
