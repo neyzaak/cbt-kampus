@@ -16,6 +16,7 @@ import Credentials from 'next-auth/providers/credentials'
 import { compare as bcryptCompare } from 'bcryptjs'
 import { prisma } from '@cbt/db'
 import { rateLimit } from '@/server/redis'
+import { decryptSecret, verifyTotpWithWindow } from '@/server/totp'
 
 export const authOptions: NextAuthOptions = {
   session: {
@@ -33,6 +34,9 @@ export const authOptions: NextAuthOptions = {
       credentials: {
         identifier: { label: 'NIM atau Email', type: 'text' },
         password: { label: 'Kata Sandi', type: 'password' },
+        /** Dua-langkah TOTP — kosong pada langkah pertama. */
+        totpCode: { label: 'Kode 2FA', type: 'text' },
+        recoveryCode: { label: 'Kode pemulihan', type: 'text' },
       },
       async authorize(credentials, req) {
         const identifier = (credentials?.identifier ?? '').trim()
@@ -59,6 +63,55 @@ export const authOptions: NextAuthOptions = {
         if (!user?.passwordHash || !user.isActive) return null
         const ok = await bcryptCompare(password, user.passwordHash)
         if (!ok) return null
+
+        /*
+         * 2FA dua langkah: sandi benar + `totpEnabledAt` → bukan sesi,
+         * tapi lempar kode `TOTP_REQUIRED` yang diteruskan client signIn
+         * (pesan authorize → query `?error=` → res.error, pola v4.24).
+         * Form login lalu meminta kode/kode pemulihan dan kirim ulang.
+         */
+        if (user.totpEnabledAt) {
+          const totpCode = (credentials?.totpCode ?? '').trim()
+          const recoveryCode = (credentials?.recoveryCode ?? '').trim().toUpperCase()
+          if (!totpCode && !recoveryCode) {
+            throw new Error('TOTP_REQUIRED')
+          }
+          // Budget kode dipool dengan mutasi setup/disable di router user.
+          if (!(await rateLimit('totp', user.id, 5, 300))) {
+            throw new Error('TOTP_RATE_LIMIT')
+          }
+
+          if (totpCode) {
+            const step = verifyTotpWithWindow(
+              decryptSecret(user.totpSecret ?? ''),
+              user.email,
+              totpCode,
+            )
+            if (step == null || (user.totpLastStep != null && step <= user.totpLastStep)) {
+              throw new Error('TOTP_FAILED')
+            }
+            await prisma.user.update({ where: { id: user.id }, data: { totpLastStep: step } })
+          } else {
+            const hashes = Array.isArray(user.totpRecoveryCodes)
+              ? (user.totpRecoveryCodes as string[])
+              : []
+            let matched = -1
+            for (let i = 0; i < hashes.length; i++) {
+              if (await bcryptCompare(recoveryCode, hashes[i])) {
+                matched = i
+                break
+              }
+            }
+            if (matched < 0) throw new Error('TOTP_FAILED')
+            const rest = [...hashes]
+            rest.splice(matched, 1)
+            // Satu pakai — paket berkurang; habis = regen dari tab profil.
+            await prisma.user.update({
+              where: { id: user.id },
+              data: { totpRecoveryCodes: rest },
+            })
+          }
+        }
 
         return {
           id: user.id,

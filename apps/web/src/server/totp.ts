@@ -9,7 +9,7 @@
  * jadi kode yang sama (atau step yang sudah konsumsi) ditolak.
  */
 import { createCipheriv, createDecipheriv, createHash, randomBytes, timingSafeEqual } from 'node:crypto'
-import OTPAuth from 'otpauth'
+import * as OTPAuth from 'otpauth'
 
 // ponytail: kunci dev default — produksi wajib set APP_SECRET; tanpa env
 // secret masih ter-lindungi-at-rest ksus hanya terhadap kebocoran DB

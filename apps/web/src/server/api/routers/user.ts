@@ -6,7 +6,18 @@
  */
 import { z } from 'zod'
 import { Prisma, prisma } from '@cbt/db'
+import { compare as bcryptCompare, hash as bcryptHash } from 'bcryptjs'
+import { TRPCError } from '@trpc/server'
 import { notifPrefsSchema } from '@/lib/notif-prefs'
+import { rateLimit } from '@/server/redis'
+import {
+  decryptSecret,
+  encryptSecret,
+  newRecoveryCode,
+  newTotpSecret,
+  totpUrl,
+  verifyTotpWithWindow,
+} from '@/server/totp'
 import { roleProcedure, router } from '../trpc'
 
 const ANY = roleProcedure(['STUDENT', 'LECTURER', 'PROCTOR', 'ADMIN', 'SUPER_ADMIN'])
@@ -17,6 +28,13 @@ const text = z
   .trim()
   .max(160)
   .transform((s) => (s.length === 0 ? null : s))
+
+const totpCode = z.string().trim().regex(/^\d{6}$/, 'Kode harus 6 digit angka')
+
+/** Budget percobaan TOTP di-pool dengan authorize() (login) — 5/5 menit. */
+async function totpBudget(userId: string): Promise<boolean> {
+  return rateLimit('totp', userId, 5, 300)
+}
 
 export const userRouter = router({
   /** updateNotifPrefs — preferensi notifikasi in-app milik sendiri. */
@@ -59,5 +77,117 @@ export const userRouter = router({
       },
     })
     return user
+  }),
+
+  /**
+   * ── TOTP 2FA (opt-in) ────────────────────────────────────────────────
+   * Mutasi bertingkat: start (simpan secret terenkripsi, belum aktif) →
+   * enable (konfirmasi kode + terbitkan kode pemulihan) → disable /
+   * regenRecovery (sandi + kode saat ini). Semua verifikasi kode memakai
+   * budget rate `totp` yang sama dengan authorize().
+   */
+  totpStart: ANY.mutation(async ({ ctx }) => {
+    const user = await prisma.user.findUniqueOrThrow({
+      where: { id: ctx.user.id },
+      select: { email: true, totpEnabledAt: true },
+    })
+    if (user.totpEnabledAt) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: '2FA sudah aktif. Nonaktifkan dulu untuk pendaftaran ulang.' })
+    }
+    const secret = newTotpSecret()
+    await prisma.user.update({
+      where: { id: ctx.user.id },
+      data: {
+        totpSecret: encryptSecret(secret),
+        totpLastStep: null,
+        totpRecoveryCodes: Prisma.DbNull as unknown as Prisma.InputJsonValue,
+      },
+    })
+    return { url: totpUrl(secret, user.email), secret }
+  }),
+
+  totpEnable: ANY.input(z.object({ code: totpCode })).mutation(async ({ ctx, input }) => {
+    if (!(await totpBudget(ctx.user.id))) {
+      throw new TRPCError({ code: 'TOO_MANY_REQUESTS', message: 'Terlalu banyak percobaan. Coba beberapa menit lagi.' })
+    }
+    const user = await prisma.user.findUniqueOrThrow({
+      where: { id: ctx.user.id },
+      select: { email: true, totpSecret: true, totpEnabledAt: true, totpLastStep: true },
+    })
+    if (!user.totpSecret || user.totpEnabledAt) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: 'Mulai pendaftaran dulu lewat tombol Aktifkan.' })
+    }
+    const step = verifyTotpWithWindow(decryptSecret(user.totpSecret), user.email, input.code)
+    if (step == null) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: 'Kode salah. Ambil kode terbaru dari aplikasi otentikator.' })
+    }
+    if (user.totpLastStep != null && step <= user.totpLastStep) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: 'Kode itu sudah terpakai — tunggu kode berikutnya.' })
+    }
+    const recoveryCodes = Array.from({ length: 10 }, () => newRecoveryCode())
+    const hashed = await Promise.all(recoveryCodes.map((c) => bcryptHash(c, 10)))
+    await prisma.user.update({
+      where: { id: ctx.user.id },
+      data: { totpEnabledAt: new Date(), totpLastStep: step, totpRecoveryCodes: hashed },
+    })
+    await prisma.auditLog.create({
+      data: { userId: ctx.user.id, action: 'USER.TOTP_ENABLED', entityType: 'User', entityId: ctx.user.id, ip: ctx.ip },
+    })
+    // Plaintext persis sekali — dipakai sekali-kali ini saja.
+    return { recoveryCodes }
+  }),
+
+  totpDisable: ANY.input(z.object({ code: totpCode })).mutation(async ({ ctx, input }) => {
+    if (!(await totpBudget(ctx.user.id))) {
+      throw new TRPCError({ code: 'TOO_MANY_REQUESTS', message: 'Terlalu banyak percobaan. Coba beberapa menit lagi.' })
+    }
+    const user = await prisma.user.findUniqueOrThrow({
+      where: { id: ctx.user.id },
+      select: { email: true, totpSecret: true, totpEnabledAt: true, totpLastStep: true },
+    })
+    if (!user.totpSecret || !user.totpEnabledAt) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: '2FA memang belum aktif.' })
+    }
+    const step = verifyTotpWithWindow(decryptSecret(user.totpSecret), user.email, input.code)
+    if (step == null || (user.totpLastStep != null && step <= user.totpLastStep)) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: 'Kode salah. Ambil kode terbaru dari aplikasi otentikator.' })
+    }
+    await prisma.user.update({
+      where: { id: ctx.user.id },
+      data: {
+        totpSecret: null,
+        totpEnabledAt: null,
+        totpLastStep: null,
+        totpRecoveryCodes: Prisma.DbNull as unknown as Prisma.InputJsonValue,
+      },
+    })
+    await prisma.auditLog.create({
+      data: { userId: ctx.user.id, action: 'USER.TOTP_DISABLED', entityType: 'User', entityId: ctx.user.id, ip: ctx.ip },
+    })
+    return { ok: true }
+  }),
+
+  totpRegenRecovery: ANY.input(z.object({ code: totpCode })).mutation(async ({ ctx, input }) => {
+    if (!(await totpBudget(ctx.user.id))) {
+      throw new TRPCError({ code: 'TOO_MANY_REQUESTS', message: 'Terlalu banyak percobaan. Coba beberapa menit lagi.' })
+    }
+    const user = await prisma.user.findUniqueOrThrow({
+      where: { id: ctx.user.id },
+      select: { email: true, totpSecret: true, totpEnabledAt: true, totpLastStep: true },
+    })
+    if (!user.totpSecret || !user.totpEnabledAt) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: 'Aktifkan 2FA dulu.' })
+    }
+    const step = verifyTotpWithWindow(decryptSecret(user.totpSecret), user.email, input.code)
+    if (step == null || (user.totpLastStep != null && step <= user.totpLastStep)) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: 'Kode salah. Ambil kode terbaru dari aplikasi otentikator.' })
+    }
+    const recoveryCodes = Array.from({ length: 10 }, () => newRecoveryCode())
+    const hashed = await Promise.all(recoveryCodes.map((c) => bcryptHash(c, 10)))
+    await prisma.user.update({
+      where: { id: ctx.user.id },
+      data: { totpRecoveryCodes: hashed, totpLastStep: step },
+    })
+    return { recoveryCodes }
   }),
 })

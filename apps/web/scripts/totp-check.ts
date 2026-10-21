@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict'
 import { newTotpSecret, encryptSecret, decryptSecret, totpUrl, verifyTotpWithWindow, newRecoveryCode } from '../src/server/totp'
-import OTPAuth from 'otpauth'
+import * as OTPAuth from 'otpauth'
 
 // 1. secret baru + bentuk URL otpauth
 const secret = newTotpSecret()
