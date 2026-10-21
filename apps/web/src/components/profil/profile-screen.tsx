@@ -564,7 +564,8 @@ export function ProfileScreen(data: ProfileData) {
 
       {/* Tab */}
       <div className="mb-space-lg flex items-center gap-1 overflow-x-auto rounded-xl bg-surface-container-low p-1 shadow-sm">
-        {TABS.map((t, i) => (
+        {TABS.map((t, i) =>
+          i === 2 && !data.history ? null : (
           <button
             key={t.label}
             type="button"
@@ -584,8 +585,8 @@ export function ProfileScreen(data: ProfileData) {
               </span>
             )}
           </button>
-        ))}
-      </div>
+          ))}
+        </div>
 
       {/* Konten: kiri detail, kanan hak akses + statistik + sesi */}
       <div className="mb-space-xl grid grid-cols-1 gap-space-lg lg:grid-cols-12">
