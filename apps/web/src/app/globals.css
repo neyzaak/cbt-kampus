@@ -23,6 +23,8 @@
 
 @layer base {
   :root {
+    /* Native scrollbar + form controls ikut tema (Chrome/Firefox). */
+    color-scheme: light;
     --background: 0 0% 100%;
     --foreground: 240 10% 3.9%;
     --card: 0 0% 100%;
@@ -78,6 +80,7 @@
   }
 
   .dark {
+    color-scheme: dark;
     --background: 240 10% 3.9%;
     --foreground: 0 0% 98%;
     --card: 240 10% 3.9%;
@@ -136,6 +139,13 @@
     font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
       'Helvetica Neue', Arial, sans-serif;
   }
+}
+
+/* Scrollbar tipis ikut tema — html mewarisi ke semua scroll container;
+   thumb mengambil token outline (mode terang abu biru, gelap lebih terang). */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--c-outline) / 0.55) transparent;
 }
 
 /* --- Kartu pengawas: cetak hanya kartu --- */
