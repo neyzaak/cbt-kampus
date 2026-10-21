@@ -244,6 +244,8 @@ export const adminRouter = router({
           name: true,
           role: true,
           isActive: true,
+          // tombol "Reset 2FA" hanya untuk yang mengaktifkan 2FA.
+          totpEnabledAt: true,
           createdAt: true,
           _count: { select: { taughtCourses: true, enrolledCourses: true, attempts: true } },
         },
@@ -326,6 +328,27 @@ export const adminRouter = router({
         data: {
           userId: ctx.user.id,
           action: 'USER.PASSWORD_RESET',
+          entityType: 'User',
+          entityId: input.id,
+          diff: {},
+        },
+      })
+      return { ok: true }
+    }),
+
+  /** users.resetTotp — escrow: ponsel/kunci otentikator hilang, admin memaksa lepas 2FA target. */
+  resetTotp: ADMIN
+    .input(z.object({ id: z.string().cuid() }))
+    .mutation(async ({ ctx, input }) => {
+      // ponytail: sentinel Prisma.DbNull rusak di bundle Next (lihat user.ts totpStart).
+      await prisma.$executeRaw`
+        UPDATE "User" SET "totpSecret" = NULL, "totpEnabledAt" = NULL, "totpLastStep" = NULL, "totpRecoveryCodes" = NULL
+        WHERE id = ${input.id}
+      `
+      await prisma.auditLog.create({
+        data: {
+          userId: ctx.user.id,
+          action: 'USER.TOTP_ADMIN_RESET',
           entityType: 'User',
           entityId: input.id,
           diff: {},

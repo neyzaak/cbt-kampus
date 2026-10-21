@@ -83,7 +83,7 @@ export function UsersPanel() {
                 {u._count.enrolledCourses} matkul · {u._count.attempts} ujian
               </p>
             </div>
-            <UserActions id={u.id} role={u.role} isActive={u.isActive} />
+            <UserActions id={u.id} role={u.role} isActive={u.isActive} totpEnabled={u.totpEnabledAt != null} />
           </li>
         ))}
         {list.data && list.data.length === 0 && (
@@ -102,10 +102,12 @@ function UserActions({
   id,
   role,
   isActive,
+  totpEnabled,
 }: {
   id: string
   role: string
   isActive: boolean
+  totpEnabled: boolean
 }) {
   const utils = api.useUtils()
   const refresh = () => void utils.admin.listUsers.invalidate()
@@ -113,6 +115,18 @@ function UserActions({
   const resetPassword = api.admin.resetPassword.useMutation({
     onSuccess: () => window.alert('Sandi baru tersimpan.'),
   })
+  const resetTotp = api.admin.resetTotp.useMutation({
+    onSuccess: () => {
+      refresh()
+      window.alert('2FA target dilepas — ia dapat login tanpa kode (audit tercatat).')
+    },
+  })
+
+  const unPairTotp = async () => {
+    if (window.confirm('Lepas 2FA pengguna ini? Mereka login lagi tanpa kode.')) {
+      await resetTotp.mutateAsync({ id })
+    }
+  }
 
   const roleRow = async () => {
     const next = window.prompt('Peran baru (STUDENT/LECTURER/PROCTOR/ADMIN/SUPER_ADMIN):', role)
@@ -134,6 +148,15 @@ function UserActions({
       <button type="button" onClick={pwRow} className="text-on-surface-variant hover:underline">
         Reset sandi
       </button>
+      {totpEnabled && (
+        <button
+          type="button"
+          onClick={() => void unPairTotp()}
+          className="font-semibold text-error/80 hover:underline"
+        >
+          Reset 2FA
+        </button>
+      )}
       <button
         type="button"
         disabled={update.isPending}
