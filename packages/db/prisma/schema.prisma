@@ -1,40 +1,40 @@
 // ============================================================================
-// CBT Kampus — Database Schema (PRD §6, productionized)
+// CBT Kampus â€” Database Schema (PRD Â§6, productionized)
 // Package: packages/db | Database: PostgreSQL 16
 // ----------------------------------------------------------------------------
 // DESIGN DECISIONS (read before touching):
 //
-// 1. QUESTION VERSIONING (PRD §4.1) — two tables. `Question` is the stable
+// 1. QUESTION VERSIONING (PRD Â§4.1) â€” two tables. `Question` is the stable
 //    identity (course, creator, current-version pointer). `QuestionVersion`
 //    is an immutable content snapshot. Every edit INSERTs a new version;
 //    packages pin an exact version via SectionQuestion. Attempts answer
-//    against that pinned version — history can never be rewritten by a
+//    against that pinned version â€” history can never be rewritten by a
 //    later edit.
 //
-// 2. NORMALIZED ANSWERS. PRD §6 lists `answers Json` on ExamAttempt AND an
+// 2. NORMALIZED ANSWERS. PRD Â§6 lists `answers Json` on ExamAttempt AND an
 //    Answer model. We keep only the Answer rows (unique per attempt +
 //    question). One indexed SELECT rehydrates the player; batched upserts
-//    serve the Redis→PG flush. Two sources of truth would race the
-//    auto-save path (PRD §4.4).
+//    serve the Redisâ†’PG flush. Two sources of truth would race the
+//    auto-save path (PRD Â§4.4).
 //
 // 3. SERVER-AUTHORITATIVE DEADLINE. `ExamAttempt.endsAt` is the single
-//    source of truth (startedAt + duration ± proctor extensions ± pause
+//    source of truth (startedAt + duration Â± proctor extensions Â± pause
 //    deltas). Countdowns, 15/5/1-minute warnings and grace auto-submit all
-//    derive from it — never from a client clock (PRD §4.4).
+//    derive from it â€” never from a client clock (PRD Â§4.4).
 //
 // 4. OFFLINE MERGE. `Answer.version` is an optimistic-concurrency counter:
 //    a flushed save with version <= the stored one is a stale replay and
-//    is dropped (PRD §10 — flaky lab networks).
+//    is dropped (PRD Â§10 â€” flaky lab networks).
 //
-// 5. HEARTBEATS. Raw 5s pings NEVER hit Postgres — they are Redis presence
+// 5. HEARTBEATS. Raw 5s pings NEVER hit Postgres â€” they are Redis presence
 //    keys (TTL ~30s). The Heartbeat table stores discrete proctoring events
-//    for the proctor timeline / replay only (PRD §4.5, §4.6).
+//    for the proctor timeline / replay only (PRD Â§4.5, Â§4.6).
 //
 // CONVENTIONS:
 //  - IDs: cuid. Timestamps: UTC (Prisma-enforced). Exact numbers: Decimal.
-//  - Every index below is tied to a named query path — see inline comments.
-//  - Users are DEACTIVATED (isActive=false), never deleted — attempts and
-//    audit history must survive (PRD §5 retention: answers 5y, logs 3y).
+//  - Every index below is tied to a named query path â€” see inline comments.
+//  - Users are DEACTIVATED (isActive=false), never deleted â€” attempts and
+//    audit history must survive (PRD Â§5 retention: answers 5y, logs 3y).
 // ============================================================================
 
 generator client {
@@ -46,9 +46,9 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// ──────────────────────────────── Enums ───────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Enums â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-/// Roles per PRD §3. SUPER_ADMIN = ops/deploy/feature flags only.
+/// Roles per PRD Â§3. SUPER_ADMIN = ops/deploy/feature flags only.
 enum Role {
   STUDENT
   LECTURER
@@ -57,7 +57,7 @@ enum Role {
   SUPER_ADMIN
 }
 
-/// Question types per PRD §4.1. Shapes of `options` / `answerKey` JSON are
+/// Question types per PRD Â§4.1. Shapes of `options` / `answerKey` JSON are
 /// defined per type in packages/db/src/types.ts (Sprint 3) and validated
 /// with zod at every write boundary.
 enum QuestionType {
@@ -70,7 +70,7 @@ enum QuestionType {
   FILL_BLANK
 }
 
-/// Bloom's taxonomy tag — feeds item-analysis filters (PRD §4.7).
+/// Bloom's taxonomy tag â€” feeds item-analysis filters (PRD Â§4.7).
 enum BloomLevel {
   REMEMBER
   UNDERSTAND
@@ -86,7 +86,7 @@ enum PackageStatus {
   ARCHIVED
 }
 
-/// Lifecycle of a scheduled→running exam event (per room, per sitting).
+/// Lifecycle of a scheduledâ†’running exam event (per room, per sitting).
 enum SessionStatus {
   SCHEDULED
   ACTIVE
@@ -94,7 +94,7 @@ enum SessionStatus {
   ENDED
 }
 
-/// Per-student attempt lifecycle. PAUSED = offline > 30s auto-pause (PRD §4.5).
+/// Per-student attempt lifecycle. PAUSED = offline > 30s auto-pause (PRD Â§4.5).
 enum AttemptStatus {
   ACTIVE
   PAUSED
@@ -103,14 +103,14 @@ enum AttemptStatus {
   DISQUALIFIED
 }
 
-/// How the attempt was ended — audit + grading dispute resolution.
+/// How the attempt was ended â€” audit + grading dispute resolution.
 enum SubmitMethod {
   STUDENT
   AUTO_GRACE
   PROCTOR_FORCE
 }
 
-/// Discrete events written to the proctor timeline (PRD §4.6).
+/// Discrete events written to the proctor timeline (PRD Â§4.6).
 enum AttemptEventType {
   HEARTBEAT
   TAB_SWITCH
@@ -125,11 +125,11 @@ enum AttemptEventType {
   FORCE_SUBMITTED
 }
 
-// ─────────────────────────── Identity & Access ───────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Identity & Access â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 model User {
   id           String   @id @default(cuid())
-  /// NIM (students) or NIP (lecturers/staff) — one column, unique.
+  /// NIM (students) or NIP (lecturers/staff) â€” one column, unique.
   nim          String?  @unique
   email        String   @unique
   name         String
@@ -138,7 +138,7 @@ model User {
   passwordHash String?
   /// SSO subject claim from the IdP (Keycloak / Azure AD / LDAP).
   ssoId        String?  @unique
-  /// Deactivate, never delete — see header conventions.
+  /// Deactivate, never delete â€” see header conventions.
   isActive     Boolean  @default(true)
   /// Self-service kontak: bisa disunting pemilik akun sendiri (profil).
   phone        String?
@@ -146,6 +146,15 @@ model User {
   prodi        String?  // program studi
   /// Preferensi notifikasi in-app (dikelola dari tab profil; partial JSON).
   notificationPrefs Json?
+  /// TOTP 2FA — opt-in per user (PRD §4.8). Secret disimpan terenkripsi
+  /// app-level (AES-256-GCM, kunci APP_SECRET): DB bocor ≠ kode bisa dibuat.
+  totpSecret        String?
+  totpEnabledAt     DateTime?
+  /// Time-step 30 detik terakhir yang terverifikasi; kode yang dipakai
+  /// harus berada pada step > ini (anti-replay dalam window ±1).
+  totpLastStep      Int?
+  /// 10 kode pemulihan cadangan — disimpan sebagai hash bcrypt, satu pakai.
+  totpRecoveryCodes Json?
   /// NIDN & jabatan akademik authoritatif dari PDDikti/kampus (belum MVP).
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -160,13 +169,13 @@ model User {
   notifications     Notification[]
 }
 
-// ──────────────────────────── Academic Structure ──────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Academic Structure â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 model Course {
   id       String   @id @default(cuid())
   code     String   @unique // e.g. "CS-201"
   name     String
-  semester Int // 1–8
+  semester Int // 1â€“8
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -177,8 +186,8 @@ model Course {
   packages  ExamPackage[]
 }
 
-// ───────────────────────────── Question Bank ──────────────────────────────
-// Versioned content: Question = identity, QuestionVersion = snapshot (§4.1).
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Question Bank â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// Versioned content: Question = identity, QuestionVersion = snapshot (Â§4.1).
 
 model Question {
   id               String  @id @default(cuid())
@@ -202,13 +211,13 @@ model Question {
 model QuestionVersion {
   id         String       @id @default(cuid())
   questionId String
-  version    Int // 1, 2, 3… per question
+  version    Int // 1, 2, 3â€¦ per question
   type       QuestionType
 
   stem        String      @db.Text // rich text / markdown + KaTeX
   /// Media refs: [{ kind: IMAGE|AUDIO|VIDEO, key: MinIO object key, caption? }]
-  /// ponytail: inline JSON — no Media table until the retention/cleanup job
-  /// needs referential tracking (PRD §5 media retention).
+  /// ponytail: inline JSON â€” no Media table until the retention/cleanup job
+  /// needs referential tracking (PRD Â§5 media retention).
   media       Json?
   /// Type-specific payload: choices, matching pairs, ordering items, blanks.
   options     Json
@@ -216,10 +225,10 @@ model QuestionVersion {
   /// the participant client - grading reads this server-side only.
   answerKey   Json
   explanation String?     @db.Text
-  difficulty  Int // 1–5 (PRD §4.1 tagging)
+  difficulty  Int // 1â€“5 (PRD Â§4.1 tagging)
   bloom       BloomLevel?
   /// Topic/sub-topic tags. GIN index via raw migration if tag search needs
-  /// it (phase 2) — Prisma cannot declare GIN yet.
+  /// it (phase 2) â€” Prisma cannot declare GIN yet.
   tags        String[]    @default([])
   createdAt   DateTime    @default(now())
 
@@ -233,7 +242,7 @@ model QuestionVersion {
   @@unique([questionId, version])
 }
 
-/// WIP editor soal per dosen (Sprint 4 autosave). Payload RAW — tidak
+/// WIP editor soal per dosen (Sprint 4 autosave). Payload RAW â€” tidak
 /// tervalidasi penuh saat save (dosen sedang mengetik); dibalidasi ulang
 /// saat restore. questionId "" = soal baru yang belum pernah dipublikasi,
 /// jadi unique key tak pengaruhi NULL-distinct Postgres.
@@ -242,7 +251,7 @@ model QuestionDraft {
   courseId   String
   authorId   String
   questionId String   @default("")
-  /// Raw state editor: { questionId, type, stem, options, pairs, … }
+  /// Raw state editor: { questionId, type, stem, options, pairs, â€¦ }
   payload    Json
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
@@ -250,7 +259,7 @@ model QuestionDraft {
   @@unique([authorId, courseId, questionId])
 }
 
-// ───────────────────────────── Exam Packages ──────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Exam Packages â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 model ExamPackage {
   id          String        @id @default(cuid())
@@ -261,9 +270,9 @@ model ExamPackage {
   /// requireFullscreen, sebLockdown, photoVerification, tabSwitchLimit, ... }
   settings    Json          @default("{}")
   /// Entry password (bcrypt). Separate column so it can NEVER leak via a
-  /// settings read serialized to a client. Null = no password (PRD §4.2).
+  /// settings read serialized to a client. Null = no password (PRD Â§4.2).
   passwordHash String?
-  /// Package revision counter — bumped on republish; sessions ran what ran.
+  /// Package revision counter â€” bumped on republish; sessions ran what ran.
   version     Int           @default(1)
   status      PackageStatus @default(DRAFT)
   createdAt   DateTime      @default(now())
@@ -281,12 +290,12 @@ model ExamPackage {
 model Section {
   id               String  @id @default(cuid())
   packageId        String
-  title            String // e.g. "Section A — Pilihan Ganda"
+  title            String // e.g. "Section A â€” Pilihan Ganda"
   /// Display order within the package (0-based).
   order            Int
   /// Per-section timer (minutes). Null = use the package-level timer.
   durationMin      Int?
-  /// Randomization (PRD §4.2) — computed ONCE at join time, frozen server-
+  /// Randomization (PRD Â§4.2) â€” computed ONCE at join time, frozen server-
   /// side per attempt, replayed identically on every refresh/reconnect.
   shuffleQuestions Boolean @default(false)
   shuffleOptions   Boolean @default(false)
@@ -300,7 +309,7 @@ model Section {
   @@index([packageId, order])
 }
 
-/// Join: a package section pins an EXACT question version (PRD §4.1 lock).
+/// Join: a package section pins an EXACT question version (PRD Â§4.1 lock).
 model SectionQuestion {
   id                String          @id @default(cuid())
   sectionId         String
@@ -318,14 +327,14 @@ model SectionQuestion {
   @@index([sectionId, order])
 }
 
-// ─────────────────────── Scheduling & Exam Sessions ───────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Scheduling & Exam Sessions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 model Room {
   id        String   @id @default(cuid())
   code      String   @unique // e.g. "LAB-1"
   name      String
   capacity  Int
-  /// Lab IP ranges (CIDR). Empty = no restriction. Enforced at join (PRD §4.2).
+  /// Lab IP ranges (CIDR). Empty = no restriction. Enforced at join (PRD Â§4.2).
   ipWhitelist String[] @default([])
   createdAt DateTime @default(now())
 
@@ -335,13 +344,13 @@ model Room {
 model Schedule {
   id             String   @id @default(cuid())
   packageId      String
-  title          String? // e.g. "UTS — Reguler"; falls back to package title
+  title          String? // e.g. "UTS â€” Reguler"; falls back to package title
   startAt        DateTime // window opens (staggered entry begins)
   endAt          DateTime // window closes (late entry refused)
   durationMin    Int // per-student exam duration
-  /// Grace after a student's deadline before auto-submit (PRD §4.3).
+  /// Grace after a student's deadline before auto-submit (PRD Â§4.3).
   gracePeriodMin Int      @default(0)
-  /// RRULE string for recurring quizzes; expansion ships phase 2 (PRD §4.3).
+  /// RRULE string for recurring quizzes; expansion ships phase 2 (PRD Â§4.3).
   recurrenceRule String?
   isPublished    Boolean  @default(false)
   createdAt      DateTime @default(now())
@@ -350,7 +359,7 @@ model Schedule {
   package  ExamPackage  @relation(fields: [packageId], references: [id])
   sessions ExamSession[]
 
-  // Query: student dashboard — published, ordered by start time
+  // Query: student dashboard â€” published, ordered by start time
   @@index([isPublished, startAt])
   // Query: auto-start / grace sweeps scan for windows closing
   @@index([endAt])
@@ -371,9 +380,9 @@ model ExamSession {
   status     SessionStatus @default(SCHEDULED)
   startedAt  DateTime?
   endedAt    DateTime?
-  /// "Kunci Semua Terminal" (PRD §4.6) — saat terisi, attempt ACTIVE
+  /// "Kunci Semua Terminal" (PRD Â§4.6) â€” saat terisi, attempt ACTIVE
   /// dibekukan (PAUSED) dan player menampilkan overlay; dibersihkan +
-  /// waktu dikembalikan saat proktor membuka kunci. Otoritatif di PG —
+  /// waktu dikembalikan saat proktor membuka kunci. Otoritatif di PG â€”
   /// selamat dari restart Redis.
   lockedAt     DateTime?
   lockedReason String?
@@ -390,11 +399,11 @@ model ExamSession {
   @@unique([scheduleId, roomId])
   // Query: "sessions in this lab" filter
   @@index([roomId, status])
-  // Query: proctor dashboard — "my active sessions"
+  // Query: proctor dashboard â€” "my active sessions"
   @@index([proctorId, status])
 }
 
-// ─────────────────────────── Attempts & Answers ──────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Attempts & Answers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 model ExamAttempt {
   id                String        @id @default(cuid())
@@ -406,16 +415,16 @@ model ExamAttempt {
   /// extend / pause / resume; client countdowns always read this.
   endsAt            DateTime
   submittedAt        DateTime?
-  submittedVia      SubmitMethod?  /// 0–100 scale, set at submit (auto-grade) / release (essay grading).
+  submittedVia      SubmitMethod?  /// 0â€“100 scale, set at submit (auto-grade) / release (essay grading).
   score             Float?
   /// Per-section/question breakdown snapshot taken at grading time.
   scoreBreakdown    Json?
-  /// Proctor extensions in minutes — audit-friendly display copy of the
-  /// endsAt math (PRD §4.6 actions).
+  /// Proctor extensions in minutes â€” audit-friendly display copy of the
+  /// endsAt math (PRD Â§4.6 actions).
   extensionMin      Int           @default(0)
   ipAddress         String?
   deviceFingerprint String?
-  /// Frozen per-attempt randomization snapshot (PRD §4.2): sections →
+  /// Frozen per-attempt randomization snapshot (PRD Â§4.2): sections â†’
   /// picked/shuffled questionVersionIds (+ shuffled option orders).
   /// Built ONCE at join, seeded by (sessionId, studentId) so a retried
   /// join is idempotent; replayed verbatim on every reconnect/refresh.
@@ -426,9 +435,9 @@ model ExamAttempt {
   answers Answer[]
   events  Heartbeat[]
 
-  // One attempt per student per session — the join gate + integrity guard
+  // One attempt per student per session â€” the join gate + integrity guard
   @@unique([sessionId, studentId])
-  // Query: proctor live grid — THE hottest read in the system (PRD §4.6)
+  // Query: proctor live grid â€” THE hottest read in the system (PRD Â§4.6)
   @@index([sessionId, status])
   // Query: student history / SIAKAD export
   @@index([studentId, startedAt])
@@ -444,7 +453,7 @@ model Answer {
   isFlagged         Boolean         @default(false)
   /// Optimistic-concurrency counter for the offline-merge path (note 4).
   version           Int             @default(1)
-  /// Last persisted save time — written by the Redis→PG flush worker.
+  /// Last persisted save time â€” written by the Redisâ†’PG flush worker.
   savedAt           DateTime        @updatedAt
 
   attempt         ExamAttempt     @relation(fields: [attemptId], references: [id], onDelete: Cascade)
@@ -455,10 +464,10 @@ model Answer {
   @@unique([attemptId, questionVersionId])
 }
 
-// ─────────────────────────── Monitoring & Audit ──────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Monitoring & Audit â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-/// Discrete proctoring events for timeline replay (PRD §4.6).
-/// Raw 5s pings are Redis-only presence keys — never written here (note 5).
+/// Discrete proctoring events for timeline replay (PRD Â§4.6).
+/// Raw 5s pings are Redis-only presence keys â€” never written here (note 5).
 model Heartbeat {
   id        String            @id @default(cuid())
   attemptId String
@@ -475,14 +484,14 @@ model Heartbeat {
   @@index([timestamp])
 }
 
-/// Append-only audit trail (PRD §5). Write via async queue in prod to keep
-/// request latency flat; never UPDATE — corrections append with a reference.
+/// Append-only audit trail (PRD Â§5). Write via async queue in prod to keep
+/// request latency flat; never UPDATE â€” corrections append with a reference.
 model AuditLog {
   id         String   @id @default(cuid())
   /// Null = system-initiated action.
   userId     String?
-  /// Convention: "RESOURCE.ACTION" — e.g. EXAM.SUBMITTED, GRADE.OVERRIDDEN,
-  /// PACKAGE.PUBLISHED. Open set on purpose — keep String, not enum.
+  /// Convention: "RESOURCE.ACTION" â€” e.g. EXAM.SUBMITTED, GRADE.OVERRIDDEN,
+  /// PACKAGE.PUBLISHED. Open set on purpose â€” keep String, not enum.
   action     String
   entityType String?
   entityId   String?
@@ -503,7 +512,7 @@ model AuditLog {
 
 /// Notifikasi in-app (PRD bel profil + hasil rilis). Produksi ditulis di
 /// titik peristiwa nyata (hasil dirilis / taut pengampu / tukar sesi);
-/// jumlahnya kecil per peristiwa � tanpa tabel ekstra, satu users dengan
+/// jumlahnya kecil per peristiwa ï¿½ tanpa tabel ekstra, satu users dengan
 /// readAt per baris.
 model Notification {
   id        String    @id @default(cuid())
