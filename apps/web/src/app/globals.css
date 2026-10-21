@@ -43,6 +43,38 @@
     --input: 240 5.9% 90%;
     --ring: 240 5.9% 10%;
     --radius: 0.5rem;
+
+    /* ── Palet akademik (design.md) sebagai CSS var — tema nyala/gelap.
+       RGB triplet (dipakai `rgb(var(--c-*) / <alpha>)` di tailwind.config).
+       Nilai terang = literal hex lama; .dark menimpa selektor token saja.
+       Tetap hex statis (M3: fixed colors) = primary-fixed/tertiary-fixed,
+       on-*-fixed, inverse-*, dan --tertiary (tombol flagged text-white). */
+    --c-action: 0 55 176;
+    --c-pine: 0 106 99;
+    --c-ink: 15 23 42;
+    --c-ink-soft: 67 70 85;
+    --c-line: 226 232 240;
+    --c-panel: 255 255 255;
+    --c-panel-dim: 242 243 255;
+    --c-panel-soft: 234 237 255;
+    --c-panel-raised: 226 231 255;
+    --c-panel-hover: 218 226 253;
+    --c-surface-lowest: 255 255 255;
+    --c-surface-low: 242 243 255;
+    --c-surface: 234 237 255;
+    --c-surface-high: 226 231 255;
+    --c-surface-highest: 218 227 253;
+    --c-on-surface: 19 27 46;
+    --c-on-surface-variant: 67 70 85;
+    --c-primary-container: 29 78 216;
+    --c-on-primary-container: 202 211 255;
+    --c-secondary-container: 153 239 229;
+    --c-on-secondary-container: 0 111 103;
+    --c-error: 186 26 26;
+    --c-error-container: 255 218 214;
+    --c-on-error-container: 147 0 10;
+    --c-outline: 116 118 134;
+    --c-outline-variant: 196 197 215;
   }
 
   .dark {
@@ -65,6 +97,33 @@
     --border: 240 3.7% 15.9%;
     --input: 240 3.7% 15.9%;
     --ring: 240 4.9% 83.9%;
+    /* campus vars — lihat blok :root di atas.
+       ponytail: satu var utk bg+text — white-on-action ~4:1 (teks semibold, AA-large) */
+    --c-action: 70 89 216;
+    --c-pine: 69 181 166;
+    --c-ink: 227 232 248;
+    --c-ink-soft: 164 170 195;
+    --c-line: 44 51 69;
+    --c-panel: 30 37 54;
+    --c-panel-dim: 19 27 46;
+    --c-panel-soft: 26 33 51;
+    --c-panel-raised: 39 47 70;
+    --c-panel-hover: 33 41 62;
+    --c-surface-lowest: 15 21 36;
+    --c-surface-low: 22 29 47;
+    --c-surface: 30 37 54;
+    --c-surface-high: 39 47 70;
+    --c-surface-highest: 51 60 94;
+    --c-on-surface: 226 230 245;
+    --c-on-surface-variant: 165 172 202;
+    --c-primary-container: 42 75 208;
+    --c-secondary-container: 14 79 73;
+    --c-on-secondary-container: 142 240 223;
+    --c-error: 220 82 82;
+    --c-error-container: 92 26 23;
+    --c-on-error-container: 255 218 214;
+    --c-outline: 156 160 176;
+    --c-outline-variant: 70 74 88;
   }
 }
 
