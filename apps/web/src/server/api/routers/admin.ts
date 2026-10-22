@@ -354,6 +354,16 @@ export const adminRouter = router({
           diff: {},
         },
       })
+      // Target berhak tahu akunnya berubah — keamanan, bukan preferensi
+      // yang bisa di-mute (prefs hanya menutup rilis hasil/penugasan).
+      await prisma.notification.create({
+        data: {
+          userId: input.id,
+          title: '2FA dinonaktifkan oleh admin',
+          body: 'Otentikasi dua faktor akunmu dilepas pengelola. Aktifkan kembali dari Profil — tab Keamanan & 2FA.',
+          href: '/profil',
+        },
+      })
       return { ok: true }
     }),
 
