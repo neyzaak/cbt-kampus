@@ -21,6 +21,7 @@ import { Prisma, prisma } from '@cbt/db'
 import { assertCourseAccess } from '../guards'
 import { examSettingsSchema } from '@/lib/exam-settings'
 import { parseNotifPrefs } from '@/lib/notif-prefs'
+import { sendMailBulk } from '@/server/mailer'
 import type { SessionUser } from '../context'
 import { roleProcedure, router } from '../trpc'
 import {
@@ -298,7 +299,7 @@ export const gradingRouter = router({
         // Hormati preferensi: peserta yang mematikan "hasil rilis" tidak diganggu.
         const prefs = await prisma.user.findMany({
           where: { id: { in: attempts.map((a) => a.studentId) } },
-          select: { id: true, notificationPrefs: true },
+          select: { id: true, email: true, notificationPrefs: true },
         })
         const muted = new Set(
           prefs.filter((u) => !parseNotifPrefs(u.notificationPrefs).resultRelease).map((u) => u.id),
@@ -313,6 +314,19 @@ export const gradingRouter = router({
               href: '/riwayat',
             })),
           })
+          // Salinan email (Mailpit dev) — email untuk peserta yang TIDAK
+          // me-mute; mute preferensi berlaku untuk in-app & email sekaligus.
+          const emailBy = new Map(prefs.map((u) => [u.id, u.email] as const))
+          sendMailBulk(
+            targets
+              .map((a) => emailBy.get(a.studentId))
+              .filter((e): e is string => !!e)
+              .map((to) => ({
+                to,
+                subject: `Hasil rilis — ${pkg.course.code} · ${pkg.title}`,
+                text: 'Skor ujianmu sudah dirilis pengampu. Cek di portal CBT Kampus: /riwayat',
+              })),
+          )
         }
       }
       return { released: true }

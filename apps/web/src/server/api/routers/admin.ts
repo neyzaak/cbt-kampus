@@ -12,6 +12,7 @@ import { hash } from 'bcryptjs'
 import { prisma } from '@cbt/db'
 import { getWebhookQueue, WEBHOOK_QUEUE } from '@/server/jobs/queue'
 import { parseNotifPrefs } from '@/lib/notif-prefs'
+import { sendMail } from '@/server/mailer'
 import { roleProcedure, router } from '../trpc'
 
 const ADMIN = roleProcedure(['ADMIN', 'SUPER_ADMIN'])
@@ -340,6 +341,10 @@ export const adminRouter = router({
   resetTotp: ADMIN
     .input(z.object({ id: z.string().cuid() }))
     .mutation(async ({ ctx, input }) => {
+      const target = await prisma.user.findUniqueOrThrow({
+        where: { id: input.id },
+        select: { email: true },
+      })
       // ponytail: sentinel Prisma.DbNull rusak di bundle Next (lihat user.ts totpStart).
       await prisma.$executeRaw`
         UPDATE "User" SET "totpSecret" = NULL, "totpEnabledAt" = NULL, "totpLastStep" = NULL, "totpRecoveryCodes" = NULL
@@ -363,6 +368,13 @@ export const adminRouter = router({
           body: 'Otentikasi dua faktor akunmu dilepas pengelola. Aktifkan kembali dari Profil — tab Keamanan & 2FA.',
           href: '/profil',
         },
+      })
+      // Salinan email (Mailpit dev) — pemberitahuan keamanan, tidak bisa
+      // di-mute; sama seperti notifikasi in-app di atas.
+      sendMail({
+        to: target.email,
+        subject: '2FA dinonaktifkan oleh admin',
+        text: 'Otentikasi dua faktor akunmu dilepas pengelola. Aktifkan kembali dari Profil — tab Keamanan & 2FA.',
       })
       return { ok: true }
     }),

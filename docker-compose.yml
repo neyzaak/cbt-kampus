@@ -111,6 +111,16 @@ services:
       "
     networks: [cbt]
 
+  # ── SMTP dev: Mailpit menangkap SEMUA email (UI http://localhost:8025) ──
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: cbt-mailpit
+    ports:
+      - '1025:1025' # SMTP
+      - '8025:8025' # Web UI
+    restart: unless-stopped
+    networks: [cbt]
+
 volumes:
   pgdata:
   redisdata:
