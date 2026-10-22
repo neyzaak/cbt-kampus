@@ -865,6 +865,13 @@ function PackageActions({ packageId, title }: { packageId: string; title: string
       >
         <span className="material-symbols-outlined text-[18px]">lock</span>
       </a>
+      <a
+        href={`/api/packages/${packageId}/export-qti`}
+        title={`Ekspor QTI 2.1 (.zip untuk LMS) — ${title}`}
+        className="flex size-9 items-center justify-center rounded-lg bg-surface-container text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface"
+      >
+        <span className="material-symbols-outlined text-[18px]">download</span>
+      </a>
       <button
         type="button"
         title={`Klon paket - ${title}`}
