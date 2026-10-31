@@ -121,6 +121,23 @@ services:
     restart: unless-stopped
     networks: [cbt]
 
+  # ── SSO dev: Keycloak (OIDC). Realm import dari docker/keycloak/ ──
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: cbt-keycloak
+    command: ['start-dev', '--import-realm']
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HOSTNAME_STRICT: 'false'
+      KC_HTTP_PORT: '8080'
+    volumes:
+      - ./docker/keycloak:/opt/keycloak/data/import:ro
+    ports:
+      - '8080:8080'
+    restart: unless-stopped
+    networks: [cbt]
+
 volumes:
   pgdata:
   redisdata:

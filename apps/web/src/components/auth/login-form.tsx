@@ -33,7 +33,7 @@ function homeForRole(role?: string): string {
   }
 }
 
-export function LoginForm() {
+export function LoginForm({ ssoEnabled = false }: { ssoEnabled?: boolean }) {
   const router = useRouter()
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
@@ -180,6 +180,31 @@ export function LoginForm() {
       >
         {loading ? 'Memeriksa…' : totpStep ? 'Verifikasi' : 'Masuk'}
       </Button>
+
+      {ssoEnabled && (
+        <>
+          <div className="flex items-center gap-2 pt-1" aria-hidden="true">
+            <span className="h-px flex-1 bg-outline-variant/40" />
+            <span className="text-label-sm text-on-surface-variant">atau</span>
+            <span className="h-px flex-1 bg-outline-variant/40" />
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            disabled={loading}
+            onClick={() => {
+              const callback = new URLSearchParams(window.location.search).get('callbackUrl')
+              // JANGAN kirim kunci callbackUrl berisi undefined — respons
+              // NextAuth jadi kosong dan redirect gagal diam-diam.
+              void signIn('keycloak', callback && callback.startsWith('/') ? { callbackUrl: callback } : {})
+            }}
+          >
+            <span className="material-symbols-outlined text-[18px]">account_balance</span>
+            Masuk via SSO Kampus
+          </Button>
+        </>
+      )}
     </form>
   )
 }

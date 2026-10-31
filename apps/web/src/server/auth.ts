@@ -13,10 +13,21 @@
  */
 import type { NextAuthOptions } from 'next-auth'
 import Credentials from 'next-auth/providers/credentials'
+import Keycloak from 'next-auth/providers/keycloak'
 import { compare as bcryptCompare } from 'bcryptjs'
 import { prisma } from '@cbt/db'
 import { rateLimit } from '@/server/redis'
 import { decryptSecret, verifyTotpWithWindow } from '@/server/totp'
+
+/**
+ * SSO Keycloak (OIDC) — aktif hanya bila KEYCLOAK_ISSUER terisi (dev:
+ * docker-compose `keycloak` + realm import docker/keycloak/). Kontrak
+ * sesi (id/nim/role) TETAP: callback jwt memetakan identitas IdP ke
+ * baris User lokal (upsert by email, simpan ssoId) — peran & keaktifan
+ * otoritatif dari DB lokal, bukan dari IdP.
+ */
+const ssoIssuer = process.env.KEYCLOAK_ISSUER
+const ssoConfigured = !!(ssoIssuer && process.env.KEYCLOAK_CLIENT_ID && process.env.KEYCLOAK_CLIENT_SECRET)
 
 export const authOptions: NextAuthOptions = {
   session: {
@@ -122,10 +133,40 @@ export const authOptions: NextAuthOptions = {
         }
       },
     }),
+    // Dipanggil hanya bila env terpasang — komposisi provider dinamis.
+    ...(ssoConfigured
+      ? [
+          Keycloak({
+            clientId: process.env.KEYCLOAK_CLIENT_ID!,
+            clientSecret: process.env.KEYCLOAK_CLIENT_SECRET!,
+            issuer: ssoIssuer!,
+          }),
+        ]
+      : []),
   ],
   callbacks: {
-    async jwt({ token, user, trigger, session }) {
-      if (user) {
+    async jwt({ token, user, account, trigger, session }) {
+      if (account?.provider === 'keycloak') {
+        // Login SSO: petakan identitas IdP → baris User lokal. Peran &
+        // status aktif dibaca dari DB (admin portal tetap otoritatif);
+        // akun baru otomatis STUDENT (naikkan peran lewat /admin/pengguna).
+        const email = token.email?.toLowerCase()
+        if (!email) throw new Error('SSO_EMAIL_MISSING')
+        const row = await prisma.user.upsert({
+          where: { email },
+          update: { ssoId: account.providerAccountId },
+          create: {
+            email,
+            name: token.name ?? email.split('@')[0],
+            ssoId: account.providerAccountId,
+            role: 'STUDENT',
+          },
+        })
+        if (!row.isActive) throw new Error('SSO_ACCOUNT_DISABLED')
+        token.id = row.id
+        token.role = row.role
+        token.nim = row.nim
+      } else if (user) {
         // First sign-in — stamp identity onto the token (§ requirement 2).
         token.id = user.id
         token.role = user.role
