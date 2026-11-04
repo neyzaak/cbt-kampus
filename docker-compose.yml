@@ -75,7 +75,9 @@ services:
 
   # ── MinIO — S3-compatible media storage (question media, exports) ──────
   minio:
-    image: minio/minio:latest
+    # elestio/minio: mirror MinIO — minio/minio resmi tidak ada lagi di
+    # docker.io dan quay.io/minio/* 401 (registry ditutup, 2025).
+    image: elestio/minio:latest
     container_name: cbt-minio
     restart: unless-stopped
     command: server /data --console-address ":9001"
@@ -94,22 +96,10 @@ services:
       retries: 5
     networks: [cbt]
 
-  # ── One-shot: create the media bucket on first boot ─────────────────────
-  minio-init:
-    image: minio/mc:latest
-    container_name: cbt-minio-init
-    depends_on:
-      minio:
-        condition: service_healthy
-    environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-cbtminio}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-cbtminio_dev_password}
-    entrypoint: >
-      /bin/sh -c "
-        mc alias set cbt http://minio:9000 $$MINIO_ROOT_USER $$MINIO_ROOT_PASSWORD &&
-        mc mb --ignore-existing cbt/cbt-media
-      "
-    networks: [cbt]
+  # (minio-init dihapus: image minio/mc sudah tidak publik di docker.io
+  # maupun quay.io [401]. Penggantinya: bucket dibuat sekali di mesin
+  # baru via S3 API — `pnpm --filter web exec tsx scripts/minio-init.ts`
+  # [idempotent]; bucket itu sendiri hidup di volume miniodata.)
 
   # ── SMTP dev: Mailpit menangkap SEMUA email (UI http://localhost:8025) ──
   mailpit:

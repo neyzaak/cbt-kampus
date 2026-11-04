@@ -26,9 +26,10 @@ docs/integrasi-eksternal.md  peta titik sambung eksternal
 # 1. Infrastruktur (Postgres, Redis, MinIO, Mailpit, Keycloak)
 docker compose up -d
 
-# 2. Database
+# 2. Database + bucket media (sentuhan sekali ke mesin baru)
 pnpm --filter db db:push
 pnpm --filter db db:generate
+pnpm --filter web exec tsx scripts/minio-init.ts
 
 # 3. Konfigurasi env (salin dari apps/web/.env.example jika ada, atau buat .env)
 #    Wajib: DATABASE_URL, REDIS_URL, NEXTAUTH_URL, NEXTAUTH_SECRET
