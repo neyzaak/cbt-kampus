@@ -1,0 +1,180 @@
+/* Tema login Keycloak "cbt-kampus" — menyalin palet portal CBT
+   (apps/web/src/app/globals.css). Markup yang ditarget = login theme
+   klasik KC 26 (parent keycloak): .login-pf-page, .card-pf, .pf-c-*
+   (id #kc-page-title/#kc-login/#username tetap untuk jaga-jaga).
+   Terang = token :root; gelap = prefers-color-scheme (sama seperti
+   fallback portal saat localStorage kosong). */
+:root {
+  --cbt-page: rgb(242 243 255);        /* surface-container-low */
+  --cbt-card: rgb(255 255 255);        /* surface-container-lowest */
+  --cbt-on-surface: rgb(19 27 46);
+  --cbt-on-surface-variant: rgb(67 70 85);
+  --cbt-line: rgb(226 232 240);
+  --cbt-outline-variant: rgb(196 197 215);
+  --cbt-action: rgb(0 55 176);
+  --cbt-action-hover: rgb(0 43 141);
+  --cbt-logo-bg: rgb(29 78 216);       /* primary-container */
+  --cbt-logo-fg: rgb(202 211 255);     /* on-primary-container */
+  --cbt-shadow: 0 1px 3px rgb(15 23 42 / 0.08), 0 8px 24px rgb(15 23 42 / 0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cbt-page: rgb(22 29 47);
+    --cbt-card: rgb(15 21 36);
+    --cbt-on-surface: rgb(226 230 245);
+    --cbt-on-surface-variant: rgb(165 172 202);
+    --cbt-line: rgb(44 51 69);
+    --cbt-outline-variant: rgb(70 79 99);
+    --cbt-action: rgb(70 89 216);
+    --cbt-action-hover: rgb(55 76 203);
+    --cbt-logo-bg: rgb(42 75 208);
+    --cbt-shadow: 0 1px 3px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.4);
+  }
+}
+
+/* Latar halaman portal; pola Keycloak bawaan (polygon) dibunuh. */
+body,
+.login-pf-page {
+  background-color: var(--cbt-page) !important;
+  background-image: none !important;
+}
+/* Font mengikuti portal (tailwind ui-sans-serif). */
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif !important;
+}
+
+/* Kartu = Card portal: terbatas ke lebar wengi max-w-sm + rounded. */
+.card-pf {
+  background-color: var(--cbt-card) !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  box-shadow: var(--cbt-shadow) !important;
+  color: var(--cbt-on-surface);
+  width: 100%;
+  max-width: 420px;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding: 26px 24px 28px !important;
+}
+#kc-content {
+  width: 100%;
+}
+
+/* Brand (icon 'school' ala portal + nama realm) di atas kartu. */
+#kc-header-wrapper {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--cbt-on-surface);
+  font-size: 0 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  border: 0 !important;
+  margin: 26px auto 18px !important;
+  text-align: center;
+}
+#kc-header-wrapper::before {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background-color: var(--cbt-logo-bg);
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23cad3ff'%3E%3Cpath d='M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3 1 9l11 6 9-4.91V17h2V9L12 3z'/%3E%3C/svg%3E");
+  background-size: 26px 26px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+#kc-header-wrapper::after {
+  content: "CBT Kampus";
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--cbt-on-surface);
+  letter-spacing: 0.02em;
+}
+/* Title & header: tanpa garis bawah klasik, warna on-surface. */
+#kc-page-title {
+  color: var(--cbt-on-surface) !important;
+  font-size: 19px !important;
+  font-weight: 600 !important;
+}
+.login-pf-header {
+  color: var(--cbt-on-surface);
+  border-bottom: 0 !important;
+  margin-bottom: 18px !important;
+}
+
+/* Label form: ala text-label portal. */
+.pf-c-form__label,
+.pf-c-form__label-text {
+  color: var(--cbt-on-surface-variant) !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+}
+
+/* Input: permukaan kartu + border outline-variant, fokus action. */
+.pf-c-form-control {
+  background-color: var(--cbt-card) !important;
+  border-color: var(--cbt-outline-variant) !important;
+  color: var(--cbt-on-surface) !important;
+  border-radius: 8px !important;
+  height: 38px !important;
+  padding: 6px 10px !important;
+}
+.pf-c-form-control:hover {
+  border-color: var(--cbt-outline-variant) !important;
+}
+.pf-c-form-control:focus {
+  border-color: var(--cbt-action) !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+/* Password toggle (ikon mata) sejajar dengan warna. */
+.pf-c-input-group,
+.pf-c-button.pf-m-control {
+  background-color: var(--cbt-card) !important;
+  color: var(--cbt-on-surface-variant) !important;
+}
+.pf-c-button.pf-m-control {
+  border: 0 !important;
+}
+
+/* Tombol utama = bg-action portal, block penuh. */
+.pf-c-button.pf-m-primary,
+input.pf-c-button.pf-m-primary,
+#kc-login {
+  background-color: var(--cbt-action) !important;
+  color: #fff !important;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  width: 100% !important;
+}
+.pf-c-button.pf-m-primary:hover,
+#kc-login:hover {
+  background-color: var(--cbt-action-hover) !important;
+}
+
+/* Tautan mengikuti action. */
+a,
+#kc-info-wrapper a {
+  color: var(--cbt-action);
+}
+a:hover {
+  color: var(--cbt-action-hover);
+}
+
+/* Teks bantu/footer diredam ala on-surface-variant. */
+#kc-content-wrapper,
+.pf-c-alert,
+#kc-info,
+.kc-authenticator-selected,
+.login-pf-page-footer,
+.login-pf-page-footer-text {
+  color: var(--cbt-on-surface-variant);
+}
+.label-success,
+.pf-c-alert__title {
+  color: inherit;
+}
