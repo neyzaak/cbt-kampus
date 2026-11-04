@@ -14,6 +14,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { api } from '@/api/trpc'
 import { cn } from '@/lib/utils'
 import type { NavItem } from '@/lib/nav'
+import { ThemeButton } from '@/components/ui/theme-button'
 
 type AppShellProps = {
   /** Chip peran di samping logo, mis. "PROKTOR" / "DOSEN". */
@@ -183,35 +184,6 @@ export function AppShell({
  * memasangnya). State awal dikosongkan → effect membaca DOM (bebas hydration
  * mismatch icon).
  */
-function ThemeButton() {
-  const [dark, setDark] = useState(false)
-  useEffect(() => {
-    setDark(document.documentElement.classList.contains('dark'))
-  }, [])
-  const flip = () => {
-    const next = !dark
-    setDark(next)
-    document.documentElement.classList.toggle('dark', next)
-    try {
-      localStorage.setItem('theme', next ? 'dark' : 'light')
-    } catch {
-      /* penyimpanan penuh/iframe — tema tetap berlaku selama tab ini. */
-    }
-  }
-  return (
-    <button
-      type="button"
-      onClick={flip}
-      aria-label={dark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
-      className="flex size-9 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container"
-    >
-      <span className="material-symbols-outlined text-[20px]">
-        {dark ? 'light_mode' : 'dark_mode'}
-      </span>
-    </button>
-  )
-}
-
 /**
  * Pencarian global header: hasil lompatan dari search.quick (tRPC), aktif
  * mulai 2 karakter. Chrome, bukan indeks penuh — cukup untuk per role.

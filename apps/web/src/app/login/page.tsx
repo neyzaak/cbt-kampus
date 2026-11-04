@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { getServerSession } from 'next-auth'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { LoginForm } from '@/components/auth/login-form'
+import { ThemeButton } from '@/components/ui/theme-button'
 import { authOptions } from '@/server/auth'
 
 export const metadata: Metadata = {
@@ -31,7 +32,12 @@ export default async function LoginPage() {
     process.env.KEYCLOAK_CLIENT_SECRET
   )
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-surface-container-low p-4">
+    <main className="relative flex min-h-dvh items-center justify-center bg-surface-container-low p-4">
+      {/* Toggle tema: login ikut preferensi sistem secara default, tapi
+          pengguna tetap bisa memilih seperti di dalam portal. */}
+      <div className="fixed top-4 right-4 z-10">
+        <ThemeButton />
+      </div>
       <Card className="w-full max-w-sm shadow-elev-2">
         <CardHeader className="items-center space-y-2 text-center">
           <div
