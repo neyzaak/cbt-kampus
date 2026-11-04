@@ -184,14 +184,13 @@ export function LoginForm({ ssoEnabled = false }: { ssoEnabled?: boolean }) {
       {ssoEnabled && (
         <>
           <div className="flex items-center gap-2 pt-1" aria-hidden="true">
-            <span className="h-px flex-1 bg-outline-variant/40" />
+            <span className="h-px flex-1 bg-line" />
             <span className="text-label-sm text-on-surface-variant">atau</span>
-            <span className="h-px flex-1 bg-outline-variant/40" />
+            <span className="h-px flex-1 bg-line" />
           </div>
           <Button
             type="button"
-            variant="outline"
-            className="w-full"
+            className="h-11 w-full rounded-lg border border-line bg-surface-container-lowest text-body-md font-semibold text-on-surface shadow-elev-1 transition-colors hover:border-outline-variant hover:bg-surface-container"
             disabled={loading}
             onClick={() => {
               const callback = new URLSearchParams(window.location.search).get('callbackUrl')
@@ -200,7 +199,7 @@ export function LoginForm({ ssoEnabled = false }: { ssoEnabled?: boolean }) {
               void signIn('keycloak', callback && callback.startsWith('/') ? { callbackUrl: callback } : {})
             }}
           >
-            <span className="material-symbols-outlined text-[18px]">account_balance</span>
+            <span className="material-symbols-outlined text-[20px] text-action">account_balance</span>
             Masuk via SSO Kampus
           </Button>
         </>
